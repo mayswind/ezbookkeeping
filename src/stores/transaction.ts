@@ -26,6 +26,7 @@ import {
     type TransactionCreateRequest,
     type TransactionImportResponse,
     type TransactionInfoResponse,
+    type TransactionSource,
     type TransactionPageWrapper,
     type TransactionReconciliationStatementResponse,
     Transaction,
@@ -351,7 +352,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
         }
     }
 
-    function removeTransactionFromTransactionList({ currentTransaction, defaultCurrency }: { currentTransaction: TransactionInfoResponse, defaultCurrency: string }): void {
+    function removeTransactionFromTransactionList({ currentTransaction, defaultCurrency }: { currentTransaction: TransactionSource, defaultCurrency: string }): void {
         for (const [transactionMonthList, monthIndex] of itemAndIndex(transactions.value)) {
             if (!transactionMonthList.items ||
                 transactionMonthList.items[0]!.time < currentTransaction.time ||
@@ -638,6 +639,10 @@ export const useTransactionsStore = defineStore('transactions', () => {
         }
 
         if (transaction.pictures && transaction.pictures.length > 0) {
+            return true;
+        }
+
+        if (transaction.transactionName && transaction.transactionName.trim()) {
             return true;
         }
 
@@ -1548,7 +1553,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
         });
     }
 
-    function deleteTransaction({ transaction, defaultCurrency, beforeResolve }: { transaction: TransactionInfoResponse, defaultCurrency: string, beforeResolve?: BeforeResolveFunction }): Promise<boolean> {
+    function deleteTransaction({ transaction, defaultCurrency, beforeResolve }: { transaction: TransactionSource, defaultCurrency: string, beforeResolve?: BeforeResolveFunction }): Promise<boolean> {
         return new Promise((resolve, reject) => {
             services.deleteTransaction({
                 id: transaction.id

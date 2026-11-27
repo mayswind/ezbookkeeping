@@ -144,6 +144,19 @@
                                                   :enable-formula="mode !== TransactionEditPageMode.View"
                                                   v-model="transaction.destinationAmount"/>
                                 </v-col>
+                                <v-col cols="12" md="12">
+                                    <v-text-field
+                                        type="text"
+                                        autocomplete="off"
+                                        persistent-placeholder
+                                        :maxlength="TRANSACTION_MAX_NAME_LENGTH"
+                                        :readonly="mode === TransactionEditPageMode.View"
+                                        :disabled="loading || submitting || recognizing"
+                                        :label="tt('Transaction Name')"
+                                        :placeholder="tt('Your transaction name (optional)')"
+                                        v-model="transaction.transactionName"
+                                    />
+                                </v-col>
                                 <v-col cols="12" md="12" v-if="transaction.type === TransactionType.Expense">
                                     <v-tooltip :disabled="hasVisibleExpenseCategories" :text="hasVisibleExpenseCategories ? '' : tt('No secondary expense categories are available')">
                                         <template v-slot:activator="{ props }">
@@ -535,6 +548,7 @@ import { KnownFileType } from '@/core/file.ts';
 
 import { KnownErrorCode } from '@/consts/api.ts';
 import { SUPPORTED_IMAGE_EXTENSIONS } from '@/consts/file.ts';
+import { TRANSACTION_MAX_NAME_LENGTH } from '@/consts/transaction.ts';
 
 import { TransactionTemplate } from '@/models/transaction_template.ts';
 import type { TransactionPictureInfoBasicResponse } from '@/models/transaction_picture_info.ts';

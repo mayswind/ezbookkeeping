@@ -4,7 +4,7 @@ import { Account } from '@/models/account.ts';
 import { TransactionCategory } from '@/models/transaction_category.ts';
 import { TransactionTag } from '@/models/transaction_tag.ts';
 import { TransactionPicture, type TransactionPictureInfoBasicResponse } from '@/models/transaction_picture_info.ts';
-import { type TransactionInfoResponse, Transaction } from '@/models/transaction.ts';
+import { type TransactionSource, Transaction, getTransactionSourceName } from '@/models/transaction.ts';
 
 import {
     isDefined,
@@ -29,6 +29,7 @@ export interface SetTransactionOptions {
     amount?: number;
     destinationAmount?: number;
     tagIds?: string;
+    name?: string;
     comment?: string;
 }
 
@@ -164,6 +165,10 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
         transaction.tagIds = finalTagIds;
     }
 
+    if (options.name) {
+        transaction.transactionName = options.name;
+    }
+
     if (options.comment) {
         transaction.comment = options.comment;
     }
@@ -209,6 +214,7 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
         transaction.tagIds = transaction2.tagIds ? [...transaction2.tagIds] : [];
         transaction.setPictures(TransactionPicture.ofMulti(transaction2.pictures || []));
 
+        transaction.transactionName = transaction2.transactionName;
         transaction.comment = transaction2.comment;
 
         if (setContextData) {
@@ -217,7 +223,7 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
     }
 }
 
-export function isTransactionEquals(transaction1: TransactionInfoResponse, transaction2: TransactionInfoResponse): boolean {
+export function isTransactionEquals(transaction1: TransactionSource, transaction2: TransactionSource): boolean {
     if (transaction1.id !== transaction2.id ||
         transaction1.timeSequenceId !== transaction2.timeSequenceId ||
         transaction1.type !== transaction2.type ||
@@ -229,6 +235,7 @@ export function isTransactionEquals(transaction1: TransactionInfoResponse, trans
         transaction1.sourceAmount !== transaction2.sourceAmount ||
         transaction1.destinationAmount !== transaction2.destinationAmount ||
         transaction1.hideAmount !== transaction2.hideAmount ||
+        getTransactionSourceName(transaction1) !== getTransactionSourceName(transaction2) ||
         transaction1.comment !== transaction2.comment ||
         transaction1.editable !== transaction2.editable) {
         return false;
@@ -308,7 +315,7 @@ export function isTransactionEquals(transaction1: TransactionInfoResponse, trans
     return true;
 }
 
-export function isTransactionsEquals(transactions1: TransactionInfoResponse[], transactions2: TransactionInfoResponse[]): boolean {
+export function isTransactionsEquals(transactions1: TransactionSource[], transactions2: TransactionSource[]): boolean {
     if (transactions1.length !== transactions2.length) {
         return false;
     }

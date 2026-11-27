@@ -1,6 +1,7 @@
 package models
 
 import (
+	"encoding/json"
 	"sort"
 	"testing"
 	"time"
@@ -769,4 +770,28 @@ func TestScheduledTransactionOccurrenceResponseSliceLess(t *testing.T) {
 	assert.Equal(t, int64(1), occurrenceRespSlice[0].TemplateId)
 	assert.Equal(t, int64(2), occurrenceRespSlice[1].TemplateId)
 	assert.Equal(t, int64(3), occurrenceRespSlice[2].TemplateId)
+}
+
+func TestTransactionTemplateToTransactionTemplateInfoResponse_NameAndTransactionNameAreSeparate(t *testing.T) {
+	template := &TransactionTemplate{
+		TemplateId:      1,
+		TemplateType:    TRANSACTION_TEMPLATE_TYPE_NORMAL,
+		Name:            "Monthly rent template",
+		TransactionName: "Rent",
+		Type:            TRANSACTION_TYPE_EXPENSE,
+	}
+
+	response := template.ToTransactionTemplateInfoResponse(0)
+	assert.Equal(t, "Monthly rent template", response.Name)
+	assert.Equal(t, "Rent", response.TransactionName)
+	assert.Equal(t, "Rent", response.TransactionInfoResponse.Name)
+
+	// the embedded transaction "name" must not shadow the template title in the serialized response
+	data, err := json.Marshal(response)
+	assert.Nil(t, err)
+
+	var decoded map[string]any
+	assert.Nil(t, json.Unmarshal(data, &decoded))
+	assert.Equal(t, "Monthly rent template", decoded["name"])
+	assert.Equal(t, "Rent", decoded["transactionName"])
 }

@@ -103,6 +103,7 @@ export class ImportTransactionColumnType implements TypeAndName {
     public static readonly GeographicLocation = new ImportTransactionColumnType(12, 'Geographic Location');
     public static readonly Tags = new ImportTransactionColumnType(13, 'Tags');
     public static readonly Description = new ImportTransactionColumnType(14, 'Description');
+    public static readonly Name = new ImportTransactionColumnType(15, 'Transaction Name');
 
     public readonly type: number;
     public readonly name: string;

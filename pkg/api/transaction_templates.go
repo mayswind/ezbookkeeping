@@ -355,6 +355,7 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 		RelatedAccountId:     templateModifyReq.DestinationAccountId,
 		RelatedAccountAmount: templateModifyReq.DestinationAmount,
 		HideAmount:           templateModifyReq.HideAmount,
+		TransactionName:      templateModifyReq.TransactionName,
 		Comment:              templateModifyReq.Comment,
 	}
 
@@ -411,6 +412,7 @@ func (a *TransactionTemplatesApi) TemplateModifyHandler(c *core.WebContext) (any
 		newTemplate.RelatedAccountId == template.RelatedAccountId &&
 		newTemplate.RelatedAccountAmount == template.RelatedAccountAmount &&
 		newTemplate.HideAmount == template.HideAmount &&
+		newTemplate.TransactionName == template.TransactionName &&
 		newTemplate.Comment == template.Comment {
 		if template.TemplateType == models.TRANSACTION_TEMPLATE_TYPE_NORMAL {
 			return nil, errs.ErrNothingWillBeUpdated
@@ -575,6 +577,7 @@ func (a *TransactionTemplatesApi) createNewTemplateModel(c *core.WebContext, uid
 		RelatedAccountId:     templateCreateReq.DestinationAccountId,
 		RelatedAccountAmount: templateCreateReq.DestinationAmount,
 		HideAmount:           templateCreateReq.HideAmount,
+		TransactionName:      templateCreateReq.TransactionName,
 		Comment:              templateCreateReq.Comment,
 		DisplayOrder:         order,
 	}

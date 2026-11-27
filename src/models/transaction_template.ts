@@ -17,8 +17,8 @@ export class TransactionTemplate extends Transaction implements TransactionTempl
     public displayOrder: number;
     public hidden: boolean;
 
-    private constructor(id: string, templateType: number, name: string, type: number, categoryId: string, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, scheduledFrequencyType: number | undefined, scheduledFrequency: string | undefined, scheduledStartDate: TextualYearMonthDay | undefined, scheduledEndDate: TextualYearMonthDay | undefined, scheduledAt: number | undefined, scheduledStatus: ScheduledTransactionStatus | undefined, nextScheduledTime: number | undefined, tagIds: string[], comment: string, editable: boolean, displayOrder: number, hidden: boolean) {
-        super(id, '', type, categoryId, 0, timeZone, utcOffset, sourceAccountId, destinationAccountId, sourceAmount, destinationAmount, hideAmount, tagIds, comment, editable);
+    private constructor(id: string, templateType: number, name: string, type: number, categoryId: string, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, scheduledFrequencyType: number | undefined, scheduledFrequency: string | undefined, scheduledStartDate: TextualYearMonthDay | undefined, scheduledEndDate: TextualYearMonthDay | undefined, scheduledAt: number | undefined, scheduledStatus: ScheduledTransactionStatus | undefined, nextScheduledTime: number | undefined, tagIds: string[], transactionName: string, comment: string, editable: boolean, displayOrder: number, hidden: boolean) {
+        super(id, '', type, categoryId, 0, timeZone, utcOffset, sourceAccountId, destinationAccountId, sourceAmount, destinationAmount, hideAmount, tagIds, transactionName, comment, editable);
         this.templateType = templateType;
         this.name = name;
         this.scheduledFrequencyType = scheduledFrequencyType;
@@ -58,6 +58,7 @@ export class TransactionTemplate extends Transaction implements TransactionTempl
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: this.hideAmount,
             tagIds: this.tagIds,
+            transactionName: this.transactionName,
             comment: this.comment,
             scheduledFrequencyType: this.templateType === TemplateType.Schedule.type ? this.scheduledFrequencyType : undefined,
             scheduledFrequency: this.templateType === TemplateType.Schedule.type ? this.scheduledFrequency : undefined,
@@ -81,6 +82,7 @@ export class TransactionTemplate extends Transaction implements TransactionTempl
             destinationAmount: this.type === TransactionType.Transfer ? this.destinationAmount : 0,
             hideAmount: this.hideAmount,
             tagIds: this.tagIds,
+            transactionName: this.transactionName,
             comment: this.comment,
             scheduledFrequencyType: this.templateType === TemplateType.Schedule.type ? this.scheduledFrequencyType : undefined,
             scheduledFrequency: this.templateType === TemplateType.Schedule.type ? this.scheduledFrequency : undefined,
@@ -113,6 +115,7 @@ export class TransactionTemplate extends Transaction implements TransactionTempl
             undefined, // scheduledStatus
             undefined, // nextScheduledTime
             transaction.tagIds,
+            transaction.transactionName,
             transaction.comment,
             true,
             0,
@@ -142,6 +145,7 @@ export class TransactionTemplate extends Transaction implements TransactionTempl
             undefined, // scheduledStatus
             templateResponse.nextScheduledTime,
             templateResponse.tagIds,
+            templateResponse.transactionName,
             templateResponse.comment,
             true, // editable
             templateResponse.displayOrder,
@@ -171,6 +175,7 @@ export interface TransactionTemplateCreateRequest {
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
     readonly tagIds: string[];
+    readonly transactionName: string;
     readonly comment: string;
     readonly scheduledFrequencyType?: number;
     readonly scheduledFrequency?: string;
@@ -192,6 +197,7 @@ export interface TransactionTemplateModifyRequest {
     readonly destinationAmount: number;
     readonly hideAmount: boolean;
     readonly tagIds: string[];
+    readonly transactionName: string;
     readonly comment: string;
     readonly scheduledFrequencyType?: number;
     readonly scheduledFrequency?: string;
@@ -219,9 +225,11 @@ export interface TransactionTemplateDeleteRequest {
     readonly id: string;
 }
 
-export interface TransactionTemplateInfoResponse extends TransactionInfoResponse {
+// `name` is the template title; the transaction's own name is `transactionName` (the server's embedded transaction `name` is shadowed by the title)
+export interface TransactionTemplateInfoResponse extends Omit<TransactionInfoResponse, 'name'> {
     readonly templateType: number;
     readonly name: string;
+    readonly transactionName: string;
     readonly scheduledFrequencyType?: number;
     readonly scheduledFrequency?: string;
     readonly scheduledStartDate?: TextualYearMonthDay;

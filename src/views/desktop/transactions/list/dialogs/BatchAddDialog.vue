@@ -107,6 +107,11 @@
                                                                v-model="globalTagIds" />
                             </div>
                         </th>
+                        <th class="batch-add-name-column">
+                            <div class="d-inline-block h-100 align-content-center">
+                                {{ tt('Transaction Name') }}
+                            </div>
+                        </th>
                         <th class="batch-add-description-column">
                             <div class="d-inline-block h-100 align-content-center">
                                 {{ tt('Description') }}
@@ -208,6 +213,14 @@
                         <td>
                             <v-text-field density="compact" variant="plain"
                                           type="text" autocomplete="off" persistent-placeholder
+                                          :maxlength="TRANSACTION_MAX_NAME_LENGTH"
+                                          :disabled="loading || submitting"
+                                          :placeholder="tt('Your transaction name (optional)')"
+                                          v-model="row.transaction.transactionName" />
+                        </td>
+                        <td>
+                            <v-text-field density="compact" variant="plain"
+                                          type="text" autocomplete="off" persistent-placeholder
                                           :disabled="loading || submitting"
                                           :placeholder="tt('Your transaction description (optional)')"
                                           v-model="row.transaction.comment" />
@@ -267,6 +280,7 @@ import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 import type { TypeAndDisplayName } from '@/core/base.ts';
 import { TransactionType } from '@/core/transaction.ts';
 import { CategoryType } from '@/core/category.ts';
+import { TRANSACTION_MAX_NAME_LENGTH } from '@/consts/transaction.ts';
 
 import { type CategorizedAccountWithDisplayBalance,  Account } from '@/models/account.ts';
 import { Transaction } from '@/models/transaction.ts';
@@ -694,6 +708,11 @@ defineExpose({
         th.batch-add-tags-column {
             width: 260px;
             min-width: 110px;
+        }
+
+        th.batch-add-name-column {
+            width: 220px;
+            min-width: 140px;
         }
 
         th.batch-add-description-column {

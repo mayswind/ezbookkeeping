@@ -1237,3 +1237,36 @@ func TestCustomTransactionDataDsvFileImporter_MissingRequiredColumn(t *testing.T
 	_, err = CreateNewCustomTransactionDataDsvFileImporter("custom_csv", "utf-8", columnIndexMapping, transactionTypeMapping, false, "YYYY-MM-DD HH:mm:ss", "", ".", "", "", "", "")
 	assert.EqualError(t, err, errs.ErrMissingRequiredFieldInHeaderRow.Message)
 }
+
+func TestCustomTransactionDataDsvFileImporter_WithNameColumn(t *testing.T) {
+	columnIndexMapping := map[datatable.TransactionDataTableColumn]int{
+		datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME: 0,
+		datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TYPE: 1,
+		datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY:     2,
+		datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:     3,
+		datatable.TRANSACTION_DATA_TABLE_AMOUNT:           4,
+		datatable.TRANSACTION_DATA_TABLE_NAME:             5,
+		datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:      6,
+	}
+	transactionTypeMapping := map[string]models.TransactionType{
+		"E": models.TRANSACTION_TYPE_EXPENSE,
+	}
+	importer, err := CreateNewCustomTransactionDataDsvFileImporter("custom_csv", "utf-8", columnIndexMapping, transactionTypeMapping, false, "YYYY-MM-DD HH:mm:ss", "", ".", "", "", "", "")
+	assert.Nil(t, err)
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "CNY",
+	}
+
+	allNewTransactions, _, _, _, _, _, err := importer.ParseImportedData(core.NewNullContext(), user, []byte(
+		"2024-09-01 12:34:56,E,Coffee,Test Account,1.00,Starbucks,morning latte\n"+
+			"2024-09-01 13:34:56,E,Coffee,Test Account,2.00,,no name"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(allNewTransactions))
+	assert.Equal(t, "Starbucks", allNewTransactions[0].Name)
+	assert.Equal(t, "morning latte", allNewTransactions[0].Comment)
+	assert.Equal(t, "", allNewTransactions[1].Name)
+	assert.Equal(t, "no name", allNewTransactions[1].Comment)
+}

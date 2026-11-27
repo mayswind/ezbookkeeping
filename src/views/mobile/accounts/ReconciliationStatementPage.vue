@@ -219,7 +219,9 @@
                                     </div>
                                 </div>
                                 <div class="item-text">
-                                    <div class="transaction-description" v-if="item.transaction.comment">
+                                    <div class="transaction-description" v-if="item.transaction.name || item.transaction.comment">
+                                        <strong class="transaction-name" v-if="item.transaction.name">{{ item.transaction.name }}</strong>
+                                        <span v-if="item.transaction.name && item.transaction.comment"> · </span>
                                         <span>{{ item.transaction.comment }}</span>
                                     </div>
                                 </div>

@@ -114,7 +114,7 @@ const transactions = computed<TransactionInfoResponse[]>(() => overviewStore.get
 
 function getDisplayDescription(transaction: TransactionInfoResponse): string {
     const accountName = accountsStore.allAccountsMap[transaction.sourceAccountId]?.name ?? '';
-    return `${formatDateTimeToShortDateTime(parseDateTimeFromUnixTime(transaction.time))}${accountName ? ` · ${accountName}` : ''}${transaction.comment ? ` · ${transaction.comment}` : ''}`;
+    return `${formatDateTimeToShortDateTime(parseDateTimeFromUnixTime(transaction.time))}${accountName ? ` · ${accountName}` : ''}${transaction.name ? ` · ${transaction.name}` : ''}${transaction.comment ? ` · ${transaction.comment}` : ''}`;
 }
 
 function getDisplayTransactionAmount(transaction: TransactionInfoResponse): string {

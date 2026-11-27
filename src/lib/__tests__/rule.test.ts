@@ -34,6 +34,7 @@ function createTransaction(type: TransactionType): ImportTransaction {
         destinationAmount: type === TransactionType.Transfer ? 80 : undefined,
         tagIds: ['old-tag'],
         originalTagNames: ['Original Tag'],
+        name: '',
         comment: 'Café PAYMENT'
     }, 0);
 }

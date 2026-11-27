@@ -38,6 +38,7 @@
                 class="transaction-edit-amount ebk-large-amount"
                 header="Transfer In Amount" title="0.00" v-if="transaction.type === TransactionType.Transfer">
             </f7-list-item>
+            <f7-list-input label="Transaction Name" placeholder="Your transaction name (optional)"></f7-list-input>
             <f7-list-item class="list-item-with-header-and-title list-item-title-hide-overflow" header="Category" title="Category Names" v-if="transaction.type !== TransactionType.ModifyBalance"></f7-list-item>
             <f7-list-item class="list-item-with-header-and-title" header="Account" title="Account Name"></f7-list-item>
             <f7-list-item class="list-item-with-header-and-title" header="Destination Account" title="Account Name" v-if="transaction.type === TransactionType.Transfer"></f7-list-item>
@@ -98,6 +99,17 @@
                                   v-model="transaction.destinationAmount"
                 ></number-pad-sheet>
             </f7-list-item>
+
+            <f7-list-input
+                type="text"
+                autocomplete="off"
+                clear-button
+                :maxlength="TRANSACTION_MAX_NAME_LENGTH"
+                :class="{ 'readonly': mode === TransactionEditPageMode.View }"
+                :label="tt('Transaction Name')"
+                :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction name (optional)') : ''"
+                v-model:value="transaction.transactionName"
+            ></f7-list-input>
 
             <f7-list-item
                 class="list-item-with-header-and-title list-item-title-hide-overflow"
@@ -551,7 +563,7 @@ import {
 import { ScheduledTemplateFrequencyType, TemplateType } from '@/core/template.ts';
 import { KnownFileType } from '@/core/file.ts';
 
-import { TRANSACTION_MAX_AMOUNT, TRANSACTION_MIN_AMOUNT } from '@/consts/transaction.ts';
+import { TRANSACTION_MAX_AMOUNT, TRANSACTION_MIN_AMOUNT, TRANSACTION_MAX_NAME_LENGTH } from '@/consts/transaction.ts';
 import { KnownErrorCode } from '@/consts/api.ts';
 import { SUPPORTED_IMAGE_EXTENSIONS } from '@/consts/file.ts';
 
@@ -931,6 +943,7 @@ function getQueryTransactionOptions(): SetTransactionOptions {
         amount: query['amount'] ? parseInt(query['amount']) : undefined,
         destinationAmount: query['destinationAmount'] ? parseInt(query['destinationAmount']) : undefined,
         tagIds: query['tagIds'],
+        name: query['name'],
         comment: query['comment']
     };
 }

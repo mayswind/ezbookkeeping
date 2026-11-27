@@ -403,6 +403,7 @@ function onMessage(event: MessageEvent<SandboxResponse>): void {
                 destinationAmount: (isDefined(item['destinationAmount']) && item['destinationAmount'] !== '') ? String(item['destinationAmount']) : undefined,
                 geoLocation: (isDefined(item['geoLocation']) && item['geoLocation']) ? String(item['geoLocation']) : undefined,
                 tagNames: (isDefined(item['tagNames']) && item['tagNames']) ? String(item['tagNames']) : undefined,
+                name: (isDefined(item['name']) && item['name']) ? String(item['name']) : undefined,
                 comment: (isDefined(item['description']) && item['description']) ? String(item['description']) : undefined
             };
             finalResult.push(finalItem);

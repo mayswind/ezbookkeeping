@@ -395,3 +395,52 @@ func TestImportTransactionSliceLess_SameTransactionTimeSameTypeSameSubCategoryNa
 	assert.Equal(t, int64(5), transactionSlice[6].TransactionId)
 	assert.Equal(t, int64(1), transactionSlice[7].TransactionId)
 }
+
+func TestImportTransactionSliceLess_SameEverythingExceptNameAndComment(t *testing.T) {
+	newItem := func(id int64, name string, comment string) *ImportTransaction {
+		return &ImportTransaction{
+			Transaction: &Transaction{
+				TransactionId:   id,
+				Type:            TRANSACTION_DB_TYPE_EXPENSE,
+				TransactionTime: 2,
+				Amount:          3,
+				Name:            name,
+				Comment:         comment,
+			},
+			OriginalCategoryName:      "c",
+			OriginalSourceAccountName: "a",
+		}
+	}
+
+	transactionSlice := ImportedTransactionSlice{
+		newItem(1, "b", "1"),
+		newItem(2, "a", "2"),
+		newItem(3, "b", "0"),
+		newItem(4, "", "9"),
+	}
+	sort.Sort(transactionSlice)
+
+	// name is compared before comment, so the order is deterministic when two rows differ only by name
+	assert.Equal(t, []int64{4, 2, 3, 1}, []int64{
+		transactionSlice[0].TransactionId,
+		transactionSlice[1].TransactionId,
+		transactionSlice[2].TransactionId,
+		transactionSlice[3].TransactionId,
+	})
+}
+
+func TestImportTransactionToImportTransactionResponse_IncludesName(t *testing.T) {
+	item := &ImportTransaction{
+		Transaction: &Transaction{
+			TransactionId:   1,
+			Type:            TRANSACTION_DB_TYPE_EXPENSE,
+			TransactionTime: 1700000000000,
+			Name:            "Starbucks",
+			Comment:         "beans",
+		},
+	}
+
+	response := item.ToImportTransactionResponse()
+	assert.Equal(t, "Starbucks", response.Name)
+	assert.Equal(t, "beans", response.Comment)
+}

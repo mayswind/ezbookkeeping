@@ -31,6 +31,7 @@ type ImportTransactionRequestItem struct {
 	DestinationAmount      string `json:"destinationAmount,omitempty"`
 	GeoLocation            string `json:"geoLocation,omitempty"`
 	TagNames               string `json:"tagNames,omitempty"`
+	Name                   string `json:"name,omitempty"`
 	Comment                string `json:"comment,omitempty"`
 }
 
@@ -51,6 +52,7 @@ type ImportTransactionResponse struct {
 	DestinationAmount                  int64                           `json:"destinationAmount,omitempty"`
 	TagIds                             []string                        `json:"tagIds"`
 	OriginalTagNames                   []string                        `json:"originalTagNames"`
+	Name                               string                          `json:"name"`
 	Comment                            string                          `json:"comment"`
 	GeoLocation                        *TransactionGeoLocationResponse `json:"geoLocation,omitempty"`
 }
@@ -94,6 +96,7 @@ func (t ImportTransaction) ToImportTransactionResponse() *ImportTransactionRespo
 		DestinationAmount:                  t.RelatedAccountAmount,
 		TagIds:                             t.TagIds,
 		OriginalTagNames:                   t.OriginalTagNames,
+		Name:                               t.Name,
 		Comment:                            t.Comment,
 		GeoLocation:                        geoLocation,
 	}
@@ -140,6 +143,10 @@ func (s ImportedTransactionSlice) Less(i, j int) bool {
 
 	if s[i].Amount != s[j].Amount {
 		return s[i].Amount < s[j].Amount
+	}
+
+	if s[i].Name != s[j].Name {
+		return s[i].Name < s[j].Name
 	}
 
 	if s[i].Comment != s[j].Comment {

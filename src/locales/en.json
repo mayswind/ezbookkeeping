@@ -2433,6 +2433,8 @@
     "Replace rule file is invalid": "Replace rule file is invalid",
     "Tags": "Tags",
     "Your transaction description (optional)": "Your transaction description (optional)",
+    "Transaction Name": "Transaction Name",
+    "Your transaction name (optional)": "Your transaction name (optional)",
     "Transaction category cannot be blank": "Transaction category cannot be blank",
     "Transaction account cannot be blank": "Transaction account cannot be blank",
     "Source account cannot be blank": "Source account cannot be blank",

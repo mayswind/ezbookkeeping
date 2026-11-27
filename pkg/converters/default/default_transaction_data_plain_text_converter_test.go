@@ -28,6 +28,7 @@ func TestDefaultTransactionDataCSVFileConverterToExportedContent(t *testing.T) {
 		Amount:            12345,
 		GeoLongitude:      123.45,
 		GeoLatitude:       45.67,
+		Name:              "Coffee,Shop",
 		Comment:           "Hello,World",
 	}
 	transactions[1] = &models.Transaction{
@@ -52,6 +53,7 @@ func TestDefaultTransactionDataCSVFileConverterToExportedContent(t *testing.T) {
 		Amount:               12345,
 		RelatedAccountId:     2,
 		RelatedAccountAmount: 1735,
+		Name:                 "Rent\nMarch",
 		Comment:              "T\te\rs\nt\r\ntest",
 	}
 
@@ -117,10 +119,10 @@ func TestDefaultTransactionDataCSVFileConverterToExportedContent(t *testing.T) {
 	allTagIndexes[2] = []int64{3, 1, 4}
 	allTagIndexes[3] = []int64{2, 3}
 
-	expectedContent := "Time,Timezone,Type,Category,Sub Category,Account,Account Currency,Amount,Account2,Account2 Currency,Account2 Amount,Geographic Location,Tags,Description\n" +
-		"2024-09-01 12:34:56,+08:00,Income,Test Category,Test Sub Category,Test Account,CNY,123.45,,,,123.450000 45.670000,Test Tag;Test Tag2,Hello World\n" +
-		"2024-09-01 12:34:56,+00:00,Expense,Test Category2,Test Sub Category2,Test Account,CNY,-0.10,,,,,Test Tag,Foo#Bar\n" +
-		"2024-09-01 12:34:56,-05:00,Transfer,Test Category3,Test Sub Category3,Test Account,CNY,123.45,Test Account2,USD,17.35,,Test Tag2,T\te s t test\n"
+	expectedContent := "Time,Timezone,Type,Category,Sub Category,Account,Account Currency,Amount,Account2,Account2 Currency,Account2 Amount,Geographic Location,Tags,Description,Name\n" +
+		"2024-09-01 12:34:56,+08:00,Income,Test Category,Test Sub Category,Test Account,CNY,123.45,,,,123.450000 45.670000,Test Tag;Test Tag2,Hello World,Coffee Shop\n" +
+		"2024-09-01 12:34:56,+00:00,Expense,Test Category2,Test Sub Category2,Test Account,CNY,-0.10,,,,,Test Tag,Foo#Bar,\n" +
+		"2024-09-01 12:34:56,-05:00,Transfer,Test Category3,Test Sub Category3,Test Account,CNY,123.45,Test Account2,USD,17.35,,Test Tag2,T\te s t test,Rent March\n"
 	actualContent, err := exporter.ToExportedContent(context, 123, transactions, accountMap, categoryMap, tagMap, allTagIndexes)
 
 	assert.Nil(t, err)
@@ -519,4 +521,101 @@ func TestDefaultTransactionDataCSVFileConverterParseImportedData_MissingRequired
 	_, _, _, _, _, _, err = importer.ParseImportedData(context, user, []byte("Time,Timezone,Type,Category,Sub Category,Account,Account Currency,Amount,Account2 Currency,Account2 Amount,Geographic Location,Tags,Description\n"+
 		"2024-09-01 00:00:00,+08:00,Balance Modification,,Test Sub Category,Test Account,CNY,123.45,,,,,"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
 	assert.EqualError(t, err, errs.ErrMissingRequiredFieldInHeaderRow.Message)
+}
+
+func TestDefaultTransactionDataCSVFileConverterParseImportedData_WithNameColumn(t *testing.T) {
+	importer := DefaultTransactionDataCSVFileConverter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "CNY",
+	}
+
+	allNewTransactions, _, _, _, _, _, err := importer.ParseImportedData(context, user, []byte("Time,Type,Sub Category,Account,Amount,Account2,Account2 Amount,Description,Name\n"+
+		"2024-09-01 01:23:45,Expense,Test Category,Test Account,1.00,,,bought beans,Starbucks\n"+
+		"2024-09-01 02:23:45,Expense,Test Category,Test Account,2.00,,,no name here,"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(allNewTransactions))
+	assert.Equal(t, "Starbucks", allNewTransactions[0].Name)
+	assert.Equal(t, "bought beans", allNewTransactions[0].Comment)
+	assert.Equal(t, "", allNewTransactions[1].Name)
+	assert.Equal(t, "no name here", allNewTransactions[1].Comment)
+}
+
+func TestDefaultTransactionDataCSVFileConverterParseImportedData_WithoutNameColumn(t *testing.T) {
+	// files exported before the name column existed must still import, with an empty name
+	importer := DefaultTransactionDataCSVFileConverter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "CNY",
+	}
+
+	allNewTransactions, _, _, _, _, _, err := importer.ParseImportedData(context, user, []byte("Time,Type,Sub Category,Account,Amount,Account2,Account2 Amount,Description\n"+
+		"2024-09-01 01:23:45,Expense,Test Category,Test Account,1.00,,,bought beans"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 1, len(allNewTransactions))
+	assert.Equal(t, "", allNewTransactions[0].Name)
+	assert.Equal(t, "bought beans", allNewTransactions[0].Comment)
+}
+
+func TestDefaultTransactionDataCSVFileConverterExportThenImport_RoundTripsName(t *testing.T) {
+	converterInstance := DefaultTransactionDataCSVFileConverter
+	context := core.NewNullContext()
+
+	transactions := []*models.Transaction{{
+		TransactionId:     1,
+		TransactionTime:   1725165296000,
+		Type:              models.TRANSACTION_DB_TYPE_EXPENSE,
+		TimezoneUtcOffset: 0,
+		CategoryId:        2,
+		AccountId:         1,
+		Amount:            -100,
+		Name:              "Starbucks",
+		Comment:           "morning latte",
+	}}
+	accountMap := map[int64]*models.Account{1: {AccountId: 1, Name: "Test Account", Currency: "CNY"}}
+	categoryMap := map[int64]*models.TransactionCategory{
+		1: {CategoryId: 1, Type: models.CATEGORY_TYPE_EXPENSE, Name: "Food"},
+		2: {CategoryId: 2, Type: models.CATEGORY_TYPE_EXPENSE, ParentCategoryId: 1, Name: "Coffee"},
+	}
+
+	exported, err := converterInstance.ToExportedContent(context, 123, transactions, accountMap, categoryMap, map[int64]*models.TransactionTag{}, map[int64][]int64{})
+	assert.Nil(t, err)
+
+	user := &models.User{Uid: 123, DefaultCurrency: "CNY"}
+	imported, _, _, _, _, _, err := converterInstance.ParseImportedData(context, user, exported, time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 1, len(imported))
+	assert.Equal(t, "Starbucks", imported[0].Name)
+	assert.Equal(t, "morning latte", imported[0].Comment)
+}
+
+func TestDefaultTransactionDataJsonFileImporterParseImportedData_WithName(t *testing.T) {
+	importer := DefaultTransactionDataJsonFileImporter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "CNY",
+	}
+
+	data := `{"transactions":[` +
+		`{"time":"2024-09-01 01:23:45","utcOffset":"0","type":"Expense","categoryName":"Test Category","sourceAccountName":"Test Account","sourceAmount":"1.00","name":"Starbucks","comment":"beans"},` +
+		`{"time":"2024-09-01 02:23:45","utcOffset":"0","type":"Expense","categoryName":"Test Category","sourceAccountName":"Test Account","sourceAmount":"2.00","comment":"legacy item without name"}` +
+		`]}`
+
+	allNewTransactions, _, _, _, _, _, err := importer.ParseImportedData(context, user, []byte(data), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(allNewTransactions))
+	assert.Equal(t, "Starbucks", allNewTransactions[0].Name)
+	assert.Equal(t, "beans", allNewTransactions[0].Comment)
+	assert.Equal(t, "", allNewTransactions[1].Name)
+	assert.Equal(t, "legacy item without name", allNewTransactions[1].Comment)
 }

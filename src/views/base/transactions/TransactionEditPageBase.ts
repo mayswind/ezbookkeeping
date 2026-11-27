@@ -447,6 +447,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
                 amount: options?.amount,
                 destinationAmount: options?.destinationAmount,
                 tagIds: options?.tagIds,
+                name: options?.name,
                 comment: options?.comment
             },
             setContextData

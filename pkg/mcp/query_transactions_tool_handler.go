@@ -23,11 +23,11 @@ type MCPQueryTransactionsRequest struct {
 	Type                  string `json:"type,omitempty" jsonschema:"enum=income,enum=expense,enum=transfer,enum=balance_modification" jsonschema_description:"Transaction type to filter by (income, expense, transfer, balance_modification) (optional)"`
 	SecondaryCategoryName string `json:"category_name,omitempty" jsonschema_description:"Primary or secondary category name to filter transactions by (optional)"`
 	AccountName           string `json:"account_name,omitempty" jsonschema_description:"Account name to filter transactions by (optional)"`
-	Keyword               string `json:"keyword,omitempty" jsonschema_description:"Keyword to search in transaction description (optional)"`
+	Keyword               string `json:"keyword,omitempty" jsonschema_description:"Keyword to search in transaction name and description (optional)"`
 	MatchMode             string `json:"match_mode,omitempty" jsonschema:"enum=default,enum=ignore_case" jsonschema_description:"Match mode for keyword search (optional, leave empty for database default setting, ignore_case for case-insensitive search)"`
 	Count                 int32  `json:"count,omitempty" jsonschema:"default=100" jsonschema_description:"Maximum number of results to return (default: 100)"`
 	Page                  int32  `json:"page,omitempty" jsonschema:"default=1" jsonschema_description:"Page number for pagination (default: 1)"`
-	ResponseFields        string `json:"response_fields,omitempty" jsonschema_description:"Comma-separated list of optional fields to include in the response (optional, leave empty for all fields except id, available fields: id, time, currency, category_name, account_name, comment)"`
+	ResponseFields        string `json:"response_fields,omitempty" jsonschema_description:"Comma-separated list of optional fields to include in the response (optional, leave empty for all fields except id, available fields: id, time, currency, category_name, account_name, name, comment)"`
 }
 
 // MCPQueryTransactionsResponse represents the response structure for querying transactions
@@ -50,6 +50,7 @@ type MCPTransactionInfo struct {
 	DestinationAmount      string `json:"destination_amount,omitempty" jsonschema_description:"Destination amount for transfer transactions (optional)"`
 	DestinationCurrency    string `json:"destination_currency,omitempty" jsonschema_description:"Currency code of the destination amount for transfer transactions (optional)"`
 	DestinationAccountName string `json:"destination_account_name,omitempty" jsonschema_description:"Destination account name for transfer transactions (optional)"`
+	Name                   string `json:"name,omitempty" jsonschema_description:"Name or title of the transaction"`
 	Comment                string `json:"comment,omitempty" jsonschema_description:"Description of the transaction"`
 }
 
@@ -281,6 +282,10 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 					transactionInfo.DestinationAccountName = destinationAccount.Name
 				}
 			}
+		}
+
+		if _, exists := filteredFields["name"]; exists || len(filteredFields) == 0 {
+			transactionInfo.Name = transaction.Name
 		}
 
 		if _, exists := filteredFields["comment"]; exists || len(filteredFields) == 0 {

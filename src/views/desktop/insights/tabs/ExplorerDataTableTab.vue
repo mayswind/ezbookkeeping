@@ -316,6 +316,7 @@ function buildExportResults(): { headers: string[], data: string[][] } | undefin
         headers.push(tt('Tags'));
     }
 
+    headers.push(tt('Transaction Name'));
     headers.push(tt('Description'));
 
     return {
@@ -354,6 +355,7 @@ function buildExportResults(): { headers: string[], data: string[][] } | undefin
                     data.push(tags);
                 }
 
+                data.push(transaction.name || '');
                 data.push(description);
 
                 return data;

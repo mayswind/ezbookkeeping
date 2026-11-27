@@ -60,6 +60,7 @@ type TransactionTemplate struct {
 	RelatedAccountId           int64  `xorm:"NOT NULL"`
 	RelatedAccountAmount       int64  `xorm:"NOT NULL"`
 	HideAmount                 bool   `xorm:"NOT NULL"`
+	TransactionName            string `xorm:"VARCHAR(128) NOT NULL DEFAULT ''"`
 	Comment                    string `xorm:"VARCHAR(255) NOT NULL"`
 	DisplayOrder               int32  `xorm:"INDEX(IDX_transaction_template_uid_deleted_template_type_order) NOT NULL"`
 	Hidden                     bool   `xorm:"NOT NULL"`
@@ -97,6 +98,7 @@ type TransactionTemplateCreateRequest struct {
 	DestinationAmount          int64                             `json:"destinationAmount" binding:"validTransactionAmount"`
 	HideAmount                 bool                              `json:"hideAmount"`
 	TagIds                     []string                          `json:"tagIds"`
+	TransactionName            string                            `json:"transactionName" binding:"max=128"`
 	Comment                    string                            `json:"comment" binding:"max=255"`
 	ScheduledFrequencyType     *TransactionScheduleFrequencyType `json:"scheduledFrequencyType" binding:"omitempty"`
 	ScheduledFrequency         *string                           `json:"scheduledFrequency" binding:"omitempty"`
@@ -125,6 +127,7 @@ type TransactionTemplateModifyRequest struct {
 	DestinationAmount          int64                             `json:"destinationAmount" binding:"validTransactionAmount"`
 	HideAmount                 bool                              `json:"hideAmount"`
 	TagIds                     []string                          `json:"tagIds"`
+	TransactionName            string                            `json:"transactionName" binding:"max=128"`
 	Comment                    string                            `json:"comment" binding:"max=255"`
 	ScheduledFrequencyType     *TransactionScheduleFrequencyType `json:"scheduledFrequencyType" binding:"omitempty"`
 	ScheduledFrequency         *string                           `json:"scheduledFrequency" binding:"omitempty"`
@@ -160,6 +163,7 @@ type TransactionTemplateInfoResponse struct {
 	*TransactionInfoResponse
 	TemplateType           TransactionTemplateType           `json:"templateType"`
 	Name                   string                            `json:"name"`
+	TransactionName        string                            `json:"transactionName"`
 	ScheduledFrequencyType *TransactionScheduleFrequencyType `json:"scheduledFrequencyType,omitempty"`
 	ScheduledFrequency     *string                           `json:"scheduledFrequency,omitempty"`
 	ScheduledStartDate     *string                           `json:"scheduledStartDate" binding:"omitempty"`
@@ -375,6 +379,7 @@ func (t *TransactionTemplate) ToTransactionTemplateInfoResponse(serverUtcOffset 
 		TransactionInfoResponse: t.toTransactionInfoResponse(utcOffset),
 		TemplateType:            t.TemplateType,
 		Name:                    t.Name,
+		TransactionName:         t.TransactionName,
 		DisplayOrder:            t.DisplayOrder,
 		Hidden:                  t.Hidden,
 	}
@@ -436,6 +441,7 @@ func (t *TransactionTemplate) toTransactionInfoResponse(utcOffset int16) *Transa
 		DestinationAmount:    destinationAmount,
 		HideAmount:           t.HideAmount,
 		TagIds:               tagIds,
+		Name:                 t.TransactionName,
 		Comment:              t.Comment,
 		GeoLocation:          nil,
 		Editable:             true,

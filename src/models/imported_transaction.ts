@@ -1,5 +1,5 @@
 import { TransactionType } from '@/core/transaction.ts';
-import { TRANSACTION_MAX_COMMENT_LENGTH } from '@/consts/transaction.ts';
+import { TRANSACTION_MAX_NAME_LENGTH, TRANSACTION_MAX_COMMENT_LENGTH } from '@/consts/transaction.ts';
 
 import type { TransactionCreateRequest, TransactionGeoLocationResponse } from './transaction.ts';
 
@@ -19,6 +19,7 @@ export class ImportTransaction implements ImportTransactionResponse {
     public destinationAmount: number;
     public tagIds: string[];
     public originalTagNames: string[];
+    public name: string;
     public comment: string;
     public geoLocation?: TransactionGeoLocationResponse;
 
@@ -45,6 +46,7 @@ export class ImportTransaction implements ImportTransactionResponse {
         this.destinationAmount = response.destinationAmount || 0;
         this.tagIds = response.tagIds || [];
         this.originalTagNames = response.originalTagNames || [];
+        this.name = response.name || '';
         this.comment = response.comment;
         this.geoLocation = response.geoLocation;
 
@@ -69,6 +71,7 @@ export class ImportTransaction implements ImportTransactionResponse {
             hideAmount: false,
             tagIds: this.tagIds,
             pictureIds: [],
+            name: this.name,
             comment: this.comment,
             geoLocation: this.geoLocation,
             clientSessionId: ''
@@ -94,6 +97,10 @@ export class ImportTransaction implements ImportTransactionResponse {
                     return false;
                 }
             }
+        }
+
+        if (this.name && this.name.length > TRANSACTION_MAX_NAME_LENGTH) {
+            return false;
         }
 
         if (this.comment && this.comment.length > TRANSACTION_MAX_COMMENT_LENGTH) {
@@ -123,6 +130,7 @@ export interface ImportTransactionRequestItem {
     readonly destinationAmount?: string;
     readonly geoLocation?: string;
     readonly tagNames?: string;
+    readonly name?: string;
     readonly comment?: string;
 }
 
@@ -142,6 +150,7 @@ export interface ImportTransactionResponse {
     readonly destinationAmount?: number;
     readonly tagIds: string[];
     readonly originalTagNames: string[];
+    readonly name: string;
     readonly comment: string;
     readonly geoLocation?: TransactionGeoLocationResponse;
 }

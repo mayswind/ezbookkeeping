@@ -1567,3 +1567,62 @@ func TestCreateTransactionByScheduledTransactionTemplate_SkippedDate(t *testing.
 	assert.Equal(t, expectedValue, actualValue)
 	assert.Equal(t, []int64{}, actualTagIds)
 }
+
+func TestBuildTransactionKeywordCondition_MatchesNameAndComment(t *testing.T) {
+	condition, params := buildTransactionKeywordCondition("coffee", core.MATCH_MODE_DEFAULT)
+	assert.Equal(t, " AND (name LIKE ? OR comment LIKE ?)", condition)
+	assert.Equal(t, []any{"%%coffee%%", "%%coffee%%"}, params)
+}
+
+func TestBuildTransactionKeywordCondition_IgnoreCase(t *testing.T) {
+	condition, params := buildTransactionKeywordCondition("Coffee", core.MATCH_MODE_IGNORE_CASE)
+	assert.Equal(t, " AND (LOWER(name) LIKE LOWER(?) OR LOWER(comment) LIKE LOWER(?))", condition)
+	assert.Equal(t, []any{"%%Coffee%%", "%%Coffee%%"}, params)
+}
+
+func TestGetRelatedTransferTransaction_CopiesNameAndComment(t *testing.T) {
+	transferOut := &models.Transaction{
+		TransactionId:        1,
+		Uid:                  2,
+		Type:                 models.TRANSACTION_DB_TYPE_TRANSFER_OUT,
+		TransactionTime:      1000,
+		AccountId:            10,
+		Amount:               500,
+		RelatedId:            3,
+		RelatedAccountId:     11,
+		RelatedAccountAmount: 400,
+		Name:                 "Savings top-up",
+		Comment:              "monthly",
+	}
+
+	actualValue := Transactions.GetRelatedTransferTransaction(transferOut)
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_TRANSFER_IN, actualValue.Type)
+	assert.Equal(t, int64(3), actualValue.TransactionId)
+	assert.Equal(t, "Savings top-up", actualValue.Name)
+	assert.Equal(t, "monthly", actualValue.Comment)
+
+	assert.Equal(t, "Savings top-up", Transactions.GetRelatedTransferTransaction(actualValue).Name)
+}
+
+func TestGetRelatedTransferTransaction_NonTransferReturnsNil(t *testing.T) {
+	expense := &models.Transaction{Type: models.TRANSACTION_DB_TYPE_EXPENSE, Name: "Coffee"}
+	assert.Nil(t, Transactions.GetRelatedTransferTransaction(expense))
+}
+
+func TestCreateTransactionByScheduledTransactionTemplate_TransactionName(t *testing.T) {
+	template := &models.TransactionTemplate{
+		TemplateType:           models.TRANSACTION_TEMPLATE_TYPE_SCHEDULE,
+		Name:                   "Monthly rent template",
+		TransactionName:        "Rent",
+		Type:                   models.TRANSACTION_TYPE_EXPENSE,
+		ScheduledFrequencyType: models.TRANSACTION_SCHEDULE_FREQUENCY_TYPE_DAILY,
+		ScheduledFrequency:     "1",
+		Comment:                "March",
+	}
+	template.ScheduledAt = utils.GetScheduledTransactionScheduledAt(time.Now().Unix(), time.UTC)
+	startTimeInUTC := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+
+	actualValue, _ := Transactions.createTransactionByScheduledTransactionTemplate(core.NewNullContext(), template, startTimeInUTC, startTimeInUTC.Unix())
+	assert.Equal(t, "Rent", actualValue.Name)
+	assert.Equal(t, "March", actualValue.Comment)
+}

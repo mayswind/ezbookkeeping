@@ -322,6 +322,7 @@ export function useReconciliationStatementPageBase() {
             tt('Amount'),
             tt('Account'),
             tt(accountBalanceName),
+            tt('Transaction Name'),
             tt('Description')
         ].join(separator) + '\n';
 
@@ -351,6 +352,7 @@ export function useReconciliationStatementPageBase() {
                 displayAccountBalance = formatAmountToWesternArabicNumeralsWithoutDigitGrouping(parseBigDecimal(transaction.accountClosingBalance), currentAccountCurrency.value);
             }
 
+            const name = replaceAll(transaction.name || '', separator, ' ');
             const description = replaceAll(transaction.comment || '', separator, ' ');
 
             return [
@@ -360,6 +362,7 @@ export function useReconciliationStatementPageBase() {
                 displayAmount,
                 displayAccountName,
                 displayAccountBalance,
+                name,
                 description
             ].join(separator);
         });

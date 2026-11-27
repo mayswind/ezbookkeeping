@@ -109,6 +109,7 @@ export function useExplorerDataTablePageBase() {
             headers.push({ key: 'tags', value: 'tags', title: tt('Tags'), sortable: true, nowrap: true });
         }
 
+        headers.push({ key: 'name', value: 'name', title: tt('Transaction Name'), sortable: true, nowrap: true });
         headers.push({ key: 'comment', value: 'comment', title: tt('Description'), sortable: true, nowrap: true });
         headers.push({ key: 'operation', title: tt('Operation'), sortable: false, nowrap: true, align: 'center' });
         return headers;

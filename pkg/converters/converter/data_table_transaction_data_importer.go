@@ -368,6 +368,12 @@ func (c *DataTableTransactionDataImporter) ParseImportedData(ctx core.Context, u
 			description = dataRow.GetData(datatable.TRANSACTION_DATA_TABLE_PAYEE)
 		}
 
+		name := ""
+
+		if dataTable.HasColumn(datatable.TRANSACTION_DATA_TABLE_NAME) {
+			name = dataRow.GetData(datatable.TRANSACTION_DATA_TABLE_NAME)
+		}
+
 		transaction := &models.ImportTransaction{
 			Transaction: &models.Transaction{
 				Uid:                  user.Uid,
@@ -380,6 +386,7 @@ func (c *DataTableTransactionDataImporter) ParseImportedData(ctx core.Context, u
 				HideAmount:           false,
 				RelatedAccountId:     relatedAccountId,
 				RelatedAccountAmount: relatedAccountAmount,
+				Name:                 name,
 				Comment:              description,
 				GeoLongitude:         geoLongitude,
 				GeoLatitude:          geoLatitude,

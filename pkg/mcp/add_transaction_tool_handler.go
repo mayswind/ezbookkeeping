@@ -29,6 +29,7 @@ type MCPAddTransactionRequest struct {
 	DestinationAccountName string   `json:"destination_account_name,omitempty" jsonschema_description:"Destination account name for transfer transactions (optional)"`
 	DestinationAmount      string   `json:"destination_amount,omitempty" jsonschema_description:"Destination amount for transfer transactions (optional)"`
 	Tags                   []string `json:"tags,omitempty" jsonschema_description:"List of tags associated with the transaction (optional, maximum 10 tags allowed)"`
+	Name                   string   `json:"name,omitempty" jsonschema_description:"Short name or title of the transaction, such as the payee or merchant (optional, maximum 128 characters)"`
 	Comment                string   `json:"comment,omitempty" jsonschema_description:"Transaction description"`
 	DryRun                 bool     `json:"dry_run,omitempty" jsonschema_description:"If true, the transaction will not be saved, only validated (optional)"`
 }
@@ -333,6 +334,7 @@ func (h *mcpAddTransactionToolHandler) createNewTransactionModel(c *core.WebCont
 		AccountId:         sourceAccountId,
 		Amount:            amount,
 		HideAmount:        false,
+		Name:              addTransactionRequest.Name,
 		Comment:           addTransactionRequest.Comment,
 		CreatedIp:         clientIp,
 	}

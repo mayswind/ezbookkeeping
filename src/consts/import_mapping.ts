@@ -34,7 +34,8 @@ export const KNOWN_COLUMN_NAME_MAPPING: Record<string, ImportTransactionColumnTy
         ['Account2 Amount']: ImportTransactionColumnType.RelatedAmount,
         ['Geographic Location']: ImportTransactionColumnType.GeographicLocation,
         ['Tags']: ImportTransactionColumnType.Tags,
-        ['Description']: ImportTransactionColumnType.Description
+        ['Description']: ImportTransactionColumnType.Description,
+        ['Name']: ImportTransactionColumnType.Name
     },
     // Other common columns of transaction time
     {
@@ -126,6 +127,11 @@ export const KNOWN_COLUMN_NAME_MAPPING: Record<string, ImportTransactionColumnTy
     {
         // zh-Hans
         ['标签']: ImportTransactionColumnType.Tags,
+    },
+    // Other common columns of transaction name
+    {
+        // en
+        ['Transaction Name']: ImportTransactionColumnType.Name,
     },
     // Other common columns of description
     {

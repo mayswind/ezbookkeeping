@@ -1051,6 +1051,10 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 			updateCols = append(updateCols, "hide_amount")
 		}
 
+		if transaction.Name != oldTransaction.Name {
+			updateCols = append(updateCols, "name")
+		}
+
 		if transaction.Comment != oldTransaction.Comment {
 			updateCols = append(updateCols, "comment")
 		}
@@ -2172,6 +2176,7 @@ func (s *TransactionService) GetRelatedTransferTransaction(originalTransaction *
 		RelatedId:            originalTransaction.TransactionId,
 		RelatedAccountId:     originalTransaction.AccountId,
 		RelatedAccountAmount: originalTransaction.Amount,
+		Name:                 originalTransaction.Name,
 		Comment:              originalTransaction.Comment,
 		GeoLongitude:         originalTransaction.GeoLongitude,
 		GeoLatitude:          originalTransaction.GeoLatitude,
@@ -2350,12 +2355,9 @@ func (s *TransactionService) GetAccountsAndCategoriesTotalInflowAndOutflow(c cor
 		}
 
 		if keyword != "" {
-			if matchMode == core.MATCH_MODE_IGNORE_CASE {
-				finalCondition = finalCondition + " AND LOWER(comment) LIKE LOWER(?)"
-			} else {
-				finalCondition = finalCondition + " AND comment LIKE ?"
-			}
-			finalConditionParams = append(finalConditionParams, "%%"+keyword+"%%")
+			keywordCondition, keywordConditionParams := buildTransactionKeywordCondition(keyword, matchMode)
+			finalCondition = finalCondition + keywordCondition
+			finalConditionParams = append(finalConditionParams, keywordConditionParams...)
 		}
 
 		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount").Where(finalCondition, finalConditionParams...)
@@ -2507,12 +2509,9 @@ func (s *TransactionService) GetAccountsAndCategoriesMonthlyInflowAndOutflow(c c
 		}
 
 		if keyword != "" {
-			if matchMode == core.MATCH_MODE_IGNORE_CASE {
-				finalCondition = finalCondition + " AND LOWER(comment) LIKE LOWER(?)"
-			} else {
-				finalCondition = finalCondition + " AND comment LIKE ?"
-			}
-			finalConditionParams = append(finalConditionParams, "%%"+keyword+"%%")
+			keywordCondition, keywordConditionParams := buildTransactionKeywordCondition(keyword, matchMode)
+			finalCondition = finalCondition + keywordCondition
+			finalConditionParams = append(finalConditionParams, keywordConditionParams...)
 		}
 
 		sess := s.UserDataDB(uid).NewSession(c).Select("type, category_id, account_id, related_account_id, transaction_time, timezone_utc_offset, amount").Where(finalCondition, finalConditionParams...)
@@ -2983,6 +2982,18 @@ func (s *TransactionService) getAllTransactionsInSpecifiedDateRange(c core.Conte
 	return allTransactions, nil
 }
 
+// buildTransactionKeywordCondition returns the sql condition (with a leading " AND") and its parameters
+// which match the keyword against the transaction name or comment
+func buildTransactionKeywordCondition(keyword string, matchMode core.MatchMode) (string, []any) {
+	pattern := "%%" + keyword + "%%"
+
+	if matchMode == core.MATCH_MODE_IGNORE_CASE {
+		return " AND (LOWER(name) LIKE LOWER(?) OR LOWER(comment) LIKE LOWER(?))", []any{pattern, pattern}
+	}
+
+	return " AND (name LIKE ? OR comment LIKE ?)", []any{pattern, pattern}
+}
+
 func (s *TransactionService) buildTransactionQueryCondition(uid int64, maxTransactionTime int64, minTransactionTime int64, transactionDbType models.TransactionDbType, categoryIds []int64, accountIds []int64, tagFilters []*models.TransactionTagFilter, amountFilter string, keyword string, matchMode core.MatchMode, noDuplicated bool) (string, []any) {
 	condition := "uid=? AND deleted=?"
 	conditionParams := make([]any, 0, 16)
@@ -3132,12 +3143,9 @@ func (s *TransactionService) buildTransactionQueryCondition(uid int64, maxTransa
 	}
 
 	if keyword != "" {
-		if matchMode == core.MATCH_MODE_IGNORE_CASE {
-			condition = condition + " AND LOWER(comment) LIKE LOWER(?)"
-		} else {
-			condition = condition + " AND comment LIKE ?"
-		}
-		conditionParams = append(conditionParams, "%%"+keyword+"%%")
+		keywordCondition, keywordConditionParams := buildTransactionKeywordCondition(keyword, matchMode)
+		condition = condition + keywordCondition
+		conditionParams = append(conditionParams, keywordConditionParams...)
 	}
 
 	return condition, conditionParams
@@ -3285,6 +3293,7 @@ func (s *TransactionService) createTransactionByScheduledTransactionTemplate(c c
 		AccountId:         template.AccountId,
 		Amount:            template.Amount,
 		HideAmount:        template.HideAmount,
+		Name:              template.TransactionName,
 		Comment:           template.Comment,
 		CreatedIp:         c.ClientIP(),
 		ScheduledCreated:  true,

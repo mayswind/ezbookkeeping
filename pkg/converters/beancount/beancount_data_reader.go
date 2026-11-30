@@ -719,7 +719,7 @@ func (r *beancountDataReader) getOriginalAmountAndLastIndexFromIndex(items []str
 		// The Amount in “Postings” can also be an arithmetic expression using ( ) * / - +
 		for j := 0; j < len(item); j++ {
 			if !(item[j] >= '0' && item[j] <= '9') && item[j] != '.' && item[j] != '(' && item[j] != ')' &&
-				item[j] != '*' && item[j] != '/' && item[j] != '-' && item[j] != '+' {
+				item[j] != '*' && item[j] != '/' && item[j] != '-' && item[j] != '+' && item[j] != ',' {
 				valid = false
 				break
 			}

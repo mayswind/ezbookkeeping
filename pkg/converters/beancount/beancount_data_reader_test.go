@@ -395,6 +395,22 @@ func TestBeancountDataReaderReadTransactionPostingLine_AmountExpression(t *testi
 	assert.Equal(t, "CNY", actualData.Transactions[0].Postings[1].Commodity)
 }
 
+func TestBeancountDataReaderReadTransactionPostingLine_AmountWithThousandsSeparator(t *testing.T) {
+	context := core.NewNullContext()
+	reader, err := createNewBeancountDataReader(context, []byte(""+
+		"2024-01-01 *\n"+
+		"  Income:TestCategory -1,234,567.89 CNY\n"+
+		"  Assets:TestAccount 1,234,567.89 CNY\n"))
+	assert.Nil(t, err)
+
+	actualData, err := reader.read(context)
+	assert.Nil(t, err)
+
+	assert.Equal(t, 1, len(actualData.Transactions))
+	assert.Equal(t, "-1234567.89", actualData.Transactions[0].Postings[0].Amount)
+	assert.Equal(t, "1234567.89", actualData.Transactions[0].Postings[1].Amount)
+}
+
 func TestBeancountDataReaderReadTransactionPostingLine_InvalidAmountExpression(t *testing.T) {
 	context := core.NewNullContext()
 	reader, err := createNewBeancountDataReader(context, []byte(""+

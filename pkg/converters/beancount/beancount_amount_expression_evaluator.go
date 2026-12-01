@@ -56,7 +56,6 @@ func toPostfixExprTokens(ctx core.Context, expr string) ([]string, error) {
 	isLastTokenOperator := true
 
 	expr = strings.ReplaceAll(expr, " ", "")
-	expr = strings.ReplaceAll(expr, ",", "")
 
 	for i := 0; i < len(expr); i++ {
 		ch := rune(expr[i])

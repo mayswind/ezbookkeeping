@@ -80,6 +80,8 @@
                                   :currency="sourceAccountCurrency"
                                   v-model:show="showSourceAmountSheet"
                                   v-model="transaction.sourceAmount"
+                                  @confirmed="onSourceAmountConfirmed"
+                                  @closed="onSourceAmountSheetClosed"
                 ></number-pad-sheet>
             </f7-list-item>
 
@@ -97,10 +99,12 @@
                                   :currency="destinationAccountCurrency"
                                   v-model:show="showDestinationAmountSheet"
                                   v-model="transaction.destinationAmount"
+                                  @confirmed="onDestinationAmountConfirmed"
                 ></number-pad-sheet>
             </f7-list-item>
 
             <f7-list-input
+                ref="transactionNameInput"
                 type="text"
                 autocomplete="off"
                 clear-button
@@ -109,6 +113,7 @@
                 :label="tt('Transaction Name')"
                 :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction name (optional)') : ''"
                 v-model:value="transaction.transactionName"
+                @keydown="onTransactionNameKeyDown"
             ></f7-list-input>
 
             <f7-list-item
@@ -215,19 +220,11 @@
                 :title="sourceAccountName"
                 @click="showSourceAccountSheet = true"
             >
-                <two-column-list-item-selection-sheet primary-key-field="id" primary-value-field="category"
-                                                      primary-title-field="name" primary-footer-field="displayBalance"
-                                                      primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                      primary-sub-items-field="accounts"
-                                                      :primary-title-i18n="true"
-                                                      secondary-key-field="id" secondary-value-field="id"
-                                                      secondary-title-field="name" secondary-footer-field="displayBalance"
-                                                      secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
-                                                      :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                      :items="allVisibleCategorizedAccounts"
-                                                      v-model:show="showSourceAccountSheet"
-                                                      v-model="transaction.sourceAccountId">
-                </two-column-list-item-selection-sheet>
+                <grouped-account-selection-sheet :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
+                                                 :items="allVisibleCategorizedAccounts"
+                                                 v-model:show="showSourceAccountSheet"
+                                                 v-model="transaction.sourceAccountId">
+                </grouped-account-selection-sheet>
             </f7-list-item>
 
             <f7-list-item
@@ -239,19 +236,11 @@
                 v-if="transaction.type === TransactionType.Transfer"
                 @click="showDestinationAccountSheet = true"
             >
-                <two-column-list-item-selection-sheet primary-key-field="id" primary-value-field="category"
-                                                      primary-title-field="name" primary-footer-field="displayBalance"
-                                                      primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                      primary-sub-items-field="accounts"
-                                                      :primary-title-i18n="true"
-                                                      secondary-key-field="id" secondary-value-field="id"
-                                                      secondary-title-field="name" secondary-footer-field="displayBalance"
-                                                      secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
-                                                      :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                      :items="allVisibleCategorizedAccounts"
-                                                      v-model:show="showDestinationAccountSheet"
-                                                      v-model="transaction.destinationAccountId">
-                </two-column-list-item-selection-sheet>
+                <grouped-account-selection-sheet :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
+                                                 :items="allVisibleCategorizedAccounts"
+                                                 v-model:show="showDestinationAccountSheet"
+                                                 v-model="transaction.destinationAccountId">
+                </grouped-account-selection-sheet>
             </f7-list-item>
 
             <f7-list-item
@@ -532,7 +521,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, useTemplateRef } from 'vue';
+import { ref, computed, watch, nextTick, useTemplateRef } from 'vue';
 import type { PhotoBrowser, Router } from 'framework7/types';
 
 import { useI18n } from '@/locales/helpers.ts';
@@ -579,6 +568,7 @@ import {
     parseDateTimeFromUnixTimeWithTimezoneOffset
 } from '@/lib/datetime.ts';
 import { generateRandomUUID } from '@/lib/misc.ts';
+import { getLastUsedAccountIds, setLastUsedAccountIds } from '@/lib/last_used_accounts.ts';
 import { getTransactionPrimaryCategoryName, getTransactionSecondaryCategoryName } from '@/lib/category.ts';
 import { type SetTransactionOptions } from '@/lib/transaction.ts';
 import {
@@ -679,6 +669,7 @@ const transactionTemplatesStore = useTransactionTemplatesStore();
 
 const pictureBrowser = useTemplateRef<PhotoBrowser.PhotoBrowser>('pictureBrowser');
 const pictureInput = useTemplateRef<HTMLInputElement>('pictureInput');
+const transactionNameInput = useTemplateRef<{ $el?: HTMLElement }>('transactionNameInput');
 
 const loadingError = ref<unknown | null>(null);
 const removingPictureId = ref<string | null>(null);
@@ -704,6 +695,15 @@ const showTransactionPictures = ref<boolean>(pageTypeAndMode?.type === Transacti
     && (pageTypeAndMode?.mode === TransactionEditPageMode.Add || pageTypeAndMode?.mode === TransactionEditPageMode.Edit)
     && settingsStore.appSettings.alwaysShowTransactionPicturesInMobileTransactionEditPage);
 const showAITextRecognitionSheet = ref<boolean>(false);
+
+// Entry flow when adding a new transaction: amount (and transfer in amount) -> name -> category
+const pageActive = ref<boolean>(false);
+const pendingAutoOpenAmountSheet = ref<boolean>(false);
+const pendingDestinationAmountSheet = ref<boolean>(false);
+
+// The accounts that were pre-selected (last used accounts or defaults) for the current new transaction,
+// so we can tell whether the user has picked something else since
+let autoAppliedAccounts: { sourceAccountId: string; destinationAccountId: string } | null = null;
 
 const quickSaveButtonStyleType = computed<number>(() => settingsStore.appSettings.quickSaveButtonStyleInMobileTransactionListPage);
 const quickSaveButtonFloatingPosition = computed<string>(() => {
@@ -948,6 +948,111 @@ function getQueryTransactionOptions(): SetTransactionOptions {
     };
 }
 
+const isNewTransactionEntry = computed<boolean>(() => pageTypeAndMode?.type === TransactionEditPageType.Transaction && mode.value === TransactionEditPageMode.Add);
+
+function isVisibleAccountId(accountId: string): boolean {
+    return allVisibleAccounts.value.some(account => account.id === accountId);
+}
+
+function applyLastUsedAccounts(): void {
+    const lastUsed = getLastUsedAccountIds(transaction.value.type);
+
+    if (lastUsed.sourceAccountId && isVisibleAccountId(lastUsed.sourceAccountId)) {
+        transaction.value.sourceAccountId = lastUsed.sourceAccountId;
+    }
+
+    if (lastUsed.destinationAccountId && isVisibleAccountId(lastUsed.destinationAccountId)) {
+        transaction.value.destinationAccountId = lastUsed.destinationAccountId;
+    }
+
+    autoAppliedAccounts = {
+        sourceAccountId: transaction.value.sourceAccountId,
+        destinationAccountId: transaction.value.destinationAccountId
+    };
+}
+
+function getTransactionNameInputElement(): HTMLInputElement | null {
+    return transactionNameInput.value?.$el?.querySelector('input') ?? null;
+}
+
+function focusTransactionName(): void {
+    // this has to run synchronously inside the tap that confirmed the amount, or mobile browsers will not show the keyboard
+    getTransactionNameInputElement()?.focus();
+}
+
+function openCategorySheet(): void {
+    const type = transaction.value.type;
+
+    if ((type === TransactionType.Expense && hasVisibleExpenseCategories.value) ||
+        (type === TransactionType.Income && hasVisibleIncomeCategories.value) ||
+        (type === TransactionType.Transfer && hasVisibleTransferCategories.value)) {
+        showCategorySheet.value = true;
+    }
+}
+
+function tryAutoOpenSourceAmountSheet(): void {
+    if (!pendingAutoOpenAmountSheet.value || !pageActive.value || loading.value || !isNewTransactionEntry.value) {
+        return;
+    }
+
+    pendingAutoOpenAmountSheet.value = false;
+
+    nextTick(() => {
+        showSourceAmountSheet.value = true;
+    });
+}
+
+function onSourceAmountConfirmed(): void {
+    if (!isNewTransactionEntry.value) {
+        return;
+    }
+
+    if (transaction.value.type === TransactionType.Transfer) {
+        // open the transfer in amount once this sheet has finished closing
+        pendingDestinationAmountSheet.value = true;
+    } else {
+        focusTransactionName();
+    }
+}
+
+function onSourceAmountSheetClosed(): void {
+    if (!pendingDestinationAmountSheet.value) {
+        return;
+    }
+
+    pendingDestinationAmountSheet.value = false;
+    showDestinationAmountSheet.value = true;
+}
+
+function onDestinationAmountConfirmed(): void {
+    if (isNewTransactionEntry.value) {
+        focusTransactionName();
+    }
+}
+
+function onTransactionNameKeyDown(event: KeyboardEvent): void {
+    if (!isNewTransactionEntry.value || event.key !== 'Enter') {
+        return;
+    }
+
+    event.preventDefault();
+    getTransactionNameInputElement()?.blur();
+    openCategorySheet();
+}
+
+// While nothing has been picked by hand, follow the last used accounts of the transaction type being entered
+watch(() => transaction.value.type, () => {
+    if (!autoAppliedAccounts || loading.value || !isNewTransactionEntry.value) {
+        return;
+    }
+
+    if (transaction.value.sourceAccountId !== autoAppliedAccounts.sourceAccountId || transaction.value.destinationAccountId !== autoAppliedAccounts.destinationAccountId) {
+        return;
+    }
+
+    applyLastUsedAccounts();
+});
+
 function init(): void {
     if (!pageTypeAndMode) {
         showToast('Parameter Invalid');
@@ -1079,7 +1184,23 @@ function init(): void {
             uploadPicture(props.autoUploadPicture);
         }
 
+        if (isNewTransactionEntry.value && !fromTransaction && !initOptions.accountId && !initOptions.destinationAccountId) {
+            applyLastUsedAccounts();
+        }
+
         loading.value = false;
+
+        if (isNewTransactionEntry.value) {
+            nextTick(() => {
+                // show a "next" key instead of a "return" key on the keyboard
+                getTransactionNameInputElement()?.setAttribute('enterkeyhint', 'next');
+            });
+
+            if (transaction.value.sourceAmount === 0 && !addByTemplateId.value && !duplicateFromId.value && !props.autoUploadPicture && !isDefined(props.autoRecognizeClipboardText)) {
+                pendingAutoOpenAmountSheet.value = true;
+                tryAutoOpenSourceAmountSheet();
+            }
+        }
 
         if (isDefined(props.autoRecognizeClipboardText)) {
             pastedText.value = props.autoRecognizeClipboardText;
@@ -1135,10 +1256,24 @@ function save(afterAction: AfterSaveAction): void {
                     transactionsStore.clearTransactionDraft();
                 }
 
+                if (mode.value === TransactionEditPageMode.Add) {
+                    setLastUsedAccountIds(transaction.value.type, transaction.value.sourceAccountId, transaction.value.destinationAccountId);
+                }
+
                 if (mode.value === TransactionEditPageMode.Add && (afterAction === AfterSaveAction.StayWithNewTransaction || afterAction === AfterSaveAction.StayWithCurrentTransaction)) {
                     showToast('You have added a new transaction');
-                    updateTransactionModelByAfterSaveAction(afterAction, getQueryTransactionOptions());
+                    const initOptions = getQueryTransactionOptions();
+                    updateTransactionModelByAfterSaveAction(afterAction, initOptions);
                     clientSessionId.value = generateRandomUUID();
+
+                    if (afterAction === AfterSaveAction.StayWithNewTransaction) {
+                        if (!initOptions.accountId && !initOptions.destinationAccountId) {
+                            applyLastUsedAccounts();
+                        }
+
+                        pendingAutoOpenAmountSheet.value = true;
+                        tryAutoOpenSourceAmountSheet();
+                    }
                 } else {
                     if (mode.value === TransactionEditPageMode.Add) {
                         showToast('You have added a new transaction');
@@ -1463,6 +1598,9 @@ function onUploadPicture(event: Event): void {
 function onPageAfterIn(): void {
     routeBackOnError(props.f7router, loadingError);
 
+    pageActive.value = true;
+    tryAutoOpenSourceAmountSheet();
+
     if (settingsStore.appSettings.autoGetCurrentGeoLocation && mode.value === TransactionEditPageMode.Add
         && !geoLocationStatus.value && !transaction.value.geoLocation) {
         updateGeoLocation(false);
@@ -1470,6 +1608,8 @@ function onPageAfterIn(): void {
 }
 
 function onPageBeforeOut(): void {
+    pageActive.value = false;
+
     if (submitted.value || pageTypeAndMode?.type !== TransactionEditPageType.Transaction || mode.value !== TransactionEditPageMode.Add || query['noTransactionDraft'] === 'true' || addByTemplateId.value || duplicateFromId.value) {
         return;
     }
@@ -1477,9 +1617,9 @@ function onPageBeforeOut(): void {
     const initAmount: number | undefined = query['amount'] ? parseInt(query['amount']) : undefined;
 
     if (settingsStore.appSettings.autoSaveTransactionDraft === 'confirmation') {
-        if (transactionsStore.isTransactionDraftModified(transaction.value, initAmount, query['categoryId'], query['accountId'], query['tagIds'], firstVisibleAccountId.value)) {
+        if (transactionsStore.isTransactionDraftModified(transaction.value, initAmount, query['categoryId'], query['accountId'] || autoAppliedAccounts?.sourceAccountId, query['tagIds'], firstVisibleAccountId.value, autoAppliedAccounts?.destinationAccountId)) {
             showConfirm('Do you want to save this transaction draft?', () => {
-                transactionsStore.saveTransactionDraft(transaction.value, initAmount, query['categoryId'], query['accountId'], query['tagIds'], firstVisibleAccountId.value);
+                transactionsStore.saveTransactionDraft(transaction.value, initAmount, query['categoryId'], query['accountId'] || autoAppliedAccounts?.sourceAccountId, query['tagIds'], firstVisibleAccountId.value, autoAppliedAccounts?.destinationAccountId);
             }, () => {
                 transactionsStore.clearTransactionDraft();
             });
@@ -1487,7 +1627,7 @@ function onPageBeforeOut(): void {
             transactionsStore.clearTransactionDraft();
         }
     } else if (settingsStore.appSettings.autoSaveTransactionDraft === 'enabled') {
-        transactionsStore.saveTransactionDraft(transaction.value, initAmount, query['categoryId'], query['accountId'], query['tagIds'], firstVisibleAccountId.value);
+        transactionsStore.saveTransactionDraft(transaction.value, initAmount, query['categoryId'], query['accountId'] || autoAppliedAccounts?.sourceAccountId, query['tagIds'], firstVisibleAccountId.value, autoAppliedAccounts?.destinationAccountId);
     }
 }
 

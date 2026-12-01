@@ -2,6 +2,25 @@
 
 Changes this fork makes on top of upstream ezBookkeeping. Kept in its own file so the upstream README stays untouched (fewer merge conflicts).
 
+## Mobile transaction entry flow
+
+Changes to the mobile "add transaction" page (`src/views/mobile/transactions/EditPage.vue`). Desktop is unchanged.
+
+### Behaviour
+
+- **Amount pad opens by itself** when a new transaction is opened (and after "save and add new"). Not when the amount is already filled (template, duplicate, draft with an amount, `amount` in the URL, AI recognition) and not when editing or viewing.
+- **OK on the amount moves on**: expense and income go to the **Transaction Name** field with the keyboard open. A transfer first opens the **Transfer In** amount pad, and OK there goes to the name. Dismissing a pad (swipe, tap outside) does not move on, and neither does the "=" of a pending calculation.
+- **Enter on the name opens the category picker** and closes the keyboard. The keyboard's action key is set to "next".
+- **Accounts are picked in one tap**: the account sheets (source and destination) are a single list grouped by account category, with balances and the search box, instead of the two-column category/account sheet. Component: `components/mobile/GroupedAccountSelectionSheet.vue`. The two-column sheet is unchanged and still used elsewhere.
+- **Last used accounts**: a new transaction starts on the account last *saved* for that type (expense, income, transfer source) and, for transfers, the last destination, instead of the profile default. Switching the type segment follows the remembered account of the new type, unless an account was picked by hand. A remembered account that is hidden or deleted falls back to the profile default. Stored per browser in `localStorage` key `ebk_user_last_used_accounts` (`src/lib/last_used_accounts.ts`); nothing is stored on the server.
+- The "save this draft?" check treats the pre-selected remembered accounts as untouched (new optional `initDestinationAccountId` argument on `isTransactionDraftModified` / `saveTransactionDraft`).
+
+### Notes
+
+- The focus on the name field must run synchronously inside the tap on OK, or mobile browsers will not show the keyboard. `NumberPadSheet` therefore emits `confirmed` (OK pressed) and `closed` (finished closing) events; the transfer-in pad opens on `closed` so two sheets never animate at once.
+- Verified in headless Chromium with an Android-sized touch viewport (not a real phone keyboard): the pad, focus, Enter, one-tap account, remembered accounts, type switching, draft prompt, transfer chain and untouched edit mode.
+- Not done: no setting to switch the auto-open off. Desktop dialog is not changed.
+
 ## Transaction name
 
 Every transaction has an optional short **name** (payee or title, up to 128 characters), separate from the free-text description (`comment`, up to 255).

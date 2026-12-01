@@ -105,6 +105,8 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'update:modelValue', value: number): void;
     (e: 'update:show', value: boolean): void;
+    (e: 'confirmed'): void; // the OK button was pressed (not emitted when the sheet is dismissed or a calculation is pending)
+    (e: 'closed'): void; // the sheet has finished closing, however it was closed
 }>();
 
 const {
@@ -434,6 +436,7 @@ function confirm(): boolean {
 
         emit('update:modelValue', value);
         close();
+        emit('confirmed');
 
         return true;
     }
@@ -451,6 +454,7 @@ function onSheetOpen(): void {
 
 function onSheetClosed(): void {
     close();
+    emit('closed');
 }
 
 function onDisplayValueClick(): void {

@@ -548,7 +548,7 @@ func (r *beancountDataReader) readTransactionPostingLine(ctx core.Context, recor
 		}
 	}
 
-	finalAmount, err := evaluateBeancountAmountExpression(ctx, transactionPositing.OriginalAmount)
+	finalAmount, err := evaluateBeancountAmountExpression(ctx, strings.ReplaceAll(transactionPositing.OriginalAmount, ",", ""))
 
 	if errors.Is(err, errs.ErrNumericOverflow) {
 		log.Warnf(ctx, "[beancount_data_reader.readTransactionPostingLine] cannot evaluate amount expression in %s \"%s\", because %s", recordId, strings.Join(items, " "), err.Error())
@@ -719,7 +719,7 @@ func (r *beancountDataReader) getOriginalAmountAndLastIndexFromIndex(items []str
 		// The Amount in “Postings” can also be an arithmetic expression using ( ) * / - +
 		for j := 0; j < len(item); j++ {
 			if !(item[j] >= '0' && item[j] <= '9') && item[j] != '.' && item[j] != '(' && item[j] != ')' &&
-				item[j] != '*' && item[j] != '/' && item[j] != '-' && item[j] != '+' {
+				item[j] != '*' && item[j] != '/' && item[j] != '-' && item[j] != '+' && item[j] != ',' {
 				valid = false
 				break
 			}

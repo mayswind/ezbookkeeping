@@ -320,6 +320,17 @@ function onMenuStateChanged(state: boolean): void {
         });
     }
 }
+
+function open(): void {
+    if (props.disabled || props.readonly) {
+        return;
+    }
+
+    menuState.value = true;
+    onMenuStateChanged(true);
+}
+
+defineExpose({ open });
 </script>
 
 <style>

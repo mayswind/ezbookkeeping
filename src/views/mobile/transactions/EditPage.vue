@@ -44,7 +44,6 @@
             <f7-list-item class="list-item-with-header-and-title" header="Destination Account" title="Account Name" v-if="transaction.type === TransactionType.Transfer"></f7-list-item>
             <f7-list-item class="list-item-with-header-and-title" header="Transaction Time" title="YYYY/MM/DD HH:mm:ss" v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction"></f7-list-item>
             <f7-list-item class="list-item-with-header-and-title" header="Scheduled Transaction Frequency" title="Every XXXXX" v-if="pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type"></f7-list-item>
-            <f7-list-item class="list-item-with-header-and-title list-item-title-hide-overflow list-item-no-item-after" header="Transaction Timezone" title="(UTC XX:XX) System Default" link="#" :no-chevron="mode === TransactionEditPageMode.View" v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction || (pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)"></f7-list-item>
             <f7-list-item class="list-item-with-header-and-title list-item-title-hide-overflow" header="Geographic Location" title="No Location" v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction"></f7-list-item>
             <f7-list-item header="Tags">
                 <template #footer>
@@ -53,7 +52,7 @@
                     </f7-block>
                 </template>
             </f7-list-item>
-            <f7-list-input type="textarea" label="Description" placeholder="Your transaction description (optional)"></f7-list-input>
+            <f7-list-item class="transaction-edit-more-options-toggle" title="More Options" link="#" no-chevron></f7-list-item>
         </f7-list>
 
         <f7-list form strong inset dividers class="margin-vertical-half" v-else-if="!loading">
@@ -309,36 +308,6 @@
             </f7-list-item>
 
             <f7-list-item
-                :no-chevron="mode === TransactionEditPageMode.View"
-                link="#"
-                class="list-item-with-header-and-title list-item-title-hide-overflow list-item-no-item-after"
-                :class="{ 'disabled': mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance, 'readonly': mode === TransactionEditPageMode.View }"
-                :header="tt('Transaction Timezone')"
-                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction || (pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)"
-                @click="showTimezonePopup = true"
-            >
-                <template #title>
-                    <f7-block class="list-item-custom-title no-padding no-margin">
-                        <span>{{ `(${transactionDisplayTimezone})` }}</span>
-                        <span class="transaction-edit-timezone-name" v-if="transaction.timeZone || transaction.timeZone === ''">{{ transactionDisplayTimezoneName }}</span>
-                        <span class="transaction-edit-timezone-name" v-else-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && !transaction.timeZone && transaction.timeZone !== ''">{{ transactionTimezoneTimeDifference }}</span>
-                    </f7-block>
-                </template>
-                <list-item-selection-popup value-type="item"
-                                           key-field="name" value-field="name"
-                                           title-field="displayNameWithUtcOffset"
-                                           :title="tt('Transaction Timezone')"
-                                           :enable-filter="true"
-                                           :filter-placeholder="tt('Timezone')"
-                                           :filter-no-items-text="tt('No results')"
-                                           :items="allTimezones"
-                                           :model-value="transaction.timeZone"
-                                           v-model:show="showTimezonePopup"
-                                           @update:model-value="updateTransactionTimezone">
-                </list-item-selection-popup>
-            </f7-list-item>
-
-            <f7-list-item
                 link="#" no-chevron
                 class="list-item-with-header-and-title list-item-title-hide-overflow"
                 :class="{ 'readonly': mode === TransactionEditPageMode.View && !transaction.geoLocation }"
@@ -429,17 +398,60 @@
                 </template>
             </f7-list-item>
 
-            <f7-list-input
-                type="textarea"
-                class="transaction-edit-comment"
-                style="height: auto"
-                autocomplete="off"
-                :class="{ 'readonly': mode === TransactionEditPageMode.View }"
-                :label="transactionDescriptionTitle"
-                :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction description (optional)') : ''"
-                v-textarea-auto-size
-                v-model:value="transaction.comment"
-            ></f7-list-input>
+            <f7-list-item
+                link="#" no-chevron
+                class="transaction-edit-more-options-toggle"
+                :title="tt('More Options')"
+                @click="showMoreOptions = !showMoreOptions"
+            >
+                <template #after>
+                    <f7-icon :f7="showMoreOptions ? 'chevron_up' : 'chevron_down'" size="16"></f7-icon>
+                </template>
+            </f7-list-item>
+
+            <template v-if="showMoreOptions">
+                <f7-list-item
+                    :no-chevron="mode === TransactionEditPageMode.View"
+                    link="#"
+                    class="list-item-with-header-and-title list-item-title-hide-overflow list-item-no-item-after"
+                    :class="{ 'disabled': mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance, 'readonly': mode === TransactionEditPageMode.View }"
+                    :header="tt('Transaction Timezone')"
+                    v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction || (pageTypeAndMode?.type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)"
+                    @click="showTimezonePopup = true"
+                >
+                    <template #title>
+                        <f7-block class="list-item-custom-title no-padding no-margin">
+                            <span>{{ `(${transactionDisplayTimezone})` }}</span>
+                            <span class="transaction-edit-timezone-name" v-if="transaction.timeZone || transaction.timeZone === ''">{{ transactionDisplayTimezoneName }}</span>
+                            <span class="transaction-edit-timezone-name" v-else-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && !transaction.timeZone && transaction.timeZone !== ''">{{ transactionTimezoneTimeDifference }}</span>
+                        </f7-block>
+                    </template>
+                    <list-item-selection-popup value-type="item"
+                                               key-field="name" value-field="name"
+                                               title-field="displayNameWithUtcOffset"
+                                               :title="tt('Transaction Timezone')"
+                                               :enable-filter="true"
+                                               :filter-placeholder="tt('Timezone')"
+                                               :filter-no-items-text="tt('No results')"
+                                               :items="allTimezones"
+                                               :model-value="transaction.timeZone"
+                                               v-model:show="showTimezonePopup"
+                                               @update:model-value="updateTransactionTimezone">
+                    </list-item-selection-popup>
+                </f7-list-item>
+
+                <f7-list-input
+                    type="textarea"
+                    class="transaction-edit-comment"
+                    style="height: auto"
+                    autocomplete="off"
+                    :class="{ 'readonly': mode === TransactionEditPageMode.View }"
+                    :label="transactionDescriptionTitle"
+                    :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction description (optional)') : ''"
+                    v-textarea-auto-size
+                    v-model:value="transaction.comment"
+                ></f7-list-input>
+            </template>
         </f7-list>
 
         <f7-actions close-by-outside-click close-on-escape :opened="showGeoLocationActionSheet" @actions:closed="showGeoLocationActionSheet = false">
@@ -676,6 +688,7 @@ const removingPictureId = ref<string | null>(null);
 const pastedText = ref<string>('');
 const transactionDateTimeSheetMode = ref<string>('time');
 const showTimeInDefaultTimezone = ref<boolean>(false);
+const showMoreOptions = ref<boolean>(false);
 const showQuickSavePopover = ref<boolean>(false);
 const showTimezonePopup = ref<boolean>(false);
 const showGeoLocationActionSheet = ref<boolean>(false);
@@ -950,6 +963,14 @@ function getQueryTransactionOptions(): SetTransactionOptions {
 
 const isNewTransactionEntry = computed<boolean>(() => pageTypeAndMode?.type === TransactionEditPageType.Transaction && mode.value === TransactionEditPageMode.Add);
 
+// "More Options" (timezone and description) stays folded unless it already holds something worth seeing
+function updateMoreOptionsExpansion(): void {
+    const hasDescription = !!transaction.value.comment;
+    const hasCustomTimezone = pageTypeAndMode?.type === TransactionEditPageType.Transaction && transaction.value.utcOffset !== currentTimezoneOffsetMinutes.value;
+
+    showMoreOptions.value = hasDescription || hasCustomTimezone;
+}
+
 function isVisibleAccountId(accountId: string): boolean {
     return allVisibleAccounts.value.some(account => account.id === accountId);
 }
@@ -1189,6 +1210,7 @@ function init(): void {
         }
 
         loading.value = false;
+        updateMoreOptionsExpansion();
 
         if (isNewTransactionEntry.value) {
             nextTick(() => {
@@ -1265,6 +1287,8 @@ function save(afterAction: AfterSaveAction): void {
                     const initOptions = getQueryTransactionOptions();
                     updateTransactionModelByAfterSaveAction(afterAction, initOptions);
                     clientSessionId.value = generateRandomUUID();
+
+                    updateMoreOptionsExpansion();
 
                     if (afterAction === AfterSaveAction.StayWithNewTransaction) {
                         if (!initOptions.accountId && !initOptions.destinationAccountId) {

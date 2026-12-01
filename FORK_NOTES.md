@@ -2,9 +2,9 @@
 
 Changes this fork makes on top of upstream ezBookkeeping. Kept in its own file so the upstream README stays untouched (fewer merge conflicts).
 
-## Mobile transaction entry flow
+## Transaction entry flow (mobile and desktop)
 
-Changes to the mobile "add transaction" page (`src/views/mobile/transactions/EditPage.vue`). Desktop is unchanged.
+Changes to the "add transaction" page on mobile (`src/views/mobile/transactions/EditPage.vue`) and to the desktop add/edit dialog (`src/views/desktop/transactions/list/dialogs/EditDialog.vue`). The desktop equivalents are listed at the end of this section.
 
 ### Behaviour
 
@@ -19,7 +19,20 @@ Changes to the mobile "add transaction" page (`src/views/mobile/transactions/Edi
 
 - The focus on the name field must run synchronously inside the tap on OK, or mobile browsers will not show the keyboard. `NumberPadSheet` therefore emits `confirmed` (OK pressed) and `closed` (finished closing) events; the transfer-in pad opens on `closed` so two sheets never animate at once.
 - Verified in headless Chromium with an Android-sized touch viewport (not a real phone keyboard): the pad, focus, Enter, one-tap account, remembered accounts, type switching, draft prompt, transfer chain and untouched edit mode.
-- Not done: no setting to switch the auto-open off. Desktop dialog is not changed.
+- Not done: no setting to switch the auto-open off.
+
+### More Options (mobile and desktop)
+
+**Transaction Timezone** and **Description** are no longer on the main form. They sit under a **More Options** row at the bottom of the page (a fold that opens and closes on tap, closed by default). It opens by itself when it already holds something: a description, or a timezone that differs from the current one (editing/viewing, templates, drafts). Nothing changes in the stored data. The timezone row still only exists for transactions and scheduled templates. Only the English string `More Options` was added; other languages fall back to English.
+
+### Desktop equivalents
+
+- **Amount focused when the dialog opens** (new transaction only; not for templates, drafts with an amount, AI recognition or editing/viewing).
+- **Enter on the amount** goes to the next field: for a transfer, source amount -> Transfer In amount -> Transaction Name. **Enter on the name** opens the category dropdown (`TwoColumnSelect` gained an exposed `open()`).
+- **Accounts in one click**: the source and destination account dropdowns are a single list grouped by category (`components/desktop/GroupedAccountSelect.vue`, a `v-autocomplete` with category headers, balances and typing to filter; typing a category name shows its accounts). `TwoColumnSelect` is unchanged and still used for categories and elsewhere.
+- **Last used accounts** and the draft-prompt handling behave exactly as on mobile and share `src/lib/last_used_accounts.ts` (so a browser remembers one set of accounts for both UIs).
+- Verified in headless Chromium (desktop viewport): focus, Enter chain, flat list, search, remembered accounts per type, draft prompt, More Options, view mode.
+- The batch add dialog and other screens that use `TwoColumnSelect` for accounts are not changed.
 
 ## Transaction name
 

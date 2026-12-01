@@ -2435,6 +2435,7 @@
     "Your transaction description (optional)": "Your transaction description (optional)",
     "Transaction Name": "Transaction Name",
     "Your transaction name (optional)": "Your transaction name (optional)",
+    "More Options": "More Options",
     "Transaction category cannot be blank": "Transaction category cannot be blank",
     "Transaction account cannot be blank": "Transaction account cannot be blank",
     "Source account cannot be blank": "Source account cannot be blank",

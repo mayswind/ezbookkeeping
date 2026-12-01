@@ -1,5 +1,5 @@
 <template>
-    <v-dialog width="1000" :persistent="loading || submitting || recognizing || isTransactionModified" v-model="showState">
+    <v-dialog width="1000" :persistent="loading || submitting || recognizing || isTransactionModified" v-model="showState" @after-enter="onDialogAfterEnter">
         <two-column-dialog-layout :disabled="loading || submitting || recognizing" :loading="loading"
                                   :title="tt(title)" :cancel-button-title="tt(cancelButtonTitle)"
                                   @cancel="cancel">
@@ -117,7 +117,7 @@
                                         v-model="transaction.name"
                                     />
                                 </v-col>
-                                <v-col cols="12" :md="transaction.type === TransactionType.Transfer ? 6 : 12">
+                                <v-col cols="12" :md="transaction.type === TransactionType.Transfer ? 6 : 12" ref="sourceAmountColumn" @keyup.enter="onAmountEnter('source', $event)">
                                     <amount-input class="transaction-edit-amount font-weight-bold"
                                                   :color="sourceAmountColor"
                                                   :currency="sourceAccountCurrency"
@@ -131,7 +131,7 @@
                                                   :enable-formula="mode !== TransactionEditPageMode.View"
                                                   v-model="transaction.sourceAmount"/>
                                 </v-col>
-                                <v-col cols="12" :md="6" v-if="transaction.type === TransactionType.Transfer">
+                                <v-col cols="12" :md="6" v-if="transaction.type === TransactionType.Transfer" ref="destinationAmountColumn" @keyup.enter="onAmountEnter('destination', $event)">
                                     <amount-input class="transaction-edit-amount font-weight-bold" color="primary"
                                                   :currency="destinationAccountCurrency"
                                                   :show-currency="true"
@@ -146,6 +146,7 @@
                                 </v-col>
                                 <v-col cols="12" md="12">
                                     <v-text-field
+                                        ref="transactionNameField"
                                         type="text"
                                         autocomplete="off"
                                         persistent-placeholder
@@ -155,13 +156,14 @@
                                         :label="tt('Transaction Name')"
                                         :placeholder="tt('Your transaction name (optional)')"
                                         v-model="transaction.transactionName"
+                                        @keydown.enter.prevent="onTransactionNameEnter"
                                     />
                                 </v-col>
                                 <v-col cols="12" md="12" v-if="transaction.type === TransactionType.Expense">
                                     <v-tooltip :disabled="hasVisibleExpenseCategories" :text="hasVisibleExpenseCategories ? '' : tt('No secondary expense categories are available')">
                                         <template v-slot:activator="{ props }">
                                             <div v-bind="props" class="d-block">
-                                                <two-column-select primary-key-field="id" primary-value-field="id" primary-title-field="name"
+                                                <two-column-select ref="categorySelect" primary-key-field="id" primary-value-field="id" primary-title-field="name"
                                                                    primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="category" primary-color-field="color"
                                                                    primary-hidden-field="hidden" primary-sub-items-field="subCategories"
                                                                    secondary-key-field="id" secondary-value-field="id" secondary-title-field="name"
@@ -185,7 +187,7 @@
                                     <v-tooltip :disabled="hasVisibleIncomeCategories" :text="hasVisibleIncomeCategories ? '' : tt('No secondary income categories are available')">
                                         <template v-slot:activator="{ props }">
                                             <div v-bind="props" class="d-block">
-                                                <two-column-select primary-key-field="id" primary-value-field="id" primary-title-field="name"
+                                                <two-column-select ref="categorySelect" primary-key-field="id" primary-value-field="id" primary-title-field="name"
                                                                    primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="category" primary-color-field="color"
                                                                    primary-hidden-field="hidden" primary-sub-items-field="subCategories"
                                                                    secondary-key-field="id" secondary-value-field="id" secondary-title-field="name"
@@ -209,7 +211,7 @@
                                     <v-tooltip :disabled="hasVisibleTransferCategories" :text="hasVisibleTransferCategories ? '' : tt('No secondary transfer categories are available')">
                                         <template v-slot:activator="{ props }">
                                             <div v-bind="props" class="d-block">
-                                                <two-column-select primary-key-field="id" primary-value-field="id" primary-title-field="name"
+                                                <two-column-select ref="categorySelect" primary-key-field="id" primary-value-field="id" primary-title-field="name"
                                                                    primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="category" primary-color-field="color"
                                                                    primary-hidden-field="hidden" primary-sub-items-field="subCategories"
                                                                    secondary-key-field="id" secondary-value-field="id" secondary-title-field="name"
@@ -233,23 +235,15 @@
                                     <v-tooltip :disabled="!!allVisibleAccounts.length" :text="allVisibleAccounts.length ? '' : tt('No available account')">
                                         <template v-slot:activator="{ props }">
                                             <div v-bind="props" class="d-block">
-                                                <two-column-select primary-key-field="id" primary-value-field="category"
-                                                                   primary-title-field="name" primary-footer-field="displayBalance"
-                                                                   primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                                   primary-sub-items-field="accounts"
-                                                                   :primary-title-i18n="true"
-                                                                   secondary-key-field="id" secondary-value-field="id"
-                                                                   secondary-title-field="name" secondary-footer-field="displayBalance"
-                                                                   secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
-                                                                   :readonly="mode === TransactionEditPageMode.View"
-                                                                   :disabled="loading || submitting || recognizing || !allVisibleAccounts.length || (mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance)"
-                                                                   :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                                   :custom-selection-primary-text="sourceAccountName"
-                                                                   :label="tt(sourceAccountTitle)"
-                                                                   :placeholder="tt(sourceAccountTitle)"
-                                                                   :items="allVisibleCategorizedAccounts"
-                                                                   v-model="transaction.sourceAccountId">
-                                                </two-column-select>
+                                                <grouped-account-select
+                                                    :readonly="mode === TransactionEditPageMode.View"
+                                                    :disabled="loading || submitting || recognizing || !allVisibleAccounts.length || (mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance)"
+                                                    :no-data-text="tt('No available account')"
+                                                    :label="tt(sourceAccountTitle)"
+                                                    :placeholder="tt(sourceAccountTitle)"
+                                                    :items="allVisibleCategorizedAccounts"
+                                                    v-model="transaction.sourceAccountId">
+                                                </grouped-account-select>
                                             </div>
                                         </template>
                                     </v-tooltip>
@@ -258,23 +252,15 @@
                                     <v-tooltip :disabled="!!allVisibleAccounts.length" :text="allVisibleAccounts.length ? '' : tt('No available account')">
                                         <template v-slot:activator="{ props }">
                                             <div v-bind="props" class="d-block">
-                                                <two-column-select primary-key-field="id" primary-value-field="category"
-                                                                   primary-title-field="name" primary-footer-field="displayBalance"
-                                                                   primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                                   primary-sub-items-field="accounts"
-                                                                   :primary-title-i18n="true"
-                                                                   secondary-key-field="id" secondary-value-field="id"
-                                                                   secondary-title-field="name" secondary-footer-field="displayBalance"
-                                                                   secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
-                                                                   :readonly="mode === TransactionEditPageMode.View"
-                                                                   :disabled="loading || submitting || recognizing || !allVisibleAccounts.length"
-                                                                   :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                                   :custom-selection-primary-text="destinationAccountName"
-                                                                   :label="tt('Destination Account')"
-                                                                   :placeholder="tt('Destination Account')"
-                                                                   :items="allVisibleCategorizedAccounts"
-                                                                   v-model="transaction.destinationAccountId">
-                                                </two-column-select>
+                                                <grouped-account-select
+                                                    :readonly="mode === TransactionEditPageMode.View"
+                                                    :disabled="loading || submitting || recognizing || !allVisibleAccounts.length"
+                                                    :no-data-text="tt('No available account')"
+                                                    :label="tt('Destination Account')"
+                                                    :placeholder="tt('Destination Account')"
+                                                    :items="allVisibleCategorizedAccounts"
+                                                    v-model="transaction.destinationAccountId">
+                                                </grouped-account-select>
                                             </div>
                                         </template>
                                     </v-tooltip>
@@ -296,23 +282,6 @@
                                         :label="tt('Scheduled Transaction Frequency')"
                                         v-model:type="transaction.scheduledFrequencyType"
                                         v-model="transaction.scheduledFrequency" />
-                                </v-col>
-                                <v-col cols="12" md="6" v-if="type === TransactionEditPageType.Transaction || (type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)">
-                                    <v-autocomplete
-                                        class="transaction-edit-timezone"
-                                        item-title="displayNameWithUtcOffset"
-                                        item-value="name"
-                                        auto-select-first
-                                        persistent-placeholder
-                                        :readonly="mode === TransactionEditPageMode.View"
-                                        :disabled="loading || submitting || recognizing || (mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance)"
-                                        :label="tt('Transaction Timezone')"
-                                        :placeholder="!transaction.timeZone && transaction.timeZone !== '' ? `(${transactionDisplayTimezone}) ${type === TransactionEditPageType.Transaction ? transactionTimezoneTimeDifference : ''}` : tt('Timezone')"
-                                        :items="allTimezones"
-                                        :no-data-text="tt('No results')"
-                                        :model-value="transaction.timeZone"
-                                        @update:model-value="updateTransactionTimezone"
-                                    />
                                 </v-col>
                                 <v-col cols="12" md="6" v-if="type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type">
                                     <date-select
@@ -364,19 +333,45 @@
                                         @tag:saving="onSavingTag"
                                     />
                                 </v-col>
-                                <v-col cols="12" md="12">
-                                    <v-textarea
-                                        type="text"
-                                        autocomplete="off"
-                                        persistent-placeholder
-                                        rows="3"
-                                        :readonly="mode === TransactionEditPageMode.View"
-                                        :disabled="loading || submitting || recognizing"
-                                        :label="transactionDescriptionTitle"
-                                        :placeholder="tt('Your transaction description (optional)')"
-                                        v-model="transaction.comment"
-                                    />
+                                <v-col cols="12" md="12" class="pt-0">
+                                    <v-btn variant="text" color="default" class="ms-n3"
+                                           :append-icon="showMoreOptions ? mdiChevronUp : mdiChevronDown"
+                                           @click="showMoreOptions = !showMoreOptions">
+                                        {{ tt('More Options') }}
+                                    </v-btn>
                                 </v-col>
+                                <template v-if="showMoreOptions">
+                                    <v-col cols="12" md="12" v-if="type === TransactionEditPageType.Transaction || (type === TransactionEditPageType.Template && transaction instanceof TransactionTemplate && transaction.templateType === TemplateType.Schedule.type)">
+                                        <v-autocomplete
+                                            class="transaction-edit-timezone"
+                                            item-title="displayNameWithUtcOffset"
+                                            item-value="name"
+                                            auto-select-first
+                                            persistent-placeholder
+                                            :readonly="mode === TransactionEditPageMode.View"
+                                            :disabled="loading || submitting || recognizing || (mode === TransactionEditPageMode.Edit && transaction.type === TransactionType.ModifyBalance)"
+                                            :label="tt('Transaction Timezone')"
+                                            :placeholder="!transaction.timeZone && transaction.timeZone !== '' ? `(${transactionDisplayTimezone}) ${type === TransactionEditPageType.Transaction ? transactionTimezoneTimeDifference : ''}` : tt('Timezone')"
+                                            :items="allTimezones"
+                                            :no-data-text="tt('No results')"
+                                            :model-value="transaction.timeZone"
+                                            @update:model-value="updateTransactionTimezone"
+                                        />
+                                    </v-col>
+                                    <v-col cols="12" md="12">
+                                        <v-textarea
+                                            type="text"
+                                            autocomplete="off"
+                                            persistent-placeholder
+                                            rows="3"
+                                            :readonly="mode === TransactionEditPageMode.View"
+                                            :disabled="loading || submitting || recognizing"
+                                            :label="transactionDescriptionTitle"
+                                            :placeholder="tt('Your transaction description (optional)')"
+                                            v-model="transaction.comment"
+                                        />
+                                    </v-col>
+                                </template>
                             </v-row>
                         </v-form>
                     </v-window-item>
@@ -519,6 +514,7 @@
 <script setup lang="ts">
 import MapView from '@/components/common/MapView.vue';
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
+import GroupedAccountSelect from '@/components/desktop/GroupedAccountSelect.vue';
 
 import { ref, computed, useTemplateRef, watch, nextTick } from 'vue';
 
@@ -560,6 +556,7 @@ import {
     getCurrentUnixTime
 } from '@/lib/datetime.ts';
 import { generateRandomUUID } from '@/lib/misc.ts';
+import { getLastUsedAccountIds, setLastUsedAccountIds } from '@/lib/last_used_accounts.ts';
 import {
     getTransactionPrimaryCategoryName,
     getTransactionSecondaryCategoryName
@@ -586,6 +583,8 @@ import {
     mdiMapMarkerOutline,
     mdiCheck,
     mdiMenuDown,
+    mdiChevronDown,
+    mdiChevronUp,
     mdiImagePlusOutline,
     mdiTrashCanOutline,
     mdiFullscreen
@@ -635,6 +634,7 @@ const {
     defaultCurrency,
     imageUploadQualityType,
     allTimezones,
+    currentTimezoneOffsetMinutes,
     allVisibleAccounts,
     allVisibleCategorizedAccounts,
     allCategories,
@@ -650,8 +650,6 @@ const {
     sourceAmountTitle,
     sourceAccountTitle,
     transferInAmountTitle,
-    sourceAccountName,
-    destinationAccountName,
     sourceAccountCurrency,
     destinationAccountCurrency,
     transactionDisplayTimezone,
@@ -682,6 +680,10 @@ const desktopPageStore = useDesktopPageStore();
 const map = useTemplateRef<MapViewType>('map');
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
 const pictureInput = useTemplateRef<HTMLInputElement>('pictureInput');
+const sourceAmountColumn = useTemplateRef<{ $el?: Element }>('sourceAmountColumn');
+const destinationAmountColumn = useTemplateRef<{ $el?: Element }>('destinationAmountColumn');
+const transactionNameField = useTemplateRef<{ $el?: Element }>('transactionNameField');
+const categorySelect = useTemplateRef<{ open: () => void }>('categorySelect');
 
 let resolveFunc: ((response?: TransactionEditResponse) => void) | null = null;
 let rejectFunc: ((reason?: unknown) => void) | null = null;
@@ -696,6 +698,15 @@ const noTransactionDraft = ref<boolean>(false);
 const geoMenuState = ref<boolean>(false);
 const removingPictureId = ref<string>('');
 const pastedText = ref<string>('');
+const showMoreOptions = ref<boolean>(false);
+
+// Entry flow when adding a new transaction: amount (and transfer in amount) -> name -> category
+const dialogEntered = ref<boolean>(false);
+const pendingAutoFocusAmount = ref<boolean>(false);
+
+// The accounts that were pre-selected (last used accounts or defaults) for the current new transaction,
+// so we can tell whether the user has picked something else since
+const autoAppliedAccounts = ref<{ sourceAccountId: string; destinationAccountId: string } | null>(null);
 
 const initOptions = ref<TransactionEditOptions | undefined>(undefined);
 
@@ -714,7 +725,7 @@ const sourceAmountColor = computed<string | undefined>(() => {
 const isTransactionModified = computed<boolean>(() => {
     if (mode.value === TransactionEditPageMode.Add) {
         if (props.type === TransactionEditPageType.Transaction) {
-            return transactionsStore.isTransactionDraftModified(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value);
+            return transactionsStore.isTransactionDraftModified(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId || autoAppliedAccounts.value?.sourceAccountId, initOptions.value?.tagIds, firstVisibleAccountId.value, autoAppliedAccounts.value?.destinationAccountId);
         } else if (props.type === TransactionEditPageType.Template && transaction.value instanceof TransactionTemplate) {
             const template = transaction.value as TransactionTemplate;
             return !!initTemplate.value && !isEquals(template.toTemplateCreateRequest(clientSessionId.value), initTemplate.value.toTemplateCreateRequest(clientSessionId.value));
@@ -735,6 +746,98 @@ const isTransactionModified = computed<boolean>(() => {
     }
 });
 
+const isNewTransactionEntry = computed<boolean>(() => props.type === TransactionEditPageType.Transaction && mode.value === TransactionEditPageMode.Add);
+
+// "More Options" (timezone and description) stays folded unless it already holds something worth seeing
+function updateMoreOptionsExpansion(): void {
+    const hasDescription = !!transaction.value.comment;
+    const hasCustomTimezone = props.type === TransactionEditPageType.Transaction && transaction.value.utcOffset !== currentTimezoneOffsetMinutes.value;
+
+    showMoreOptions.value = hasDescription || hasCustomTimezone;
+}
+
+function isVisibleAccountId(accountId: string): boolean {
+    return allVisibleAccounts.value.some(account => account.id === accountId);
+}
+
+function applyLastUsedAccounts(): void {
+    const lastUsed = getLastUsedAccountIds(transaction.value.type);
+
+    if (lastUsed.sourceAccountId && isVisibleAccountId(lastUsed.sourceAccountId)) {
+        transaction.value.sourceAccountId = lastUsed.sourceAccountId;
+    }
+
+    if (lastUsed.destinationAccountId && isVisibleAccountId(lastUsed.destinationAccountId)) {
+        transaction.value.destinationAccountId = lastUsed.destinationAccountId;
+    }
+
+    autoAppliedAccounts.value = {
+        sourceAccountId: transaction.value.sourceAccountId,
+        destinationAccountId: transaction.value.destinationAccountId
+    };
+}
+
+function getInputElement(target: { $el?: Element } | null): HTMLInputElement | null {
+    return target?.$el?.querySelector('input') ?? null;
+}
+
+function focusInput(target: { $el?: Element } | null): void {
+    const input = getInputElement(target);
+
+    if (input) {
+        input.focus();
+        input.select();
+    }
+}
+
+function tryAutoFocusAmount(): void {
+    if (!pendingAutoFocusAmount.value || !dialogEntered.value || loading.value || !isNewTransactionEntry.value) {
+        return;
+    }
+
+    pendingAutoFocusAmount.value = false;
+    nextTick(() => focusInput(sourceAmountColumn.value));
+}
+
+function onDialogAfterEnter(): void {
+    dialogEntered.value = true;
+    tryAutoFocusAmount();
+}
+
+function onAmountEnter(which: 'source' | 'destination', event: KeyboardEvent): void {
+    // Enter inside the formula editor is handled by the amount input itself
+    if (!isNewTransactionEntry.value || (event.target as HTMLElement | null)?.tagName !== 'INPUT') {
+        return;
+    }
+
+    if (which === 'source' && transaction.value.type === TransactionType.Transfer) {
+        focusInput(destinationAmountColumn.value);
+    } else {
+        focusInput(transactionNameField.value);
+    }
+}
+
+function onTransactionNameEnter(): void {
+    if (!isNewTransactionEntry.value) {
+        return;
+    }
+
+    categorySelect.value?.open();
+}
+
+// While nothing has been picked by hand, follow the last used accounts of the transaction type being entered
+watch(() => transaction.value.type, () => {
+    if (!autoAppliedAccounts.value || loading.value || !isNewTransactionEntry.value) {
+        return;
+    }
+
+    if (transaction.value.sourceAccountId !== autoAppliedAccounts.value.sourceAccountId || transaction.value.destinationAccountId !== autoAppliedAccounts.value.destinationAccountId) {
+        return;
+    }
+
+    applyLastUsedAccounts();
+});
+
 function open(options: TransactionEditOptions): Promise<TransactionEditResponse | undefined> {
     addByTemplateId.value = null;
     duplicateFromId.value = null;
@@ -747,6 +850,11 @@ function open(options: TransactionEditOptions): Promise<TransactionEditResponse 
     setGeoLocationByClickMap.value = false;
     originalTransactionEditable.value = false;
     noTransactionDraft.value = options.noTransactionDraft || false;
+    dialogEntered.value = false;
+    pendingAutoFocusAmount.value = false;
+    autoAppliedAccounts.value = null;
+    showMoreOptions.value = false;
+    let loadedFromTemplateOrDraft = false;
 
     initOptions.value = options;
 
@@ -778,8 +886,10 @@ function open(options: TransactionEditOptions): Promise<TransactionEditResponse 
                 setTransactionModel(options.template, options, false);
                 initTransaction.value = Transaction.of(transaction.value);
                 addByTemplateId.value = options.template.id;
+                loadedFromTemplateOrDraft = true;
             } else if (!options.noTransactionDraft && (settingsStore.appSettings.autoSaveTransactionDraft === 'enabled' || settingsStore.appSettings.autoSaveTransactionDraft === 'confirmation') && transactionsStore.transactionDraft) {
                 setTransactionModel(Transaction.ofDraft(transactionsStore.transactionDraft), options, false);
+                loadedFromTemplateOrDraft = true;
             }
 
             if (settingsStore.appSettings.autoGetCurrentGeoLocation
@@ -872,7 +982,17 @@ function open(options: TransactionEditOptions): Promise<TransactionEditResponse 
             uploadPicture(options.autoUploadPicture);
         }
 
+        if (isNewTransactionEntry.value && !loadedFromTemplateOrDraft && !options.accountId && !options.destinationAccountId) {
+            applyLastUsedAccounts();
+        }
+
         loading.value = false;
+        updateMoreOptionsExpansion();
+
+        if (isNewTransactionEntry.value && transaction.value.sourceAmount === 0 && !addByTemplateId.value && !options.autoUploadPicture && !isDefined(options.autoRecognizeClipboardText)) {
+            pendingAutoFocusAmount.value = true;
+            tryAutoFocusAmount();
+        }
 
         if (isDefined(options.autoRecognizeClipboardText)) {
             pastedText.value = options.autoRecognizeClipboardText;
@@ -927,10 +1047,24 @@ function save(afterAction: AfterSaveAction): void {
                     transactionsStore.clearTransactionDraft();
                 }
 
+                if (mode.value === TransactionEditPageMode.Add) {
+                    setLastUsedAccountIds(transaction.value.type, transaction.value.sourceAccountId, transaction.value.destinationAccountId);
+                }
+
                 if (mode.value === TransactionEditPageMode.Add && (afterAction === AfterSaveAction.StayWithNewTransaction || afterAction === AfterSaveAction.StayWithCurrentTransaction)) {
                     desktopPageStore.addToast('You have added a new transaction');
                     updateTransactionModelByAfterSaveAction(afterAction, initOptions.value);
                     clientSessionId.value = generateRandomUUID();
+                    updateMoreOptionsExpansion();
+
+                    if (afterAction === AfterSaveAction.StayWithNewTransaction) {
+                        if (!initOptions.value?.accountId && !initOptions.value?.destinationAccountId) {
+                            applyLastUsedAccounts();
+                        }
+
+                        pendingAutoFocusAmount.value = true;
+                        tryAutoFocusAmount();
+                    }
                 } else {
                     if (resolveFunc) {
                         if (mode.value === TransactionEditPageMode.Add) {
@@ -1081,6 +1215,7 @@ function duplicate(withTime?: boolean, withGeoLocation?: boolean): void {
 
     transaction.value.clearPictures();
     mode.value = TransactionEditPageMode.Add;
+    updateMoreOptionsExpansion();
 }
 
 function edit(): void {
@@ -1138,9 +1273,9 @@ function cancel(): void {
     }
 
     if (settingsStore.appSettings.autoSaveTransactionDraft === 'confirmation') {
-        if (transactionsStore.isTransactionDraftModified(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value)) {
+        if (transactionsStore.isTransactionDraftModified(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId || autoAppliedAccounts.value?.sourceAccountId, initOptions.value?.tagIds, firstVisibleAccountId.value, autoAppliedAccounts.value?.destinationAccountId)) {
             confirmDialog.value?.open('Do you want to save this transaction draft?').then(() => {
-                transactionsStore.saveTransactionDraft(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value);
+                transactionsStore.saveTransactionDraft(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId || autoAppliedAccounts.value?.sourceAccountId, initOptions.value?.tagIds, firstVisibleAccountId.value, autoAppliedAccounts.value?.destinationAccountId);
                 doClose();
             }).catch(() => {
                 transactionsStore.clearTransactionDraft();
@@ -1151,7 +1286,7 @@ function cancel(): void {
             doClose();
         }
     } else if (settingsStore.appSettings.autoSaveTransactionDraft === 'enabled') {
-        transactionsStore.saveTransactionDraft(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value);
+        transactionsStore.saveTransactionDraft(transaction.value, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId || autoAppliedAccounts.value?.sourceAccountId, initOptions.value?.tagIds, firstVisibleAccountId.value, autoAppliedAccounts.value?.destinationAccountId);
         doClose();
     } else {
         doClose();

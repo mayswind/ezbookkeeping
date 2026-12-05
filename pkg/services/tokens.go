@@ -6,14 +6,10 @@ import (
 	"crypto/sha1"
 	"encoding/binary"
 	"encoding/json/v2"
-	"errors"
 	"fmt"
 	"math"
 	"strings"
 	"time"
-
-	"github.com/golang-jwt/jwt/v5"
-	"github.com/golang-jwt/jwt/v5/request"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
 	"github.com/mayswind/ezbookkeeping/pkg/datastore"
@@ -89,11 +85,12 @@ func (s *TokenService) ParseToken(c core.Context, token string, allowedScopes ..
 
 	parts := strings.Split(token, "-")
 
-	if len(parts) == 3 && parts[0] == textualTokenPrefix {
-		return s.parseEncryptedToken(c, parts, allowedScopes...)
+	if len(parts) != 3 || parts[0] != textualTokenPrefix {
+		log.Errorf(c, "[tokens.ParseToken] token format is invalid or does not have the correct prefix")
+		return nil, nil, errs.ErrInvalidToken
 	}
 
-	return s.parseLegacyJWTToken(c, token)
+	return s.parseEncryptedToken(c, parts, allowedScopes...)
 }
 
 // CreateToken generates a new normal token and saves to database
@@ -614,67 +611,6 @@ func (s *TokenService) parseEncryptedTokenId(c core.Context, parts []string) (*m
 		CreatedUnixTime: createdUnixTime,
 		TokenType:       tokenType,
 	}, signature, encryptedAdditionalData, nil
-}
-
-func (s *TokenService) parseLegacyJWTToken(c core.Context, tokenString string) (*core.UserTokenClaims, core.TokenRecord, error) {
-	claims := &core.UserTokenClaims{}
-	var tokenRecord *models.TokenRecord
-
-	token, err := jwt.ParseWithClaims(tokenString, claims,
-		func(token *jwt.Token) (any, error) {
-			now := time.Now().Unix()
-			userTokenId, err := utils.StringToInt64(claims.UserTokenId)
-
-			if err != nil {
-				log.Warnf(c, "[tokens.parseToken] token \"utid:%s\" in token of user \"uid:%d\" is invalid, because %s", claims.UserTokenId, claims.Uid, err.Error())
-				return nil, errs.ErrInvalidUserTokenId
-			}
-
-			record, err := s.getTokenRecord(c, claims.Uid, userTokenId, claims.IssuedAt)
-
-			if err != nil {
-				log.Warnf(c, "[tokens.parseToken] token \"utid:%s\" of user \"uid:%d\" record not found, because %s", claims.UserTokenId, claims.Uid, err.Error())
-				return nil, errs.ErrTokenRecordNotFound
-			}
-
-			if record.ExpiredUnixTime < now {
-				log.Warnf(c, "[tokens.parseToken] token \"utid:%s\" of user \"uid:%d\" record is expired", claims.UserTokenId, claims.Uid)
-				return nil, errs.ErrTokenExpired
-			}
-
-			tokenRecord = record
-			return []byte(record.Secret), nil
-		},
-		jwt.WithIssuedAt(),
-	)
-
-	if err != nil {
-		if errors.Is(err, request.ErrNoTokenInRequest) {
-			return nil, nil, errs.ErrTokenIsEmpty
-		}
-
-		if errors.Is(err, jwt.ErrTokenMalformed) || errors.Is(err, jwt.ErrTokenUnverifiable) || errors.Is(err, jwt.ErrTokenSignatureInvalid) {
-			log.Warnf(c, "[tokens.parseToken] token is invalid, because %s", err.Error())
-			return nil, nil, errs.ErrCurrentInvalidToken
-		}
-
-		if errors.Is(err, jwt.ErrTokenExpired) {
-			return nil, nil, errs.ErrCurrentTokenExpired
-		}
-
-		if errors.Is(err, jwt.ErrTokenUsedBeforeIssued) {
-			log.Warnf(c, "[tokens.parseToken] token is invalid, because issue time is later than now")
-			return nil, nil, errs.ErrCurrentInvalidToken
-		}
-
-		return nil, nil, err
-	}
-
-	if !token.Valid {
-		return nil, nil, errs.ErrCurrentInvalidToken
-	}
-
-	return claims, tokenRecord, nil
 }
 
 func (s *TokenService) parseNormalTokenAdditionalData(c core.Context, data []byte, now int64, allowedScopes []core.NormalTokenScope) (*core.NormalTokenAdditionalData, error) {

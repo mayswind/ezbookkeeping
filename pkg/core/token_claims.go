@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"time"
-
-	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 )
@@ -177,38 +174,4 @@ func (d *NormalTokenAdditionalData) UnmarshalBinary(data []byte) error {
 	}
 
 	return nil
-}
-
-// GetExpirationTime returns the expiration time of this token
-func (c *UserTokenClaims) GetExpirationTime() (*jwt.NumericDate, error) {
-	return &jwt.NumericDate{
-		Time: time.Unix(c.ExpiresAt, 0),
-	}, nil
-}
-
-// GetIssuedAt returns the issue time of this token
-func (c *UserTokenClaims) GetIssuedAt() (*jwt.NumericDate, error) {
-	return &jwt.NumericDate{
-		Time: time.Unix(c.IssuedAt, 0),
-	}, nil
-}
-
-// GetNotBefore returns the earliest valid time of this token
-func (c *UserTokenClaims) GetNotBefore() (*jwt.NumericDate, error) {
-	return &jwt.NumericDate{}, nil
-}
-
-// GetIssuer returns the issuer of this token
-func (c *UserTokenClaims) GetIssuer() (string, error) {
-	return "", nil
-}
-
-// GetSubject returns the subject of this token
-func (c *UserTokenClaims) GetSubject() (string, error) {
-	return "", nil
-}
-
-// GetAudience returns the audience of this token
-func (c *UserTokenClaims) GetAudience() (jwt.ClaimStrings, error) {
-	return jwt.ClaimStrings{}, nil
 }

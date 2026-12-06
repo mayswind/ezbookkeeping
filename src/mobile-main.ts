@@ -87,6 +87,7 @@ import AIImageRecognitionSheet from '@/components/mobile/AIImageRecognitionSheet
 
 import TextareaAutoSize from '@/directives/mobile/textareaAutoSize.ts';
 
+import '@/styles/arabic-font.scss';
 import '@/styles/mobile/index.scss';
 import '@/styles/mobile/font-size-default.scss';
 import '@/styles/mobile/font-size-small.scss';

@@ -143,7 +143,6 @@ import SwitchToMobileDialog from '@/components/desktop/SwitchToMobileDialog.vue'
 
 import TextFieldAutoWidth from '@/directives/desktop/textfieldAutoWidth.ts';
 
-import '@/styles/arabic-font.scss';
 import '@/styles/desktop/index.scss';
 import '@/styles/desktop/amount-color.scss';
 

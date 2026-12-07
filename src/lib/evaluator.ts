@@ -183,6 +183,11 @@ function evaluatePostfixExpr(tokens: string[]): BigDecimal | null {
                 stack.push(result);
                 break;
             default: // operands
+                if (!/^-?(\d+\.?\d*|\.\d+)$/.test(token)) {
+                    logger.warn(`cannot evaluate expression "${tokens.join(' ')}", because "${token}" is not a valid number`);
+                    return null;
+                }
+
                 const num = parseNumber(token);
                 stack.push(num);
                 break;

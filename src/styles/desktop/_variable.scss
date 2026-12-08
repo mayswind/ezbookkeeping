@@ -1,5 +1,5 @@
 :root {
-    --v-font-body: Inter, sans-serif, -apple-system, blinkmacsystemfont, Segoe UI, roboto, Helvetica Neue, arial, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
+    --v-font-body: var(--ebk-locale-preferred-font-family,) Inter, sans-serif, -apple-system, blinkmacsystemfont, Segoe UI, roboto, Helvetica Neue, arial, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
     --v-expand-panel-title-bg: rgba(var(--v-theme-on-surface), 0.04);
     --v-expand-panel-disabled-title-bg: rgba(var(--v-theme-on-surface), 0.02);
     --v-card-title-bg: rgba(var(--v-theme-on-surface), 0.04);

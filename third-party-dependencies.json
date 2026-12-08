@@ -63,13 +63,6 @@
         "licenseUrl": "https://github.com/go-playground/validator/blob/v10.30.5/LICENSE"
     },
     {
-        "name": "jwt-go",
-        "copyright": "Copyright (c) 2012 Dave Grijalva, Copyright (c) 2021 golang-jwt maintainers",
-        "url": "https://github.com/golang-jwt/jwt",
-        "license": "MIT License",
-        "licenseUrl": "https://github.com/golang-jwt/jwt/blob/v5.3.1/LICENSE"
-    },
-    {
         "name": "otp",
         "url": "https://github.com/pquerna/otp",
         "license": "Apache License 2.0",

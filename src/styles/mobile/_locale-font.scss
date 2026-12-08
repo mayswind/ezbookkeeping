@@ -1,0 +1,16 @@
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url('../fonts/noto-sans-arabic/noto-sans-arabic-arabic-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEFF;
+}
+
+// The font is only downloaded when Arabic is selected: the browser fetches a font file
+// only when text that uses the family is rendered, and English never uses it.
+html:lang(ar) {
+    --ebk-locale-preferred-font-family: 'Noto Sans Arabic',;
+    // letter-spacing breaks the joining of Arabic letters
+    letter-spacing: 0;
+}

@@ -2791,7 +2791,6 @@ function parse(row, index) {
             loadLanguageMessages(languageKey, languageInfo).then(() => {
                 const localeDefaultSettings = applyLanguage(languageKey, force);
                 applyTextDirection(languageInfo.textDirection);
-                applyLanguageAttribute(languageKey);
                 resolve(localeDefaultSettings);
             }).catch(ex => {
                 logger.error(`failed to load language resources for ${languageKey}`, ex);
@@ -2910,15 +2909,6 @@ function parse(row, index) {
         };
 
         return localeDefaultSettings;
-    }
-
-    function applyLanguageAttribute(languageKey: string): void {
-        document.querySelector('html')?.setAttribute('lang', languageKey);
-
-        // the Arabic font stylesheet (applied through :root:lang(ar)) is only loaded when Arabic is selected
-        if (languageKey === 'ar') {
-            import('@/styles/arabic-font.scss');
-        }
     }
 
     function applyTextDirection(textDirection: TextDirection): void {

@@ -1496,7 +1496,7 @@ export function useI18n() {
                 utcOffset: utcOffset,
                 utcOffsetMinutes: getTimezoneOffsetMinutes(unixTime, timezoneInfo.timezoneName),
                 displayName: displayName,
-                displayNameWithUtcOffset: `(UTC${utcOffset}) ${displayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(utcOffset, true)} ${displayName}`
             });
         }
 
@@ -1508,7 +1508,7 @@ export function useI18n() {
                 utcOffset: defaultTimezoneOffset,
                 utcOffsetMinutes: defaultTimezoneOffsetMinutes,
                 displayName: defaultDisplayName,
-                displayNameWithUtcOffset: `(UTC${defaultTimezoneOffset}) ${defaultDisplayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(defaultTimezoneOffset, true)} ${defaultDisplayName}`
             });
         }
 
@@ -1533,7 +1533,7 @@ export function useI18n() {
         return [
             {
                 type: TimezoneTypeForStatistics.ApplicationTimezone.type,
-                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ` (UTC${currentTimezoneOffset})`
+                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ' ' + formatTimezoneUtcOffset(currentTimezoneOffset, true)
             },
             {
                 type: TimezoneTypeForStatistics.TransactionTimezone.type,
@@ -2307,6 +2307,16 @@ export function useI18n() {
         }
 
         return formatRange(displayStartTime, displayEndTime);
+    }
+
+    function formatTimezoneUtcOffset(utcOffset: string, withParentheses?: boolean): string {
+        const isRtl = getCurrentLanguageTextDirection() === TextDirection.RTL;
+        const numeralSystem = getCurrentNumeralSystemType();
+        const displayOffset = numeralSystem.replaceWesternArabicDigitsToLocalizedDigits(utcOffset);
+        const displayText = withParentheses ? `(UTC${displayOffset})` : `UTC${displayOffset}`;
+
+        // Keep the UTC label, sign and digits together in right-to-left text.
+        return isRtl ? `\u2066${displayText}\u2069` : displayText;
     }
 
     function getTimezoneDifferenceDisplayText(unixTime: number, utcOffset: number): string {
@@ -3169,6 +3179,7 @@ function parse(row, index) {
         formatDateTimeToGregorianDefaultDateTime: (dateTime: DateTime) => formatDateTime(dateTime, KnownDateTimeFormat.DefaultDateTime.format, getDateTimeFormatOptions({ numeralSystem: NumeralSystem.WesternArabicNumerals, calendarType: CalendarType.Gregorian })),
         // other format date time functions
         formatDateRange,
+        formatTimezoneUtcOffset,
         getTimezoneDifferenceDisplayText,
         getCalendarAlternateDates,
         getCalendarAlternateDate,

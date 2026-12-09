@@ -79,6 +79,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         tt,
         getAllTimezones,
         getCurrentNumeralSystemType,
+        formatTimezoneUtcOffset,
         getTimezoneDifferenceDisplayText,
         formatAmountToLocalizedNumeralsWithCurrency,
         formatNumberToLocalizedNumerals,
@@ -317,7 +318,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         }
 
         const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getUtcOffsetByUtcOffsetMinutes(utcOffsetMinutes));
-        return `UTC${utcOffset}`;
+        return formatTimezoneUtcOffset(utcOffset, true);
     });
 
     const transactionTimezoneTimeDifference = computed<string>(() => {

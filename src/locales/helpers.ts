@@ -1911,7 +1911,10 @@ export function useI18n() {
     }
 
     function getMonthdayOrdinal(monthDay: number): string {
-        return t(`datetime.monthDayOrdinal.${monthDay}`);
+        const numeralSystem = getCurrentNumeralSystemType();
+        return t(`datetime.monthDayOrdinal.${monthDay}`, {
+            day: numeralSystem.formatNumber(monthDay)
+        });
     }
 
     function getMonthdayShortName(monthDay: number): string {

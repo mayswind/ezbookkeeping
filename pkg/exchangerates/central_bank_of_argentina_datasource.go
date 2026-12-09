@@ -27,7 +27,7 @@ const centralBankOfArgentinaDataSource = "Banco Central de la República Argenti
 const centralBankOfArgentinaBaseCurrency = "ARS"
 
 const centralBankOfArgentinaDataUpdateDateFormat = "2006-01-02"
-const centralBankOfArgentinaUpdateDateTimezone = "America/Buenos_Aires"
+const centralBankOfArgentinaUpdateDateTimezone = "America/Argentina/Buenos_Aires"
 
 // centralBankOfArgentinaPerUnitQuantityPattern matches the per-unit quantity declared in the descripcion
 var centralBankOfArgentinaPerUnitQuantityPattern = regexp.MustCompile(`C/(\d+(?:\.\d+)*)\s+UNIDADES`)

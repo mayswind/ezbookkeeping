@@ -51,13 +51,13 @@
     "format": {
         "longDate": {
             "YearMonthDay": "YYYY MMMM DD",
-            "MonthDayYear": "MMMM DD، YYYY",
-            "DayMonthYear": "DD/MMMM/YYYY"
+            "MonthDayYear": "MMMM DD YYYY",
+            "DayMonthYear": "DD MMMM YYYY"
         },
         "shortDate": {
-            "YearMonthDay": "YYYY-MM-DD",
-            "MonthDayYear": "MM/DD/YYYY",
-            "DayMonthYear": "DD/MM/YYYY"
+            "YearMonthDay": "YYYY/M/D",
+            "MonthDayYear": "M/D/YYYY",
+            "DayMonthYear": "D/M/YYYY"
         },
         "longYear": {
             "YearMonthDay": "YYYY",
@@ -72,22 +72,22 @@
         "longYearMonth": {
             "YearMonthDay": "YYYY MMMM",
             "MonthDayYear": "MMMM YYYY",
-            "DayMonthYear": "MMMM/YYYY"
+            "DayMonthYear": "MMMM YYYY"
         },
         "shortYearMonth": {
-            "YearMonthDay": "YYYY-MM",
-            "MonthDayYear": "MMM YYYY",
-            "DayMonthYear": "MMM/YYYY"
+            "YearMonthDay": "YYYY/M",
+            "MonthDayYear": "M/YYYY",
+            "DayMonthYear": "M/YYYY"
         },
         "longMonthDay": {
             "YearMonthDay": "MMMM DD",
             "MonthDayYear": "MMMM DD",
-            "DayMonthYear": "DD/MMMM"
+            "DayMonthYear": "DD MMMM"
         },
         "shortMonthDay": {
-            "YearMonthDay": "MM-DD",
-            "MonthDayYear": "MM/DD",
-            "DayMonthYear": "DD/MM"
+            "YearMonthDay": "M/D",
+            "MonthDayYear": "M/D",
+            "DayMonthYear": "D/M"
         },
         "shortDay": {
             "YearMonthDay": "D",

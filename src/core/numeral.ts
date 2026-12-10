@@ -77,11 +77,11 @@ export class NumeralSystem implements TypeAndName {
     private static readonly allDigitsToNumeralSystem: Record<string, NumeralSystem> = {};
 
     public static readonly LanguageDefaultType: number = 0;
-    public static readonly WesternArabicNumerals = new NumeralSystem(1, 'WesternArabicNumerals', 'Western Arabic Numerals', '\u0030');
-    public static readonly EasternArabicNumerals = new NumeralSystem(2, 'EasternArabicNumerals', 'Eastern Arabic Numerals', '\u0660');
-    public static readonly PersianDigits = new NumeralSystem(3, 'PersianDigits', 'Persian Digits', '\u06F0');
-    public static readonly BurmeseNumerals = new NumeralSystem(4, 'BurmeseNumerals', 'Burmese Numerals', '\u1040');
-    public static readonly DevanagariNumerals = new NumeralSystem(5, 'DevanagariNumerals', 'Devanagari Numerals', '\u0966');
+    public static readonly WesternArabicNumerals = new NumeralSystem(1, 'WesternArabicNumerals', 'Western Arabic Numerals', '\u0030', '%');
+    public static readonly EasternArabicNumerals = new NumeralSystem(2, 'EasternArabicNumerals', 'Eastern Arabic Numerals', '\u0660', '\u066A\u061C');
+    public static readonly PersianDigits = new NumeralSystem(3, 'PersianDigits', 'Persian Digits', '\u06F0', '\u066A');
+    public static readonly BurmeseNumerals = new NumeralSystem(4, 'BurmeseNumerals', 'Burmese Numerals', '\u1040', '%');
+    public static readonly DevanagariNumerals = new NumeralSystem(5, 'DevanagariNumerals', 'Devanagari Numerals', '\u0966', '%');
 
     public static readonly Default = NumeralSystem.WesternArabicNumerals;
 
@@ -91,15 +91,17 @@ export class NumeralSystem implements TypeAndName {
     public readonly digitZero: string;
     public readonly doubleDigitZero: string;
     public readonly textualAllDigits: string;
+    public readonly percentSign: string;
     private readonly allDigits: string[];
     private readonly digitsToWesternArabic: Record<string, number> = {};
 
-    private constructor(type: number, typeName: string, name: string, digitZero: string) {
+    private constructor(type: number, typeName: string, name: string, digitZero: string, percentSign: string) {
         this.type = type;
         this.typeName = typeName;
         this.name = name;
         this.digitZero = digitZero;
         this.doubleDigitZero = digitZero + digitZero;
+        this.percentSign = percentSign;
         this.allDigits = [];
         this.digitsToWesternArabic = {};
 

@@ -11,7 +11,7 @@ import {
 
 import { AMOUNT_FACTOR } from '@/consts/numeral.ts';
 
-import { DEFAULT_DECIMAL_NUMBER_COUNT, MAX_SUPPORTED_DECIMAL_NUMBER_COUNT, DISPLAY_HIDDEN_AMOUNT } from '@/consts/numeral.ts';
+import { DEFAULT_DECIMAL_NUMBER_COUNT, MAX_SUPPORTED_DECIMAL_NUMBER_COUNT, DISPLAY_HIDDEN_AMOUNT, DISPLAY_HIDDEN_PERCENT_MASK } from '@/consts/numeral.ts';
 
 import { isDefined, isString, isNumber, replaceAll, removeAll } from './common.ts';
 import logger from './logger.ts';
@@ -500,13 +500,17 @@ export function formatPercent(value: number, precision: number, lowPrecisionValu
         lowPrecisionValue = numeralSystem.replaceWesternArabicDigitsToLocalizedDigits(lowPrecisionValue);
 
         if (systemDecimalSeparator === decimalSeparator) {
-            return lowPrecisionValue + '%';
+            return lowPrecisionValue + numeralSystem.percentSign;
         }
 
-        return replaceAll(lowPrecisionValue, systemDecimalSeparator, decimalSeparator) + '%';
+        return replaceAll(lowPrecisionValue, systemDecimalSeparator, decimalSeparator) + numeralSystem.percentSign;
     }
 
-    return formatNumber(value, options, precision) + '%';
+    return formatNumber(value, options, precision) + numeralSystem.percentSign;
+}
+
+export function formatHiddenPercent(numeralSystem: NumeralSystem): string {
+    return DISPLAY_HIDDEN_PERCENT_MASK + numeralSystem.percentSign;
 }
 
 export function getAmountWithDecimalNumberCount(amount: BigDecimal, decimalNumberCount: number): BigDecimal {

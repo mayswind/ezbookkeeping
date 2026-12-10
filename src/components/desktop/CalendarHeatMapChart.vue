@@ -8,7 +8,12 @@
 import { computed } from 'vue';
 import { useTheme } from 'vuetify';
 import type { ECElementEvent } from 'echarts/core';
-import type { CallbackDataParams } from 'echarts/types/dist/shared';
+import type {
+    CallbackDataParams,
+    CustomSeriesRenderItemAPI,
+    CustomSeriesRenderItemParams,
+    CustomSeriesRenderItemReturn
+} from 'echarts/types/dist/shared';
 
 import { useI18n } from '@/locales/helpers.ts';
 
@@ -16,7 +21,7 @@ import { useUserStore } from '@/stores/user.ts';
 
 import { TextDirection } from '@/core/text.ts';
 import type { BigDecimal } from '@/core/numeral.ts';
-import { type WeekDayValue, KnownDateTimeFormat } from '@/core/datetime.ts';
+import { type CalendarGridData, type WeekDayValue, KnownDateTimeFormat } from '@/core/datetime.ts';
 import { ThemeType } from '@/core/theme.ts';
 import { ChartValueType, type CalendarChartSourceDataItem } from '@/core/chart.ts';
 
@@ -30,7 +35,13 @@ import {
     parseBigDecimal,
     isBigDecimal
 } from '@/lib/numeral.ts';
-import { parseDateTimeFromKnownDateTimeFormat } from '@/lib/datetime.ts';
+import {
+    parseDateTimeFromKnownDateTimeFormat,
+    getYearMonthDayDateTime,
+    getYearFirstUnixTime,
+    getYearLastUnixTime,
+    generateCalendarGridData
+} from '@/lib/datetime.ts';
 
 interface HeatMapData {
     allOriginalDataMap: Record<string, BigDecimal>;
@@ -42,6 +53,7 @@ interface HeatMapData {
 interface YearlyHeatmapData {
     gregorianYear: number;
     displayYear: string;
+    calendarGridData: CalendarGridData;
     data: [string, number][]; // second value only used for echarts rendering, the actual value is in allOriginalDataMap of HeatMapData
 }
 
@@ -137,6 +149,7 @@ const heatMapData = computed<HeatMapData>(() => {
                 data = {
                     gregorianYear: year,
                     displayYear: getCalendarDisplayLongYearFromDateTime(dateTime),
+                    calendarGridData: generateCalendarGridData(getYearFirstUnixTime(year), getYearLastUnixTime(year), firstDayOfWeek.value),
                     data: []
                 };
                 allData[year] = data;
@@ -158,6 +171,8 @@ const heatMapData = computed<HeatMapData>(() => {
 });
 
 const chartOptions = computed<object>(() => {
+    const yearlyData = mapObjectToArray(heatMapData.value.data, item => item);
+
     return {
         tooltip: {
             backgroundColor: isDarkMode.value ? '#333' : '#fff',
@@ -170,10 +185,10 @@ const chartOptions = computed<object>(() => {
                     return '';
                 }
 
-                const dataItem = params.data as [string, number];
-                const dateTime = dataItem && dataItem[0] ? parseDateTimeFromKnownDateTimeFormat(dataItem[0], KnownDateTimeFormat.DefaultDate) : '';
+                const dataItem = params.data as [number, number, number, string];
+                const dateTime = dataItem && dataItem[3] ? parseDateTimeFromKnownDateTimeFormat(dataItem[3], KnownDateTimeFormat.DefaultDate) : '';
                 const name = props.valueTypeName;
-                const value: BigDecimal | undefined = dataItem && dataItem[0] ? heatMapData.value.allOriginalDataMap[dataItem[0]] : undefined;
+                const value: BigDecimal | undefined = dataItem && dataItem[3] ? heatMapData.value.allOriginalDataMap[dataItem[3]] : undefined;
                 const displayValue: string = value ? formatChartValueToLocalizedNumerals(value, props.valueType, props.defaultCurrency) : '';
 
                 return (dateTime ? `<div class="d-inline-flex">${formatDateTimeToLongDate(dateTime)}</div><br/>` : '')
@@ -185,7 +200,19 @@ const chartOptions = computed<object>(() => {
         },
         visualMap: [
             {
+                show: false,
+                seriesIndex: yearlyData.map((_, index) => index * 2),
+                dimension: 2,
+                min: 0,
+                max: 0,
+                inRange: {
+                    color: [ isDarkMode.value ? '#060504' : '#ffffff' ]
+                }
+            },
+            {
                 type: 'continuous',
+                seriesIndex: yearlyData.map((_, index) => index * 2 + 1),
+                dimension: 2,
                 orient: 'horizontal',
                 top: 0,
                 left: 'center',
@@ -217,53 +244,71 @@ const chartOptions = computed<object>(() => {
                 }
             }
         ],
-        calendar: mapObjectToArray(heatMapData.value.data, (item, _, index) => {
+        grid: yearlyData.map((_, index) => {
             return {
-                range: item.gregorianYear,
-                orient: 'horizontal',
-                left: 70,
+                left: textDirection.value === TextDirection.RTL ? 20 : 70,
                 top: visualMapHeight + index * (calendarHeight + calendarBottomMargin),
-                right: 20,
-                cellSize: ['auto', 20],
-                itemStyle: {
-                    color: isDarkMode.value ? '#060504' : '#ffffff',
-                    borderColor: isDarkMode.value ? '#4f4f4f' : '#e1e6f2'
+                right: textDirection.value === TextDirection.RTL ? 70 : 20,
+                height: 140
+            };
+        }),
+        xAxis: yearlyData.map((item, index) => {
+            return {
+                type: 'category',
+                gridIndex: index,
+                data: item.calendarGridData.weeks,
+                inverse: textDirection.value === TextDirection.RTL,
+                show: false
+            };
+        }),
+        yAxis: yearlyData.map((_, index) => {
+            return {
+                type: 'category',
+                gridIndex: index,
+                data: dayNames.value.slice(firstDayOfWeek.value).concat(dayNames.value.slice(0, firstDayOfWeek.value)),
+                inverse: true,
+                position: textDirection.value === TextDirection.RTL ? 'right' : 'left',
+                axisLine: {
+                    show: false
+                },
+                axisTick: {
+                    show: false
                 },
                 splitLine: {
                     show: false
                 },
-                dayLabel: {
-                    firstDay: firstDayOfWeek.value,
-                    nameMap: dayNames.value,
-                    color: isDarkMode.value ? '#888' : '#666'
-                },
-                monthLabel: {
-                    nameMap: monthNames.value,
-                    color: isDarkMode.value ? '#888' : '#666'
-                },
-                yearLabel: {
-                    formatter: item.displayYear,
+                axisLabel: {
+                    interval: 0,
+                    margin: 10,
                     color: isDarkMode.value ? '#888' : '#666'
                 }
             };
         }),
-        series: mapObjectToArray(heatMapData.value.data, (item, _, index) => {
-            return {
-                type: 'heatmap',
-                animation: !props.skeleton,
-                coordinateSystem: 'calendar',
-                calendarIndex: index,
-                data: item.data,
-                label: {
+        series: yearlyData.flatMap((item, index) => {
+            return [{
+                type: 'custom',
+                renderItem: renderCalendarItem,
+                encode: { x: 0, y: 1 },
+                xAxisIndex: index,
+                yAxisIndex: index,
+                animation: false,
+                silent: true,
+                data: item.calendarGridData.data,
+                tooltip: {
                     show: false
-                },
-                emphasis: {
-                    itemStyle: {
-                        shadowBlur: 6,
-                        shadowColor: isDarkMode.value ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.5)'
-                    }
                 }
-            };
+            }, {
+                type: 'custom',
+                renderItem: renderCalendarItem,
+                encode: { x: 0, y: 1 },
+                xAxisIndex: index,
+                yAxisIndex: index,
+                animation: !props.skeleton,
+                data: item.data.map(dataItem => {
+                    const position = item.calendarGridData.datePositions[dataItem[0]]!;
+                    return [position[0], position[1], dataItem[1], dataItem[0]];
+                })
+            }];
         })
     };
 });
@@ -272,21 +317,103 @@ function getItemName(name: string): string {
     return props.translateName ? tt(name) : name;
 }
 
+function renderCalendarItem(params: CustomSeriesRenderItemParams, api: CustomSeriesRenderItemAPI): CustomSeriesRenderItemReturn {
+    const point = api.coord([api.value(0), api.value(1)]);
+    const cellSize = api.size!([1, 1]) as number[];
+    const isBackground = params.seriesIndex % 2 === 0;
+    // Keep the colored cell inside the calendar's one-pixel grid border.
+    const inset = isBackground ? 0 : 0.5;
+    const cell: NonNullable<CustomSeriesRenderItemReturn> = {
+        type: 'rect',
+        z2: isBackground ? 0 : 1,
+        shape: {
+            x: point[0]! - cellSize[0]! / 2 + inset,
+            y: point[1]! - cellSize[1]! / 2 + inset,
+            width: Math.max(cellSize[0]! - inset * 2, 0),
+            height: Math.max(cellSize[1]! - inset * 2, 0)
+        },
+        style: {
+            fill: api.visual('color'),
+            ...(isBackground ? {
+                stroke: isDarkMode.value ? '#4f4f4f' : '#e1e6f2',
+                lineWidth: 1
+            } : {})
+        },
+        emphasisDisabled: isBackground,
+        emphasis: {
+            z2: 11,
+            style: {
+                shadowBlur: 6,
+                shadowColor: isDarkMode.value ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.5)'
+            }
+        }
+    };
+
+    if (!isBackground || params.dataIndex !== 0) {
+        return cell;
+    }
+
+    const item = mapObjectToArray(heatMapData.value.data, item => item)[params.seriesIndex / 2]!;
+    const firstPoint = api.coord([0, 0]);
+    const direction = textDirection.value === TextDirection.RTL ? -1 : 1;
+    const top = firstPoint[1]! - cellSize[1]! / 2;
+    const children: NonNullable<CustomSeriesRenderItemReturn>[] = [cell, {
+        type: 'text',
+        z2: 30,
+        x: firstPoint[0]! - direction * (cellSize[0]! / 2 + 30),
+        y: top + 70,
+        rotation: Math.PI / 2,
+        style: {
+            text: item.displayYear,
+            fill: isDarkMode.value ? '#888' : '#666',
+            font: api.font({ fontSize: 20, fontWeight: 'bolder', fontFamily: 'sans-serif' }),
+            align: 'center',
+            verticalAlign: textDirection.value === TextDirection.RTL ? 'top' : 'bottom'
+        }
+    }];
+
+    for (let month = 1; month <= 12; month++) {
+        const firstDate = getYearMonthDayDateTime(item.gregorianYear, month, 1);
+        const position = item.calendarGridData.datePositions[firstDate.getGregorianCalendarYearDashMonthDashDay()]!;
+        const nextPosition = item.calendarGridData.datePositions[firstDate.add(1, 'months').getGregorianCalendarYearDashMonthDashDay()];
+        const nextBoundary = nextPosition ? nextPosition[0] + (nextPosition[1] > 0 ? 1 : 0) : item.calendarGridData.weeks.length;
+
+        children.push({
+            type: 'text',
+            z2: 30,
+            x: firstPoint[0]! + direction * ((position[0] + nextBoundary) / 2 - 0.5) * cellSize[0]!,
+            y: top - 10,
+            style: {
+                text: monthNames.value[month - 1],
+                fill: isDarkMode.value ? '#888' : '#666',
+                font: api.font({ fontSize: 12 }),
+                align: 'center',
+                verticalAlign: 'bottom'
+            }
+        });
+    }
+
+    return {
+        type: 'group',
+        children: children
+    };
+}
+
 function clickItem(e: ECElementEvent): void {
     if (!props.enableClickItem || e.componentType !== 'series') {
         return;
     }
 
-    const dataItem = e.data as [string, number];
+    const dataItem = e.data as [number, number, number, string];
 
-    if (!dataItem || !dataItem[0]) {
+    if (!dataItem || !dataItem[3]) {
         return;
     }
 
-    const date = dataItem[0];
+    const date = dataItem[3];
     const dateTime = parseDateTimeFromKnownDateTimeFormat(date, KnownDateTimeFormat.DefaultDate);
     const displayDate = dateTime ? formatDateTimeToLongDate(dateTime) : '';
-    const value: BigDecimal = dataItem && dataItem[0] ? (heatMapData.value.allOriginalDataMap[dataItem[0]] ?? BIG_DECIMAL_ZERO) : BIG_DECIMAL_ZERO;
+    const value: BigDecimal = heatMapData.value.allOriginalDataMap[date] ?? BIG_DECIMAL_ZERO;
     emit('click', date, displayDate, value);
 }
 </script>

@@ -46,6 +46,7 @@ export interface DateTime {
     add(amount: number, unit: DateTimeUnit): DateTime;
     subtract(amount: number, unit: DateTimeUnit): DateTime;
     set(value: DateTimeSetObject): DateTime;
+    getDayDifference(dateTime: DateTime): number;
     toGregorianCalendarYearMonthDay(): YearMonthDay;
     toGregorianCalendarYear0BasedMonth(): Year0BasedMonth;
     format(format: string, options: DateTimeFormatOptions): string;
@@ -170,6 +171,12 @@ export interface LocalizedRecentMonthDateRange extends TimeRangeAndDateType {
     readonly month?: number;
     readonly isPreset?: boolean;
     readonly displayName: string;
+}
+
+export interface CalendarGridData {
+    weeks: number[];
+    datePositions: Record<string, [number, number]>;
+    data: [number, number, number][];
 }
 
 export class YearUnixTime implements UnixTimeRange {

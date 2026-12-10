@@ -65,11 +65,11 @@ import {
     TreemapChart,
     SunburstChart,
     HeatmapChart,
-    SankeyChart
+    SankeyChart,
+    CustomChart as CustomChartComponent
 } from 'echarts/charts';
 import {
     GridComponent,
-    CalendarComponent,
     TooltipComponent,
     LegendComponent,
     VisualMapComponent
@@ -560,8 +560,8 @@ echarts.use([
     SunburstChart,
     HeatmapChart,
     SankeyChart,
+    CustomChartComponent,
     GridComponent,
-    CalendarComponent,
     TooltipComponent,
     LegendComponent,
     VisualMapComponent

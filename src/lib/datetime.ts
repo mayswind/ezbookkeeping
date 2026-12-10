@@ -30,6 +30,7 @@ import {
     type TimeDifference,
     type RecentMonthDateRange,
     type LocalizedRecentMonthDateRange,
+    type CalendarGridData,
     type WeekDayValue,
     type DateFormat,
     type TimeFormat,
@@ -329,6 +330,12 @@ class MomentDateTime implements DateTime {
 
     public subtract(amount: number, unit: DateTimeUnit): DateTime {
         return MomentDateTime.of(this.instance.clone().subtract(amount, unit));
+    }
+
+    public getDayDifference(dateTime: DateTime): number {
+        const startDate = this.instance.clone().startOf('day');
+        const endDate = this.instance.clone().add(dateTime.getUnixTime() - this.getUnixTime(), 'seconds').startOf('day');
+        return endDate.diff(startDate, 'days');
     }
 
     public set(value: DateTimeSetObject): DateTime {
@@ -800,9 +807,9 @@ export function getUnixTimeAfterUnixTime(unixTime: number, amount: number, unit:
 }
 
 export function getDayDifference(yearMonthDay1: YearMonthDay, yearMonthDay2: YearMonthDay): number {
-    const date1 = moment().set({ year: yearMonthDay1.year, month: yearMonthDay1.month - 1, date: yearMonthDay1.day, hour: 0, minute: 0, second: 0, millisecond: 0 });
-    const date2 = moment().set({ year: yearMonthDay2.year, month: yearMonthDay2.month - 1, date: yearMonthDay2.day, hour: 0, minute: 0, second: 0, millisecond: 0 });
-    return date2.diff(date1, 'days');
+    const date1 = MomentDateTime.ofFullDateTime(yearMonthDay1.year, yearMonthDay1.month, yearMonthDay1.day, 0, 0, 0, 0);
+    const date2 = MomentDateTime.ofFullDateTime(yearMonthDay2.year, yearMonthDay2.month, yearMonthDay2.day, 0, 0, 0, 0);
+    return date1.getDayDifference(date2);
 }
 
 export function getTimeDifferenceHoursAndMinutes(timeDifferenceInMinutes: number): TimeDifference {
@@ -1836,3 +1843,31 @@ export function getFiscalYearTimeRangeFromYear(year: number, fiscalYearStartValu
     };
 }
 
+export function generateCalendarGridData(startUnixTime: number, endUnixTime: number, firstDayOfWeek: WeekDayValue): CalendarGridData {
+    const startDate = parseDateTimeFromUnixTime(startUnixTime);
+    const endDate = parseDateTimeFromUnixTime(endUnixTime);
+    const offset = startDate.getWeekDay().getDisplayOrder(firstDayOfWeek);
+    const dayCount = startDate.getDayDifference(endDate) + 1;
+    const weekCount = Math.ceil((offset + dayCount) / 7);
+    const weeks: number[] = [];
+    const datePositions: Record<string, [number, number]> = {};
+    const data: [number, number, number][] = [];
+
+    for (let week = 0; week < weekCount; week++) {
+        weeks.push(week);
+    }
+
+    for (let index = 0; index < dayCount; index++) {
+        const date = startDate.add(index, 'days').getGregorianCalendarYearDashMonthDashDay();
+        const week = Math.floor((offset + index) / 7);
+        const day = (offset + index) % 7;
+        datePositions[date] = [week, day];
+        data.push([week, day, 0]);
+    }
+
+    return {
+        weeks: weeks,
+        datePositions: datePositions,
+        data: data
+    };
+}

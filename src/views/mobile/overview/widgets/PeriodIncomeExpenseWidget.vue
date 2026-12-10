@@ -19,12 +19,12 @@
                 </div>
             </template>
             <template #after>
-                <div class="overview-transaction-amount">
-                    <div class="text-income text-align-right">
+                <div class="overview-transaction-amount" style="text-align: end">
+                    <div class="text-income">
                         <small v-if="loading">0.00 USD</small>
                         <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ getDisplayIncomeAmount(getOverviewItem(period.dateRange.type)!) }}</small>
                     </div>
-                    <div class="text-expense text-align-right">
+                    <div class="text-expense">
                         <small v-if="loading">0.00 USD</small>
                         <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ getDisplayExpenseAmount(getOverviewItem(period.dateRange.type)!) }}</small>
                     </div>

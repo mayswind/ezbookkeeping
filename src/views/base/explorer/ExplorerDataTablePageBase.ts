@@ -31,6 +31,7 @@ export function useExplorerDataTablePageBase() {
         tt,
         getCurrentNumeralSystemType,
         formatDateTimeToLongDateTime,
+        formatTimezoneUtcOffset,
         formatAmountToLocalizedNumeralsWithCurrency,
         formatNumberToLocalizedNumeralsWithoutDigitGrouping,
         getTablePageOptions
@@ -137,14 +138,14 @@ export function useExplorerDataTablePageBase() {
     }
 
     function getDisplayTimezone(transaction: TransactionInsightDataItem): string {
-        return `UTC${getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset)}`;
+        return formatTimezoneUtcOffset(getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset));
     }
 
     function getDisplayTimeInDefaultTimezone(transaction: TransactionInsightDataItem): string {
         const timezoneOffsetMinutes = getTimezoneOffsetMinutes(transaction.time);
         const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(transaction.time, timezoneOffsetMinutes);
         const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getUtcOffsetByUtcOffsetMinutes(timezoneOffsetMinutes));
-        return `${formatDateTimeToLongDateTime(dateTime)} (UTC${utcOffset})`;
+        return `${formatDateTimeToLongDateTime(dateTime)} ${formatTimezoneUtcOffset(utcOffset, true)}`;
     }
 
     function getDisplayTransactionType(transaction: TransactionInsightDataItem): string {

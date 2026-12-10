@@ -98,6 +98,7 @@ export function useTransactionListPageBase() {
         formatDateTimeToShortTime,
         formatDateTimeToGregorianLikeLongYearMonth,
         formatDateRange,
+        formatTimezoneUtcOffset,
         formatAmountToLocalizedNumeralsWithCurrency
     } = useI18n();
 
@@ -436,14 +437,14 @@ export function useTransactionListPageBase() {
 
     function getDisplayTimezone(transaction: Transaction): string {
         const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset));
-        return `UTC${utcOffset}`;
+        return formatTimezoneUtcOffset(utcOffset);
     }
 
     function getDisplayTimeInDefaultTimezone(transaction: Transaction): string {
         const timezoneOffsetMinutes = getTimezoneOffsetMinutes(transaction.time);
         const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(transaction.time, timezoneOffsetMinutes);
         const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getUtcOffsetByUtcOffsetMinutes(timezoneOffsetMinutes));
-        return `${formatDateTimeToLongDateTime(dateTime)} (UTC${utcOffset})`;
+        return `${formatDateTimeToLongDateTime(dateTime)} ${formatTimezoneUtcOffset(utcOffset, true)}`;
     }
 
     function getDisplayAmount(transaction: Transaction, inUserDefaultCurrency?: boolean): string {

@@ -11,7 +11,6 @@ import { DateRange } from '@/core/datetime.ts';
 
 import {
     DISPLAY_HIDDEN_AMOUNT,
-    DISPLAY_HIDDEN_PERCENT,
     INCOMPLETE_AMOUNT_SUFFIX
 } from '@/consts/numeral.ts';
 
@@ -38,7 +37,8 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
         formatDateTimeToGregorianLikeLongYear,
         formatDateTimeToGregorianLikeLongMonth,
         formatAmountToLocalizedNumeralsWithCurrency,
-        formatPercentToLocalizedNumerals
+        formatPercentToLocalizedNumerals,
+        formatHiddenPercentToLocalizedNumerals
     } = useI18n();
 
     const settingsStore = useSettingsStore();
@@ -97,7 +97,7 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
 
     const currentDisplaySavingsRate = computed<string>(() => {
         if (!showAmountInHomePage.value) {
-            return DISPLAY_HIDDEN_PERCENT;
+            return formatHiddenPercentToLocalizedNumerals();
         }
 
         if (!currentOverviewItem.value?.valid) {

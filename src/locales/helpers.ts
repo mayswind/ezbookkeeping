@@ -272,6 +272,7 @@ import {
     formatNumber,
     formatBigDecimal,
     formatPercent,
+    formatHiddenPercent,
     formatExchangeRateAmount,
     getAdaptiveDisplayAmountRate
 } from '@/lib/numeral.ts';
@@ -1496,7 +1497,7 @@ export function useI18n() {
                 utcOffset: utcOffset,
                 utcOffsetMinutes: getTimezoneOffsetMinutes(unixTime, timezoneInfo.timezoneName),
                 displayName: displayName,
-                displayNameWithUtcOffset: `(UTC${utcOffset}) ${displayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(utcOffset, true)} ${displayName}`
             });
         }
 
@@ -1508,7 +1509,7 @@ export function useI18n() {
                 utcOffset: defaultTimezoneOffset,
                 utcOffsetMinutes: defaultTimezoneOffsetMinutes,
                 displayName: defaultDisplayName,
-                displayNameWithUtcOffset: `(UTC${defaultTimezoneOffset}) ${defaultDisplayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(defaultTimezoneOffset, true)} ${defaultDisplayName}`
             });
         }
 
@@ -1533,7 +1534,7 @@ export function useI18n() {
         return [
             {
                 type: TimezoneTypeForStatistics.ApplicationTimezone.type,
-                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ` (UTC${currentTimezoneOffset})`
+                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ' ' + formatTimezoneUtcOffset(currentTimezoneOffset, true)
             },
             {
                 type: TimezoneTypeForStatistics.TransactionTimezone.type,
@@ -1911,7 +1912,10 @@ export function useI18n() {
     }
 
     function getMonthdayOrdinal(monthDay: number): string {
-        return t(`datetime.monthDayOrdinal.${monthDay}`);
+        const numeralSystem = getCurrentNumeralSystemType();
+        return t(`datetime.monthDayOrdinal.${monthDay}`, {
+            day: numeralSystem.formatNumber(monthDay)
+        });
     }
 
     function getMonthdayShortName(monthDay: number): string {
@@ -2307,6 +2311,16 @@ export function useI18n() {
         }
 
         return formatRange(displayStartTime, displayEndTime);
+    }
+
+    function formatTimezoneUtcOffset(utcOffset: string, withParentheses?: boolean): string {
+        const isRtl = getCurrentLanguageTextDirection() === TextDirection.RTL;
+        const numeralSystem = getCurrentNumeralSystemType();
+        const displayOffset = numeralSystem.replaceWesternArabicDigitsToLocalizedDigits(utcOffset);
+        const displayText = withParentheses ? `(UTC${displayOffset})` : `UTC${displayOffset}`;
+
+        // Keep the UTC label, sign and digits together in right-to-left text.
+        return isRtl ? `\u2066${displayText}\u2069` : displayText;
     }
 
     function getTimezoneDifferenceDisplayText(unixTime: number, utcOffset: number): string {
@@ -3169,6 +3183,7 @@ function parse(row, index) {
         formatDateTimeToGregorianDefaultDateTime: (dateTime: DateTime) => formatDateTime(dateTime, KnownDateTimeFormat.DefaultDateTime.format, getDateTimeFormatOptions({ numeralSystem: NumeralSystem.WesternArabicNumerals, calendarType: CalendarType.Gregorian })),
         // other format date time functions
         formatDateRange,
+        formatTimezoneUtcOffset,
         getTimezoneDifferenceDisplayText,
         getCalendarAlternateDates,
         getCalendarAlternateDate,
@@ -3190,6 +3205,7 @@ function parse(row, index) {
         formatNumberToWesternArabicNumeralsWithoutDigitGrouping: (value: number, precision?: number) => getFormattedNumber(value, NumeralSystem.WesternArabicNumerals, DigitGroupingType.None, precision),
         formatPercentToLocalizedNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue),
         formatPercentToWesternArabicNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue, NumeralSystem.WesternArabicNumerals),
+        formatHiddenPercentToLocalizedNumerals: () => formatHiddenPercent(getCurrentNumeralSystemType()),
         formatChartValueToLocalizedNumerals: getFormattedChartValue,
         formatVolumeToLocalizedNumerals: getFormattedVolume,
         formatExchangeRateAmountToWesternArabicNumerals: (value: BigDecimal) => getFormattedExchangeRateAmount(value, NumeralSystem.WesternArabicNumerals),

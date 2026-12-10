@@ -14,6 +14,7 @@ import { useI18n } from '@/locales/helpers.ts';
 
 import { useUserStore } from '@/stores/user.ts';
 
+import { TextDirection } from '@/core/text.ts';
 import type { BigDecimal } from '@/core/numeral.ts';
 import { type WeekDayValue, KnownDateTimeFormat } from '@/core/datetime.ts';
 import { ThemeType } from '@/core/theme.ts';
@@ -64,6 +65,7 @@ const theme = useTheme();
 
 const {
     tt,
+    getCurrentLanguageTextDirection,
     getAllShortMonthNames,
     getAllMinWeekdayNames,
     formatDateTimeToLongDate,
@@ -77,6 +79,7 @@ const visualMapHeight: number = 100;
 const calendarHeight: number = 180;
 const calendarBottomMargin: number = 10;
 
+const textDirection = computed<TextDirection>(() => getCurrentLanguageTextDirection());
 const firstDayOfWeek = computed<WeekDayValue>(() => userStore.currentUserFirstDayOfWeek);
 const dayNames = computed<string[]>(() => getAllMinWeekdayNames());
 const monthNames = computed<string[]>(() => getAllShortMonthNames());
@@ -186,6 +189,7 @@ const chartOptions = computed<object>(() => {
                 orient: 'horizontal',
                 top: 0,
                 left: 'center',
+                inverse: textDirection.value === TextDirection.RTL,
                 itemHeight: 320,
                 min: heatMapData.value.minValue.toDoubleNumber(),
                 max: heatMapData.value.maxValue.toDoubleNumber(),

@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    NumeralSystem,
+    DecimalSeparator,
+    DigitGroupingSymbol,
+    DigitGroupingType
+} from '@/core/numeral.ts';
+import {
     BIG_DECIMAL_ZERO,
     BIG_DECIMAL_NEGATIVE_INFINITY,
     BIG_DECIMAL_POSITIVE_INFINITY,
     parseBigDecimal,
-    isBigDecimal
+    isBigDecimal,
+    formatPercent,
+    formatHiddenPercent
 } from '@/lib/numeral.ts';
 
 describe('parseBigDecimal', () => {
@@ -310,5 +318,59 @@ describe('BigDecimal.toString', () => {
         ['-0', '0'],
     ])('should serialize special value %s as %s', (value, expected) => {
         expect(parseBigDecimal(value).toString()).toBe(expected);
+    });
+});
+
+describe('formatPercent', () => {
+    const formatOptions = {
+        digitGrouping: DigitGroupingType.None,
+        digitGroupingSymbol: DigitGroupingSymbol.Default.symbol,
+        decimalSeparator: DecimalSeparator.Dot.symbol
+    };
+
+    it('should use the Western Arabic percent sign with Western Arabic numerals', () => {
+        expect(formatPercent(12.5, 2, '<0.01', {
+            ...formatOptions,
+            numeralSystem: NumeralSystem.WesternArabicNumerals
+        })).toBe('12.5%');
+    });
+
+    it('should use the Arabic percent sign and direction mark with Eastern Arabic numerals', () => {
+        expect(formatPercent(12.5, 2, '<0.01', {
+            ...formatOptions,
+            numeralSystem: NumeralSystem.EasternArabicNumerals
+        })).toBe('١٢.٥\u066A\u061C');
+    });
+
+    it('should use the Arabic percent sign with Persian digits', () => {
+        expect(formatPercent(12.5, 2, '<0.01', {
+            ...formatOptions,
+            numeralSystem: NumeralSystem.PersianDigits
+        })).toBe('۱۲.۵\u066A');
+    });
+
+    it('should localize the percent sign in the low precision threshold', () => {
+        expect(formatPercent(0.005, 2, '<0.01', {
+            ...formatOptions,
+            numeralSystem: NumeralSystem.EasternArabicNumerals
+        })).toBe('<٠.٠١\u066A\u061C');
+    });
+
+    it('should localize the percent sign in a threshold with a custom decimal separator', () => {
+        expect(formatPercent(0.005, 2, '<0.01', {
+            ...formatOptions,
+            numeralSystem: NumeralSystem.PersianDigits,
+            decimalSeparator: DecimalSeparator.Comma.symbol
+        })).toBe('<۰,۰۱\u066A');
+    });
+});
+
+describe('formatHiddenPercent', () => {
+    it('should format a hidden percent with the Western Arabic percent sign', () => {
+        expect(formatHiddenPercent(NumeralSystem.WesternArabicNumerals)).toBe('*.**%');
+    });
+
+    it('should format a hidden percent with the Eastern Arabic percent sign and direction mark', () => {
+        expect(formatHiddenPercent(NumeralSystem.EasternArabicNumerals)).toBe('*.**\u066A\u061C');
     });
 });

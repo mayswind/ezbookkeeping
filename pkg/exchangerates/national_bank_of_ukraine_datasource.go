@@ -23,7 +23,7 @@ const nationalBankOfUkraineDataSource = "Національний банк Ук�
 const nationalBankOfUkraineBaseCurrency = "UAH"
 
 const nationalBankOfUkraineUpdateDateFormat = "02.01.2006"
-const nationalBankOfUkraineDateTimezone = "Europe/Kiev"
+const nationalBankOfUkraineDateTimezone = "Europe/Kyiv"
 
 // NationalBankOfUkraineDataSource defines the structure of exchange rates data source of National Bank of Ukraine
 type NationalBankOfUkraineDataSource struct {

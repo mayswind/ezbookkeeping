@@ -60,6 +60,7 @@ export interface StepBarItem {
 const props = defineProps<{
     steps: StepBarItem[];
     currentStep: string;
+    numeralSystem?: NumeralSystem;
     clickable?: string | boolean;
     minWidth: string | number;
     alwaysHorizontal?: boolean;
@@ -71,7 +72,7 @@ const emit = defineEmits<{
 
 const { getCurrentNumeralSystemType } = useI18n();
 
-const numeralSystem = computed<NumeralSystem>(() => getCurrentNumeralSystemType());
+const numeralSystem = computed<NumeralSystem>(() => props.numeralSystem ?? getCurrentNumeralSystemType());
 const isClickable = computed<boolean>(() => props.clickable !== 'false' && props.clickable !== false);
 
 function getDisplayStep(index: number): string {

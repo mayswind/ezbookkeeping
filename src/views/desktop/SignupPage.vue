@@ -12,7 +12,9 @@
             </v-col>
             <v-col cols="12" md="8" class="auth-card d-flex align-center justify-center pa-10">
                 <v-card variant="flat" class="mt-12 mt-sm-0 pt-sm-12 pt-md-0">
-                    <steps-bar min-width="700" :steps="allSteps" :current-step="currentStep" @step:change="switchToTab" />
+                    <steps-bar min-width="700" :steps="allSteps" :current-step="currentStep"
+                               :numeral-system="languageDefaultNumeralSystem"
+                               @step:change="switchToTab" />
 
                     <v-window class="mt-5 mt-md-6 disable-tab-transition" style="max-width: 700px" v-model="currentStep">
                         <v-form>
@@ -246,6 +248,7 @@ import { useRootStore } from '@/stores/index.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 
 import type { TypeAndDisplayName } from '@/core/base.ts';
+import { NumeralSystem } from '@/core/numeral.ts';
 import { type LocalizedPresetCategory } from '@/core/category.ts';
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
 
@@ -262,7 +265,7 @@ import {
 
 const router = useRouter();
 
-const { tt, getAllWeekDays, getAllTransactionDefaultCategories } = useI18n();
+const { tt, getAllWeekDays, getAllTransactionDefaultCategories, getLocaleDefaultNumeralSystemType } = useI18n();
 
 const {
     user,
@@ -288,6 +291,7 @@ const navigateToHomePage = ref<boolean>(false);
 
 const allWeekDays = computed<TypeAndDisplayName[]>(() => getAllWeekDays());
 const allPresetCategories = computed<Record<string, LocalizedPresetCategory[]>>(() => getAllTransactionDefaultCategories(0, user.value.language));
+const languageDefaultNumeralSystem = computed<NumeralSystem>(() => getLocaleDefaultNumeralSystemType());
 
 const allSteps = computed<StepBarItem[]>(() => {
     const allSteps = [

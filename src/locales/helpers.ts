@@ -2538,7 +2538,8 @@ export function useI18n() {
             }
         }
 
-        return formatNumber(value, numberFormatOptions, precision) + ' ' + displayUnit;
+        const displayText = formatNumber(value, numberFormatOptions, precision) + ' ' + displayUnit;
+        return getCurrentLanguageTextDirection() === TextDirection.RTL ? `\u2066${displayText}\u2069` : displayText;
     }
 
     function getFormattedExchangeRateAmount(value: BigDecimal, numeralSystem?: NumeralSystem): string {

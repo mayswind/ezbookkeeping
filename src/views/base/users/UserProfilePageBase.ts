@@ -216,6 +216,7 @@ export function useUserProfilePageBase() {
         resending,
         saving,
         // computed states
+        currentNumeralSystem,
         allAccounts,
         allVisibleAccounts,
         allVisibleCategorizedAccounts,

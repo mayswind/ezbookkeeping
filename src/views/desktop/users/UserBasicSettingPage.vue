@@ -200,7 +200,7 @@
                                 max-width="400px"
                                 :disabled="loading || saving"
                                 :placeholder="tt('Fiscal Year Start Date')"
-                                :numeral-system="newProfile.numeralSystem"
+                                :numeral-system="currentNumeralSystem.type"
                                 v-model="newProfile.fiscalYearStart"
                             />
                         </div>
@@ -534,6 +534,7 @@ const {
     loading,
     resending,
     saving,
+    currentNumeralSystem,
     allAccounts,
     allVisibleAccounts,
     allVisibleCategorizedAccounts,

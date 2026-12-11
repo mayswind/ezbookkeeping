@@ -65,9 +65,9 @@
             "DayMonthYear": "YYYY"
         },
         "shortYear": {
-            "YearMonthDay": "YY",
-            "MonthDayYear": "YY",
-            "DayMonthYear": "YY"
+            "YearMonthDay": "YYYY",
+            "MonthDayYear": "YYYY",
+            "DayMonthYear": "YYYY"
         },
         "longYearMonth": {
             "YearMonthDay": "YYYY MMMM",

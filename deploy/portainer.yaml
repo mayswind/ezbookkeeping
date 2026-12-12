@@ -78,9 +78,9 @@ services:
           section == "security" && /^secret_key =/ { $$0 = "secret_key = " secret_key }
           section == "llm" && /^transaction_from_ai_text_recognition =/ { $$0 = "transaction_from_ai_text_recognition = true" }
           section == "llm_text_recognition" && /^llm_provider =/ { $$0 = "llm_provider = openai" }
-          section == "llm_text_recognition" && /^enable_thinking =/ { $$0 = "enable_thinking = low" }
+          section == "llm_text_recognition" && /^enable_thinking =/ { $$0 = "enable_thinking = off" }
           section == "llm_text_recognition" && /^openai_api_key =/ { $$0 = "openai_api_key = " openai_api_key }
-          section == "llm_text_recognition" && /^openai_model_id =/ { $$0 = "openai_model_id = gpt-5-nano" }
+          section == "llm_text_recognition" && /^openai_model_id =/ { $$0 = "openai_model_id = gpt-6-luna" }
           section == "bank_message" && /^api_key =/ { $$0 = "api_key = " bank_sms_api_key }
           { print }
         ' /ezbookkeeping/conf/ezbookkeeping.ini > /tmp/ezbookkeeping.ini

@@ -47,7 +47,7 @@ services:
         condition: on-failure
 
   ezbookkeeping:
-    image: ghcr.io/as206em/ezbookkeeping:sha-6a87f1b2f2ff4b2b4f2a808473780bcdbc0e6ba8
+    image: ghcr.io/as206em/ezbookkeeping:sha-718af95c543702ac303e81d54e03bd4c7107ec0d
     environment:
       EBK_EXCHANGE_RATES_DATA_SOURCE: central_bank_of_uzbekistan
     entrypoint:

@@ -1,5 +1,5 @@
 <template>
-    <f7-segmented round class="add-transaction-button-group margin-horizontal" v-if="hasTransactionAddMenuItems">
+    <f7-segmented round class="add-transaction-button-group margin-horizontal" v-if="showDropdownMenu && hasTransactionAddMenuItems">
         <f7-button round large fill :icon-f7="finalDefaultActionIcon" :text="finalDefaultActionText" :style="buttonStyle"
                    @click="executeDefaultAction" />
         <f7-button round large fill class="add-transaction-menu-button" icon-f7="chevron_down"
@@ -8,7 +8,7 @@
                    :aria-label="tt('More')"/>
     </f7-segmented>
 
-    <f7-segmented round class="add-transaction-button-group margin-horizontal" v-else-if="!hasTransactionAddMenuItems" >
+    <f7-segmented round class="add-transaction-button-group margin-horizontal" v-else-if="!showDropdownMenu || !hasTransactionAddMenuItems" >
         <f7-button round large fill :icon-f7="finalDefaultActionIcon" :text="finalDefaultActionText" :style="buttonStyle"
                    @click="executeDefaultAction" />
     </f7-segmented>
@@ -73,7 +73,9 @@ import {
 
 const props = defineProps<{
     widgetId: string;
+    title?: string;
     defaultAction?: AddTransactionButtonDefaultAction;
+    showDropdownMenu: boolean;
     lightBackgroundColor?: ColorValue;
     darkBackgroundColor?: ColorValue;
 }>();
@@ -102,6 +104,10 @@ const finalDefaultAction = computed<AddTransactionButtonDefaultAction>(() => {
 const finalDefaultActionIcon = computed<string>(() => finalDefaultAction.value === AddTransactionButtonDefaultAction.AddTransaction ? 'plus' : 'wand_stars');
 
 const finalDefaultActionText = computed<string>(() => {
+    if (props.title) {
+        return props.title;
+    }
+
     if (finalDefaultAction.value === AddTransactionButtonDefaultAction.AIClipboardTextRecognition) {
         return tt('AI Clipboard Text Recognition');
     } else if (finalDefaultAction.value === AddTransactionButtonDefaultAction.AIImageRecognition) {

@@ -1202,6 +1202,7 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
         type: OverviewWidgetType.AddTransactionButton,
         name: 'Add Transaction Button',
         supportsSettings: [
+            WIDGET_TITLE_SETTING,
             {
                 settingType: 'customSelect',
                 settingName: 'defaultAction',
@@ -1223,10 +1224,16 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
                     }
                 ]
             },
+            {
+                settingType: 'switch',
+                settingName: 'showDropdownMenu',
+                displayName: 'Show Dropdown Menu'
+            },
             ...WIDGET_BACKGROUND_COLOR_SETTINGS
         ],
         defaultSettings: {
             defaultAction: AddTransactionButtonDefaultAction.AddTransaction,
+            showDropdownMenu: true,
             lightBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR,
             darkBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR
         },

@@ -63,8 +63,9 @@
                                  @navigate="onNavigate"
                                  v-else-if="widget.type === OverviewWidgetType.TransactionCalendar" />
 
-    <add-transaction-button-widget :widget-id="widget.id" @navigate="onNavigate"
+    <add-transaction-button-widget :widget-id="widget.id" :title="widgetTitle" @navigate="onNavigate"
                                    :default-action="widget.settings['defaultAction'] as AddTransactionButtonDefaultAction"
+                                   :show-dropdown-menu="widget.settings['showDropdownMenu'] as boolean"
                                    :light-background-color="widget.settings['lightBackgroundColor'] as ColorValue"
                                    :dark-background-color="widget.settings['darkBackgroundColor'] as ColorValue"
                                    v-else-if="widget.type === OverviewWidgetType.AddTransactionButton" />

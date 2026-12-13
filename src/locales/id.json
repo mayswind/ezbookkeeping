@@ -115,6 +115,38 @@
             "EndYY": "TA {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} Jam",
+                "one": "{n} Jam",
+                "two": "{n} Jam",
+                "few": "{n} Jam",
+                "many": "{n} Jam",
+                "other": "{n} Jam"
+            },
+            "nDays": {
+                "zero": "{n} Hari",
+                "one": "{n} Hari",
+                "two": "{n} Hari",
+                "few": "{n} Hari",
+                "many": "{n} Hari",
+                "other": "{n} Hari"
+            },
+            "nMonths": {
+                "zero": "{n} Bulan",
+                "one": "{n} Bulan",
+                "two": "{n} Bulan",
+                "few": "{n} Bulan",
+                "many": "{n} Bulan",
+                "other": "{n} Bulan"
+            },
+            "everyNDays": {
+                "zero": "Setiap {n} hari",
+                "one": "Setiap {n} hari",
+                "two": "Setiap {n} hari",
+                "few": "Setiap {n} hari",
+                "many": "Setiap {n} hari",
+                "other": "Setiap {n} hari"
+            },
             "recentNDays": {
                 "zero": "{n} hari terakhir",
                 "one": "{n} hari terakhir",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Jam",
-            "nHours": "{n} Jam",
-            "nDay": "{n} Hari",
-            "nDays": "{n} Hari",
-            "nMonth": "{n} Bulan",
-            "nMonths": "{n} Bulan",
             "lineIndex": "Baris {index}",
             "recordIndex": "Catatan {index}",
             "sheetIndex": "Lembar {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Setiap {days}",
             "everyMultiDaysOfMonth": "Setiap {days} dalam sebulan",
             "everyMultiDaysOfYear": "Setiap {days} dalam setahun",
-            "everyNDays": "Setiap {n} hari",
             "nextPostingTime": "Posting berikutnya: {time}",
             "youHaveAccounts": "Anda telah mencatat {count} akun",
             "addNewTag": "Tambah tag baru \"{tag}\"",

@@ -115,6 +115,38 @@
             "EndYY": "AF {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} ore",
+                "one": "{n} oră",
+                "two": "{n} ore",
+                "few": "{n} ore",
+                "many": "{n} ore",
+                "other": "{n} de ore"
+            },
+            "nDays": {
+                "zero": "{n} zile",
+                "one": "{n} zi",
+                "two": "{n} zile",
+                "few": "{n} zile",
+                "many": "{n} zile",
+                "other": "{n} de zile"
+            },
+            "nMonths": {
+                "zero": "{n} luni",
+                "one": "{n} lună",
+                "two": "{n} luni",
+                "few": "{n} luni",
+                "many": "{n} luni",
+                "other": "{n} de luni"
+            },
+            "everyNDays": {
+                "zero": "La fiecare {n} zile",
+                "one": "La fiecare {n} zi",
+                "two": "La fiecare {n} zile",
+                "few": "La fiecare {n} zile",
+                "many": "La fiecare {n} zile",
+                "other": "La fiecare {n} de zile"
+            },
             "recentNDays": {
                 "zero": "Ultimele {n} zile",
                 "one": "Ultima {n} zi",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} oră",
-            "nHours": "{n} ore",
-            "nDay": "{n} zi",
-            "nDays": "{n} zile",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "În fiecare {days}",
             "everyMultiDaysOfMonth": "În fiecare {days} din lună",
             "everyMultiDaysOfYear": "În fiecare {days} din an",
-            "everyNDays": "La fiecare {n} zile",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Ai înregistrat {count} conturi",
             "addNewTag": "Adaugă eticheta nouă „{tag}”",

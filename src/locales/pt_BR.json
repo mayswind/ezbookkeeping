@@ -115,6 +115,38 @@
             "EndYY": "AF {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} horas",
+                "one": "{n} hora",
+                "two": "{n} horas",
+                "few": "{n} horas",
+                "many": "{n} horas",
+                "other": "{n} horas"
+            },
+            "nDays": {
+                "zero": "{n} dias",
+                "one": "{n} dia",
+                "two": "{n} dias",
+                "few": "{n} dias",
+                "many": "{n} dias",
+                "other": "{n} dias"
+            },
+            "nMonths": {
+                "zero": "{n} meses",
+                "one": "{n} mês",
+                "two": "{n} meses",
+                "few": "{n} meses",
+                "many": "{n} meses",
+                "other": "{n} meses"
+            },
+            "everyNDays": {
+                "zero": "A cada {n} dias",
+                "one": "A cada {n} dia",
+                "two": "A cada {n} dias",
+                "few": "A cada {n} dias",
+                "many": "A cada {n} dias",
+                "other": "A cada {n} dias"
+            },
             "recentNDays": {
                 "zero": "Últimos {n} dias",
                 "one": "Último {n} dia",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} hora",
-            "nHours": "{n} horas",
-            "nDay": "{n} dia",
-            "nDays": "{n} dias",
-            "nMonth": "{n} mês",
-            "nMonths": "{n} meses",
             "lineIndex": "Linha {index}",
             "recordIndex": "Registro {index}",
             "sheetIndex": "Aba {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "A cada {days}",
             "everyMultiDaysOfMonth": "Todo dia {days}",
             "everyMultiDaysOfYear": "Todo dia {days} do ano",
-            "everyNDays": "A cada {n} dias",
             "nextPostingTime": "Próximo lançamento: {time}",
             "youHaveAccounts": "Você registrou {count} contas",
             "addNewTag": "Adicionar nova etiqueta \"{tag}\"",

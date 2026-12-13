@@ -115,6 +115,38 @@
             "EndYY": "السنة المالية {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "عدد الساعات: {n}",
+                "one": "عدد الساعات: {n}",
+                "two": "عدد الساعات: {n}",
+                "few": "عدد الساعات: {n}",
+                "many": "عدد الساعات: {n}",
+                "other": "عدد الساعات: {n}"
+            },
+            "nDays": {
+                "zero": "عدد الأيام: {n}",
+                "one": "عدد الأيام: {n}",
+                "two": "عدد الأيام: {n}",
+                "few": "عدد الأيام: {n}",
+                "many": "عدد الأيام: {n}",
+                "other": "عدد الأيام: {n}"
+            },
+            "nMonths": {
+                "zero": "عدد الأشهر: {n}",
+                "one": "عدد الأشهر: {n}",
+                "two": "عدد الأشهر: {n}",
+                "few": "عدد الأشهر: {n}",
+                "many": "عدد الأشهر: {n}",
+                "other": "عدد الأشهر: {n}"
+            },
+            "everyNDays": {
+                "zero": "يتكرر كل {n} (بالأيام)",
+                "one": "يتكرر كل {n} (بالأيام)",
+                "two": "يتكرر كل {n} (بالأيام)",
+                "few": "يتكرر كل {n} (بالأيام)",
+                "many": "يتكرر كل {n} (بالأيام)",
+                "other": "يتكرر كل {n} (بالأيام)"
+            },
             "recentNDays": {
                 "zero": "آخر {n} يوم",
                 "one": "آخر يوم",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "عدد الساعات: {n}",
-            "nHours": "عدد الساعات: {n}",
-            "nDay": "عدد الأيام: {n}",
-            "nDays": "عدد الأيام: {n}",
-            "nMonth": "عدد الأشهر: {n}",
-            "nMonths": "عدد الأشهر: {n}",
             "lineIndex": "السطر {index}",
             "recordIndex": "السجل {index}",
             "sheetIndex": "الورقة {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "كل {days}",
             "everyMultiDaysOfMonth": "{days} من كل شهر",
             "everyMultiDaysOfYear": "{days} من كل عام",
-            "everyNDays": "يتكرر كل {n} (بالأيام)",
             "nextPostingTime": "موعد الإضافة التالي: {time}",
             "youHaveAccounts": "عدد الحسابات المسجلة لديك: {count}",
             "addNewTag": "إضافة وسم جديد «{tag}»",

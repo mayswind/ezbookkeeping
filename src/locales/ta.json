@@ -115,6 +115,38 @@
             "EndYY": "நிதியாண்டு {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} மணி நேரங்கள்",
+                "one": "{n} மணி நேரம்",
+                "two": "{n} மணி நேரங்கள்",
+                "few": "{n} மணி நேரங்கள்",
+                "many": "{n} மணி நேரங்கள்",
+                "other": "{n} மணி நேரங்கள்"
+            },
+            "nDays": {
+                "zero": "{n} நாட்கள்",
+                "one": "{n} நாள்",
+                "two": "{n} நாட்கள்",
+                "few": "{n} நாட்கள்",
+                "many": "{n} நாட்கள்",
+                "other": "{n} நாட்கள்"
+            },
+            "nMonths": {
+                "zero": "{n} மாதம்",
+                "one": "{n} மாதம்",
+                "two": "{n} மாதம்",
+                "few": "{n} மாதம்",
+                "many": "{n} மாதம்",
+                "other": "{n} மாதம்"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "சமீபத்திய {n} நாட்கள்",
                 "one": "சமீபத்திய {n} நாள்",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} மணி நேரம்",
-            "nHours": "{n} மணி நேரங்கள்",
-            "nDay": "{n} நாள்",
-            "nDays": "{n} நாட்கள்",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "ஒவ்வொரு {days}",
             "everyMultiDaysOfMonth": "மாதத்தில் ஒவ்வொரு {days}",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "நீங்கள் {count} கணக்குகளை பதிவு செய்துள்ளீர்கள்",
             "addNewTag": "புதிய குறிச்சொல் சேர்க்க \"{tag}\"",

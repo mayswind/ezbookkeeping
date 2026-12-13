@@ -177,8 +177,8 @@ const emit = defineEmits<{
 
 const {
     tt,
+    formatPlural,
     formatAmountToLocalizedNumerals,
-    formatNumberToLocalizedNumerals,
     getTablePageOptions
 } = useI18n();
 const { showToast } = useI18nUIComponents();
@@ -236,7 +236,7 @@ function getSettingOptions(setting: OverviewWidgetSettingItem): OverviewWidgetCu
         return getTablePageOptions(setting.itemCountValues, undefined, false, true);
     } else if (setting.settingType === 'monthSelect') {
         return setting.monthValues.map(value => ({
-            name: tt('format.misc.nMonths', { n: formatNumberToLocalizedNumerals(value) }),
+            name: formatPlural('nMonths', value),
             value: value
         }));
     } else if (setting.settingType === 'templateSelect') {

@@ -115,6 +115,38 @@
             "EndYY": "{EndYY}財政年度"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} 小時",
+                "one": "{n} 小時",
+                "two": "{n} 小時",
+                "few": "{n} 小時",
+                "many": "{n} 小時",
+                "other": "{n} 小時"
+            },
+            "nDays": {
+                "zero": "{n} 天",
+                "one": "{n} 天",
+                "two": "{n} 天",
+                "few": "{n} 天",
+                "many": "{n} 天",
+                "other": "{n} 天"
+            },
+            "nMonths": {
+                "zero": "{n} 個月",
+                "one": "{n} 個月",
+                "two": "{n} 個月",
+                "few": "{n} 個月",
+                "many": "{n} 個月",
+                "other": "{n} 個月"
+            },
+            "everyNDays": {
+                "zero": "每 {n} 天",
+                "one": "每 {n} 天",
+                "two": "每 {n} 天",
+                "few": "每 {n} 天",
+                "many": "每 {n} 天",
+                "other": "每 {n} 天"
+            },
             "recentNDays": {
                 "zero": "最近{n}天",
                 "one": "最近{n}天",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "還有 {count} 項",
-            "nHour": "{n} 小時",
-            "nHours": "{n} 小時",
-            "nDay": "{n} 天",
-            "nDays": "{n} 天",
-            "nMonth": "{n} 個月",
-            "nMonths": "{n} 個月",
             "lineIndex": "第{index}行",
             "recordIndex": "第{index}筆記錄",
             "sheetIndex": "工作表{index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "每{days}",
             "everyMultiDaysOfMonth": "每月{days}",
             "everyMultiDaysOfYear": "每年{days}",
-            "everyNDays": "每 {n} 天",
             "nextPostingTime": "下次入帳：{time}",
             "youHaveAccounts": "您已經記錄了 {count} 個帳戶",
             "addNewTag": "新增標籤 \"{tag}\"",

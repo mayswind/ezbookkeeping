@@ -115,6 +115,38 @@
             "EndYY": "{EndYY} mali yılı"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} Saat",
+                "one": "{n} Saat",
+                "two": "{n} Saat",
+                "few": "{n} Saat",
+                "many": "{n} Saat",
+                "other": "{n} Saat"
+            },
+            "nDays": {
+                "zero": "{n} Gün",
+                "one": "{n} Gün",
+                "two": "{n} Gün",
+                "few": "{n} Gün",
+                "many": "{n} Gün",
+                "other": "{n} Gün"
+            },
+            "nMonths": {
+                "zero": "{n} ay",
+                "one": "{n} ay",
+                "two": "{n} ay",
+                "few": "{n} ay",
+                "many": "{n} ay",
+                "other": "{n} ay"
+            },
+            "everyNDays": {
+                "zero": "Her {n} günde bir",
+                "one": "Her {n} günde bir",
+                "two": "Her {n} günde bir",
+                "few": "Her {n} günde bir",
+                "many": "Her {n} günde bir",
+                "other": "Her {n} günde bir"
+            },
             "recentNDays": {
                 "zero": "Son {n} gün",
                 "one": "Son {n} gün",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Saat",
-            "nHours": "{n} Saat",
-            "nDay": "{n} Gün",
-            "nDays": "{n} Gün",
-            "nMonth": "{n} ay",
-            "nMonths": "{n} ay",
             "lineIndex": "{index}. satır",
             "recordIndex": "{index}. kayıt",
             "sheetIndex": "{index}. sayfa",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Her {days}",
             "everyMultiDaysOfMonth": "Ayın her {days} günü",
             "everyMultiDaysOfYear": "Yılın her {days} günü",
-            "everyNDays": "Her {n} günde bir",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count} adet hesap kaydettiniz",
             "addNewTag": "Yeni etiket ekle: \"{tag}\"",

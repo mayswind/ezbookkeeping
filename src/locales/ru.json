@@ -115,6 +115,38 @@
             "EndYY": "ФГ {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} часов",
+                "one": "{n} час",
+                "two": "{n} часов",
+                "few": "{n} часа",
+                "many": "{n} часов",
+                "other": "{n} часа"
+            },
+            "nDays": {
+                "zero": "{n} дней",
+                "one": "{n} день",
+                "two": "{n} дней",
+                "few": "{n} дня",
+                "many": "{n} дней",
+                "other": "{n} дня"
+            },
+            "nMonths": {
+                "zero": "{n} месяцев",
+                "one": "{n} месяц",
+                "two": "{n} месяцев",
+                "few": "{n} месяца",
+                "many": "{n} месяцев",
+                "other": "{n} месяца"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "Последние {n} дней",
                 "one": "Последний {n} день",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} час",
-            "nHours": "{n} часов",
-            "nDay": "{n} день",
-            "nDays": "{n} дней",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Каждые {days}",
             "everyMultiDaysOfMonth": "Каждое {days} число месяца",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "У вас добавлено {count} счетов",
             "addNewTag": "Добавить новый тег \"{tag}\"",

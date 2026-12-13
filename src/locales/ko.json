@@ -115,6 +115,38 @@
             "EndYY": "{EndYY}년도"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n}시간",
+                "one": "{n}시간",
+                "two": "{n}시간",
+                "few": "{n}시간",
+                "many": "{n}시간",
+                "other": "{n}시간"
+            },
+            "nDays": {
+                "zero": "{n}일",
+                "one": "{n}일",
+                "two": "{n}일",
+                "few": "{n}일",
+                "many": "{n}일",
+                "other": "{n}일"
+            },
+            "nMonths": {
+                "zero": "{n}개월",
+                "one": "{n}개월",
+                "two": "{n}개월",
+                "few": "{n}개월",
+                "many": "{n}개월",
+                "other": "{n}개월"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "최근 {n}일",
                 "one": "최근 {n}일",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Hour",
-            "nHours": "{n} Hours",
-            "nDay": "{n} Day",
-            "nDays": "{n} Days",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "매주 {days}",
             "everyMultiDaysOfMonth": "매월 {days}일",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count}개의 계정을 기록했습니다",
             "addNewTag": "새 태그 \"{tag}\"를 추가했습니다.",

@@ -61,13 +61,13 @@
                                 :placeholder="tt('Expiration Time')"
                                 :items="[
                                     { displayName: tt('No Expiration'), value: 0 },
-                                    { displayName: tt('format.misc.nHour', { n: formatNumberToLocalizedNumerals(1) }), value: 3600 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(1) }), value: 86400 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(7) }), value: 604800 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(30) }), value: 2592000 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(90) }), value: 7776000 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(180) }), value: 15552000 },
-                                    { displayName: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(365) }), value: 31536000 },
+                                    { displayName: formatPlural('nHours', 1), value: 3600 },
+                                    { displayName: formatPlural('nDays', 1), value: 86400 },
+                                    { displayName: formatPlural('nDays', 7), value: 604800 },
+                                    { displayName: formatPlural('nDays', 30), value: 2592000 },
+                                    { displayName: formatPlural('nDays', 90), value: 7776000 },
+                                    { displayName: formatPlural('nDays', 180), value: 15552000 },
+                                    { displayName: formatPlural('nDays', 365), value: 31536000 },
                                     { displayName: tt('Custom'), value: -1 }
                                 ]"
                                 v-model="tokenExpirationTime"
@@ -141,7 +141,7 @@ import { type TokenGenerateAPIResponse, type TokenGenerateMCPResponse } from '@/
 import { isAPITokenEnabled, isMCPServerEnabled } from '@/lib/server_settings.ts';
 import { copyTextToClipboard } from '@/lib/ui/common.ts';
 
-const { tt, getAllMCPTools, formatNumberToLocalizedNumerals } = useI18n();
+const { tt, formatPlural, getAllMCPTools } = useI18n();
 
 const tokensStore = useTokensStore();
 const desktopPageStore = useDesktopPageStore();

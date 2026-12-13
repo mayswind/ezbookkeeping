@@ -115,6 +115,38 @@
             "EndYY": "FR {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} hod.",
+                "one": "{n} hodina",
+                "two": "{n} hod.",
+                "few": "{n} hod.",
+                "many": "{n} hod.",
+                "other": "{n} hod."
+            },
+            "nDays": {
+                "zero": "{n} dní",
+                "one": "{n} deň",
+                "two": "{n} dní",
+                "few": "{n} dni",
+                "many": "{n} dňa",
+                "other": "{n} dní"
+            },
+            "nMonths": {
+                "zero": "{n} mes.",
+                "one": "{n} mesiac",
+                "two": "{n} mes.",
+                "few": "{n} mes.",
+                "many": "{n} mes.",
+                "other": "{n} mes."
+            },
+            "everyNDays": {
+                "zero": "Každých {n} dní",
+                "one": "Každý {n} deň",
+                "two": "Každých {n} dní",
+                "few": "Každé {n} dni",
+                "many": "Každých {n} dňa",
+                "other": "Každých {n} dní"
+            },
             "recentNDays": {
                 "zero": "Posledných {n} dní",
                 "one": "Posledný {n} deň",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} hodina",
-            "nHours": "{n} hod.",
-            "nDay": "{n} deň",
-            "nDays": "{n} dní",
-            "nMonth": "{n} mesiac",
-            "nMonths": "{n} mes.",
             "lineIndex": "Riadok {index}",
             "recordIndex": "Záznam {index}",
             "sheetIndex": "Hárok {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Každý {days}",
             "everyMultiDaysOfMonth": "Každý {days} v mesiaci",
             "everyMultiDaysOfYear": "Každý {days} v roku",
-            "everyNDays": "Každých {n} dní",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Máte zaznamenaných {count} účtov",
             "addNewTag": "Pridať nový štítok „{tag}“",

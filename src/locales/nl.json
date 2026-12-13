@@ -115,6 +115,38 @@
             "EndYY": "Boekjaar {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} uur",
+                "one": "{n} uur",
+                "two": "{n} uur",
+                "few": "{n} uur",
+                "many": "{n} uur",
+                "other": "{n} uur"
+            },
+            "nDays": {
+                "zero": "{n} dagen",
+                "one": "{n} dag",
+                "two": "{n} dagen",
+                "few": "{n} dagen",
+                "many": "{n} dagen",
+                "other": "{n} dagen"
+            },
+            "nMonths": {
+                "zero": "{n} maanden",
+                "one": "{n} maand",
+                "two": "{n} maanden",
+                "few": "{n} maanden",
+                "many": "{n} maanden",
+                "other": "{n} maanden"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "Afgelopen {n} dagen",
                 "one": "Afgelopen {n} dag",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Hour",
-            "nHours": "{n} Hours",
-            "nDay": "{n} Day",
-            "nDays": "{n} Days",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Elke {days}",
             "everyMultiDaysOfMonth": "Elke {days} van de maand",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Je hebt {count} rekeningen geregistreerd",
             "addNewTag": "Nieuwe tag toevoegen \"{tag}\"",

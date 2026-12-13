@@ -18,7 +18,7 @@ import {
 export function useAppBrowserCacheSettingPageBase() {
     const {
         tt,
-        formatNumberToLocalizedNumerals,
+        formatPlural,
         formatVolumeToLocalizedNumerals
     } = useI18n();
 
@@ -37,12 +37,12 @@ export function useAppBrowserCacheSettingPageBase() {
     const allMapCacheExpirationOptions = computed<NameNumeralValue[]>(() => {
         return [
             { name: tt('Disable Cache'), value: -1 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(1) }), value: 86400 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(7) }), value: 604800 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(30) }), value: 2592000 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(90) }), value: 7776000 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(180) }), value: 15552000 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(365) }), value: 31536000 },
+            { name: formatPlural('nDays', 1), value: 86400 },
+            { name: formatPlural('nDays', 7), value: 604800 },
+            { name: formatPlural('nDays', 30), value: 2592000 },
+            { name: formatPlural('nDays', 90), value: 7776000 },
+            { name: formatPlural('nDays', 180), value: 15552000 },
+            { name: formatPlural('nDays', 365), value: 31536000 },
             { name: tt('No Expiration'), value: 0 }
         ];
     });
@@ -52,9 +52,9 @@ export function useAppBrowserCacheSettingPageBase() {
     const allExchangeRatesDataCacheExpirationOptions = computed<NameNumeralValue[]>(() => {
         return [
             { name: tt('Disable Cache'), value: -1 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(1) }), value: 86400 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(7) }), value: 604800 },
-            { name: tt('format.misc.nDays', { n: formatNumberToLocalizedNumerals(30) }), value: 2592000 },
+            { name: formatPlural('nDays', 1), value: 86400 },
+            { name: formatPlural('nDays', 7), value: 604800 },
+            { name: formatPlural('nDays', 30), value: 2592000 },
             { name: tt('No Expiration'), value: 0 }
         ];
     });

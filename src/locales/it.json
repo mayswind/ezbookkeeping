@@ -115,6 +115,38 @@
             "EndYY": "AF {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} ore",
+                "one": "{n} ora",
+                "two": "{n} ore",
+                "few": "{n} ore",
+                "many": "{n} ore",
+                "other": "{n} ore"
+            },
+            "nDays": {
+                "zero": "{n} giorni",
+                "one": "{n} giorno",
+                "two": "{n} giorni",
+                "few": "{n} giorni",
+                "many": "{n} giorni",
+                "other": "{n} giorni"
+            },
+            "nMonths": {
+                "zero": "{n} mesi",
+                "one": "{n} mese",
+                "two": "{n} mesi",
+                "few": "{n} mesi",
+                "many": "{n} mesi",
+                "other": "{n} mesi"
+            },
+            "everyNDays": {
+                "zero": "Ogni {n} giorni",
+                "one": "Ogni {n} giorno",
+                "two": "Ogni {n} giorni",
+                "few": "Ogni {n} giorni",
+                "many": "Ogni {n} giorni",
+                "other": "Ogni {n} giorni"
+            },
             "recentNDays": {
                 "zero": "Ultimi {n} giorni",
                 "one": "Ultimo {n} giorno",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} ora",
-            "nHours": "{n} ore",
-            "nDay": "{n} giorno",
-            "nDays": "{n} giorni",
-            "nMonth": "{n} mese",
-            "nMonths": "{n} mesi",
             "lineIndex": "Linea {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Foglio {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Ogni {days}",
             "everyMultiDaysOfMonth": "Ogni {days}",
             "everyMultiDaysOfYear": "Ogni {days}",
-            "everyNDays": "Ogni {n} giorni/o",
             "nextPostingTime": "Prossima registrazione: {time}",
             "youHaveAccounts": "Hai registrato {count} conti",
             "addNewTag": "Aggiungi nuovo tag \"{tag}\"",

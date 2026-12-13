@@ -115,6 +115,38 @@
             "EndYY": "{EndYY}财年"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} 小时",
+                "one": "{n} 小时",
+                "two": "{n} 小时",
+                "few": "{n} 小时",
+                "many": "{n} 小时",
+                "other": "{n} 小时"
+            },
+            "nDays": {
+                "zero": "{n} 天",
+                "one": "{n} 天",
+                "two": "{n} 天",
+                "few": "{n} 天",
+                "many": "{n} 天",
+                "other": "{n} 天"
+            },
+            "nMonths": {
+                "zero": "{n} 个月",
+                "one": "{n} 个月",
+                "two": "{n} 个月",
+                "few": "{n} 个月",
+                "many": "{n} 个月",
+                "other": "{n} 个月"
+            },
+            "everyNDays": {
+                "zero": "每 {n} 天",
+                "one": "每 {n} 天",
+                "two": "每 {n} 天",
+                "few": "每 {n} 天",
+                "many": "每 {n} 天",
+                "other": "每 {n} 天"
+            },
             "recentNDays": {
                 "zero": "最近{n}天",
                 "one": "最近{n}天",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "还有 {count} 项",
-            "nHour": "{n} 小时",
-            "nHours": "{n} 小时",
-            "nDay": "{n} 天",
-            "nDays": "{n} 天",
-            "nMonth": "{n} 个月",
-            "nMonths": "{n} 个月",
             "lineIndex": "第{index}行",
             "recordIndex": "第{index}条记录",
             "sheetIndex": "工作表{index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "每{days}",
             "everyMultiDaysOfMonth": "每月{days}",
             "everyMultiDaysOfYear": "每年{days}",
-            "everyNDays": "每 {n} 天",
             "nextPostingTime": "下次入账：{time}",
             "youHaveAccounts": "您已经记录了 {count} 个账户",
             "addNewTag": "添加新标签 \"{tag}\"",

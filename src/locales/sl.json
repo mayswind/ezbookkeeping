@@ -115,6 +115,38 @@
             "EndYY": "FL {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} ur",
+                "one": "{n} ura",
+                "two": "{n} uri",
+                "few": "{n} ure",
+                "many": "{n} ur",
+                "other": "{n} ur"
+            },
+            "nDays": {
+                "zero": "{n} dni",
+                "one": "{n} dan",
+                "two": "{n} dneva",
+                "few": "{n} dni",
+                "many": "{n} dni",
+                "other": "{n} dni"
+            },
+            "nMonths": {
+                "zero": "{n} mesecev",
+                "one": "{n} mesec",
+                "two": "{n} meseca",
+                "few": "{n} meseci",
+                "many": "{n} mesecev",
+                "other": "{n} mesecev"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "Zadnjih {n} dni",
                 "one": "Zadnji {n} dan",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} ura",
-            "nHours": "{n} ur",
-            "nDay": "{n} dan",
-            "nDays": "{n} dan",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Vsak {days}",
             "everyMultiDaysOfMonth": "Vsak {days} v mesecu",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Zabeležili ste {count} računov",
             "addNewTag": "Dodaj novo oznako \"{tag}\"",

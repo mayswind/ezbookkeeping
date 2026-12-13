@@ -115,6 +115,38 @@
             "EndYY": "FY {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} godzin",
+                "one": "{n} godzina",
+                "two": "{n} godzin",
+                "few": "{n} godziny",
+                "many": "{n} godzin",
+                "other": "{n} godziny"
+            },
+            "nDays": {
+                "zero": "{n} dni",
+                "one": "{n} dzień",
+                "two": "{n} dni",
+                "few": "{n} dni",
+                "many": "{n} dni",
+                "other": "{n} dnia"
+            },
+            "nMonths": {
+                "zero": "{n} miesięcy",
+                "one": "{n} miesiąc",
+                "two": "{n} miesięcy",
+                "few": "{n} miesiące",
+                "many": "{n} miesięcy",
+                "other": "{n} miesiąca"
+            },
+            "everyNDays": {
+                "zero": "Co {n} dni",
+                "one": "Co {n} dzień",
+                "two": "Co {n} dni",
+                "few": "Co {n} dni",
+                "many": "Co {n} dni",
+                "other": "Co {n} dnia"
+            },
             "recentNDays": {
                 "zero": "Ostatnie {n} dni",
                 "one": "Ostatni {n} dzień",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} godzina",
-            "nHours": "{n} godzin",
-            "nDay": "{n} dzień",
-            "nDays": "{n} dni",
-            "nMonth": "{n} miesiąc",
-            "nMonths": "{n} miesięcy",
             "lineIndex": "Linia {index}",
             "recordIndex": "Rekord {index}",
             "sheetIndex": "Arkusz {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Co {days}",
             "everyMultiDaysOfMonth": "Co miesiąc: {days}",
             "everyMultiDaysOfYear": "Co roku: {days}",
-            "everyNDays": "Co {n} dni",
             "nextPostingTime": "Następne księgowanie: {time}",
             "youHaveAccounts": "Liczba kont: {count}",
             "addNewTag": "Dodaj nowy tag „{tag}”",

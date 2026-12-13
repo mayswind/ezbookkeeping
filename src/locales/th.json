@@ -115,6 +115,38 @@
             "EndYY": "ปีงบประมาณ {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} ชั่วโมง",
+                "one": "{n} ชั่วโมง",
+                "two": "{n} ชั่วโมง",
+                "few": "{n} ชั่วโมง",
+                "many": "{n} ชั่วโมง",
+                "other": "{n} ชั่วโมง"
+            },
+            "nDays": {
+                "zero": "{n} วัน",
+                "one": "{n} วัน",
+                "two": "{n} วัน",
+                "few": "{n} วัน",
+                "many": "{n} วัน",
+                "other": "{n} วัน"
+            },
+            "nMonths": {
+                "zero": "{n} เดือน",
+                "one": "{n} เดือน",
+                "two": "{n} เดือน",
+                "few": "{n} เดือน",
+                "many": "{n} เดือน",
+                "other": "{n} เดือน"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "{n} วันที่ผ่านมา",
                 "one": "{n} วันที่ผ่านมา",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Hour",
-            "nHours": "{n} Hours",
-            "nDay": "{n} Day",
-            "nDays": "{n} Days",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "ทุกๆ {days}",
             "everyMultiDaysOfMonth": "ทุกๆ {days} ของเดือน",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "คุณได้บันทึกบัญชี {count} บัญชี",
             "addNewTag": "เพิ่มแท็กใหม่ \"{tag}\"",

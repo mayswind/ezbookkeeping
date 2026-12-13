@@ -79,6 +79,7 @@ const emit = defineEmits<{
 
 const {
     tt,
+    formatPlural,
     getMultiMonthAndDayLongNames,
     getMultiMonthdayShortNames,
     getMultiWeekdayLongNames
@@ -209,9 +210,7 @@ const displayFrequency = computed<string>(() => {
         return tt('Daily');
     } else if (frequencyType.value === ScheduledTemplateFrequencyType.EveryNDays.type) {
         if (frequencyValue.value.length) {
-            return tt('format.misc.everyNDays', {
-                n: frequencyValue.value[0]
-            });
+            return formatPlural('everyNDays', frequencyValue.value[0] as number);
         } else {
             return tt('Every N Days');
         }

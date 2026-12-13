@@ -115,6 +115,38 @@
             "EndYY": "ΟΕ {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} ώρες",
+                "one": "{n} ώρα",
+                "two": "{n} ώρες",
+                "few": "{n} ώρες",
+                "many": "{n} ώρες",
+                "other": "{n} ώρες"
+            },
+            "nDays": {
+                "zero": "{n} ημέρες",
+                "one": "{n} ημέρα",
+                "two": "{n} ημέρες",
+                "few": "{n} ημέρες",
+                "many": "{n} ημέρες",
+                "other": "{n} ημέρες"
+            },
+            "nMonths": {
+                "zero": "{n} μήνες",
+                "one": "{n} μήνας",
+                "two": "{n} μήνες",
+                "few": "{n} μήνες",
+                "many": "{n} μήνες",
+                "other": "{n} μήνες"
+            },
+            "everyNDays": {
+                "zero": "Κάθε {n} ημέρες",
+                "one": "Κάθε {n} ημέρα",
+                "two": "Κάθε {n} ημέρες",
+                "few": "Κάθε {n} ημέρες",
+                "many": "Κάθε {n} ημέρες",
+                "other": "Κάθε {n} ημέρες"
+            },
             "recentNDays": {
                 "zero": "Τελευταίες {n} ημέρες",
                 "one": "Τελευταία {n} ημέρα",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} ώρα",
-            "nHours": "{n} ώρες",
-            "nDay": "{n} ημέρα",
-            "nDays": "{n} ημέρες",
-            "nMonth": "{n} μήνας",
-            "nMonths": "{n} μήνες",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Κάθε {days}",
             "everyMultiDaysOfMonth": "Κάθε {days} του μήνα",
             "everyMultiDaysOfYear": "Κάθε {days} του έτους",
-            "everyNDays": "Κάθε {n} ημέρες",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Έχετε καταχωρίσει {count} λογαριασμούς",
             "addNewTag": "Προσθήκη νέας ετικέτας \"{tag}\"",

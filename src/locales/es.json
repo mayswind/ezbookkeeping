@@ -115,6 +115,38 @@
             "EndYY": "Ejercicio {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} Horas",
+                "one": "{n} Hora",
+                "two": "{n} Horas",
+                "few": "{n} Horas",
+                "many": "{n} Horas",
+                "other": "{n} Horas"
+            },
+            "nDays": {
+                "zero": "{n} Días",
+                "one": "{n} Día",
+                "two": "{n} Días",
+                "few": "{n} Días",
+                "many": "{n} Días",
+                "other": "{n} Días"
+            },
+            "nMonths": {
+                "zero": "{n} Meses",
+                "one": "{n} Mes",
+                "two": "{n} Meses",
+                "few": "{n} Meses",
+                "many": "{n} Meses",
+                "other": "{n} Meses"
+            },
+            "everyNDays": {
+                "zero": "Every {n} days",
+                "one": "Every {n} day",
+                "two": "Every {n} days",
+                "few": "Every {n} days",
+                "many": "Every {n} days",
+                "other": "Every {n} days"
+            },
             "recentNDays": {
                 "zero": "Últimos {n} días",
                 "one": "Último {n} día",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Hora",
-            "nHours": "{n} Horas",
-            "nDay": "{n} Día",
-            "nDays": "{n} Días",
-            "nMonth": "{n} Mes",
-            "nMonths": "{n} Meses",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Cada {days}",
             "everyMultiDaysOfMonth": "Cada {days} del mes",
             "everyMultiDaysOfYear": "Every {days} of year",
-            "everyNDays": "Every {n} days",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Has registrado {count} cuentas",
             "addNewTag": "Agregar nueva etiqueta \"{tag}\"",

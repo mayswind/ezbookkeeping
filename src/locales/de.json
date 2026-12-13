@@ -115,6 +115,38 @@
             "EndYY": "GJ {EndYY}"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n} Stunden",
+                "one": "{n} Stunde",
+                "two": "{n} Stunden",
+                "few": "{n} Stunden",
+                "many": "{n} Stunden",
+                "other": "{n} Stunden"
+            },
+            "nDays": {
+                "zero": "{n} Tage",
+                "one": "{n} Tag",
+                "two": "{n} Tage",
+                "few": "{n} Tage",
+                "many": "{n} Tage",
+                "other": "{n} Tage"
+            },
+            "nMonths": {
+                "zero": "{n} Monate",
+                "one": "{n} Monat",
+                "two": "{n} Monate",
+                "few": "{n} Monate",
+                "many": "{n} Monate",
+                "other": "{n} Monate"
+            },
+            "everyNDays": {
+                "zero": "Alle {n} Tage",
+                "one": "Jeden {n}. Tag",
+                "two": "Alle {n} Tage",
+                "few": "Alle {n} Tage",
+                "many": "Alle {n} Tage",
+                "other": "Alle {n} Tage"
+            },
             "recentNDays": {
                 "zero": "Letzte {n} Tage",
                 "one": "Letzter {n} Tag",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n} Stunde",
-            "nHours": "{n} Stunden",
-            "nDay": "{n} Tag",
-            "nDays": "{n} Tage",
-            "nMonth": "{n} Monat",
-            "nMonths": "{n} Monate",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "Jeden {days}",
             "everyMultiDaysOfMonth": "Jeden {days} des Monats",
             "everyMultiDaysOfYear": "Jeden {days} des Jahres",
-            "everyNDays": "Alle {n} Tage",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "Sie haben {count} Konten erfasst",
             "addNewTag": "Neuen Tag \"{tag}\" hinzufügen",

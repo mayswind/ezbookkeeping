@@ -115,6 +115,38 @@
             "EndYY": "{EndYY}年度"
         },
         "plural": {
+            "nHours": {
+                "zero": "{n}時間",
+                "one": "{n}時間",
+                "two": "{n}時間",
+                "few": "{n}時間",
+                "many": "{n}時間",
+                "other": "{n}時間"
+            },
+            "nDays": {
+                "zero": "{n}日",
+                "one": "{n}日",
+                "two": "{n}日",
+                "few": "{n}日",
+                "many": "{n}日",
+                "other": "{n}日"
+            },
+            "nMonths": {
+                "zero": "{n}ヶ月",
+                "one": "{n}ヶ月",
+                "two": "{n}ヶ月",
+                "few": "{n}ヶ月",
+                "many": "{n}ヶ月",
+                "other": "{n}ヶ月"
+            },
+            "everyNDays": {
+                "zero": "{n}日ごと",
+                "one": "{n}日ごと",
+                "two": "{n}日ごと",
+                "few": "{n}日ごと",
+                "many": "{n}日ごと",
+                "other": "{n}日ごと"
+            },
             "recentNDays": {
                 "zero": "直近{n}日間",
                 "one": "直近{n}日間",
@@ -148,12 +180,6 @@
         },
         "misc": {
             "moreItems": "{count} more",
-            "nHour": "{n}時間",
-            "nHours": "{n}時間",
-            "nDay": "{n}日",
-            "nDays": "{n}日",
-            "nMonth": "{n} Month",
-            "nMonths": "{n} Months",
             "lineIndex": "Line {index}",
             "recordIndex": "Record {index}",
             "sheetIndex": "Sheet {index}",
@@ -178,7 +204,6 @@
             "everyMultiDaysOfWeek": "毎{days}",
             "everyMultiDaysOfMonth": "毎月{days}日",
             "everyMultiDaysOfYear": "毎年{days}",
-            "everyNDays": "{n}日ごと",
             "nextPostingTime": "Next posting: {time}",
             "youHaveAccounts": "{count}件の口座を記録しました",
             "addNewTag": "新しいタグ「{tag}」を追加",

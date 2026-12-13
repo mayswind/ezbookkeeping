@@ -114,6 +114,32 @@
             "EndYYYY": "TA {EndYYYY}",
             "EndYY": "TA {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "{n} hari terakhir",
+                "one": "{n} hari terakhir",
+                "two": "{n} hari terakhir",
+                "few": "{n} hari terakhir",
+                "many": "{n} hari terakhir",
+                "other": "{n} hari terakhir"
+            },
+            "recentNMonths": {
+                "zero": "{n} bulan terakhir",
+                "one": "{n} bulan terakhir",
+                "two": "{n} bulan terakhir",
+                "few": "{n} bulan terakhir",
+                "many": "{n} bulan terakhir",
+                "other": "{n} bulan terakhir"
+            },
+            "recentNYears": {
+                "zero": "{n} tahun terakhir",
+                "one": "{n} tahun terakhir",
+                "two": "{n} tahun terakhir",
+                "few": "{n} tahun terakhir",
+                "many": "{n} tahun terakhir",
+                "other": "{n} tahun terakhir"
+            }
+        },
         "volume": {
             "4K": "4K (sekitar {size} KiB)",
             "2K": "2K (sekitar {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "ATAU SUB",
     "Today": "Hari ini",
     "Yesterday": "Kemarin",
-    "Recent 7 days": "7 hari terakhir",
-    "Recent 30 days": "30 hari terakhir",
     "This week": "Minggu ini",
     "Last week": "Minggu lalu",
     "This month": "Bulan ini",
@@ -1691,12 +1715,6 @@
     "Last year": "Tahun lalu",
     "This fiscal year": "Tahun anggaran ini",
     "Last fiscal year": "Tahun anggaran lalu",
-    "Recent 12 months": "12 bulan terakhir",
-    "Recent 24 months": "24 bulan terakhir",
-    "Recent 36 months": "36 bulan terakhir",
-    "Recent 2 years": "2 tahun terakhir",
-    "Recent 3 years": "3 tahun terakhir",
-    "Recent 5 years": "5 tahun terakhir",
     "Previous Billing Cycle": "Siklus Penagihan Sebelumnya",
     "Current Billing Cycle": "Siklus Penagihan Saat Ini",
     "Since Last Reconciled Time": "Sejak Waktu Rekonsiliasi Terakhir",

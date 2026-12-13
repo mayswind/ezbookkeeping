@@ -114,6 +114,32 @@
             "EndYYYY": "{EndYYYY}年度",
             "EndYY": "{EndYY}年度"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "直近{n}日間",
+                "one": "直近{n}日間",
+                "two": "直近{n}日間",
+                "few": "直近{n}日間",
+                "many": "直近{n}日間",
+                "other": "直近{n}日間"
+            },
+            "recentNMonths": {
+                "zero": "直近{n}ヶ月",
+                "one": "直近{n}ヶ月",
+                "two": "直近{n}ヶ月",
+                "few": "直近{n}ヶ月",
+                "many": "直近{n}ヶ月",
+                "other": "直近{n}ヶ月"
+            },
+            "recentNYears": {
+                "zero": "直近{n}年",
+                "one": "直近{n}年",
+                "two": "直近{n}年",
+                "few": "直近{n}年",
+                "many": "直近{n}年",
+                "other": "直近{n}年"
+            }
+        },
         "volume": {
             "4K": "4K (約 {size} KiB)",
             "2K": "2K (約 {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "今日",
     "Yesterday": "昨日",
-    "Recent 7 days": "直近7日間",
-    "Recent 30 days": "直近30日間",
     "This week": "今週",
     "Last week": "先週",
     "This month": "今月",
@@ -1691,12 +1715,6 @@
     "Last year": "去年",
     "This fiscal year": "今会計年度",
     "Last fiscal year": "前会計年度",
-    "Recent 12 months": "直近12ヶ月",
-    "Recent 24 months": "直近24ヶ月",
-    "Recent 36 months": "直近36ヶ月",
-    "Recent 2 years": "直近2年",
-    "Recent 3 years": "直近3年",
-    "Recent 5 years": "直近5年",
     "Previous Billing Cycle": "以前の請求サイクル",
     "Current Billing Cycle": "現在の請求サイクル",
     "Since Last Reconciled Time": "最終照合日時以降",

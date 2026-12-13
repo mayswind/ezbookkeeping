@@ -31,6 +31,7 @@ export interface CommonPeriodStatisticsWidgetProps {
 export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidgetProps) {
     const {
         tt,
+        formatDateRangeName,
         formatRange,
         formatDateTimeToLongDate,
         formatDateTimeToLongMonthDay,
@@ -75,7 +76,10 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
     });
 
     const currentOverviewItem = computed<TransactionOverviewDataItem | undefined>(() => getOverviewItem(props.dateType));
-    const currentPeriodTitle = computed<string>(() => tt(isInteger(props.dateType) ? (DateRange.valueOf(props.dateType)?.name ?? 'Unknown') : 'Unknown'));
+    const currentPeriodTitle = computed<string>(() => {
+        const dateRange = isInteger(props.dateType) ? DateRange.valueOf(props.dateType) : undefined;
+        return dateRange ? formatDateRangeName(dateRange) : tt('Unknown');
+    });
     const currentDisplayDateTime = computed<string>(() => getDisplayDateTime(props.dateType));
 
     const currentIncomeAmount = computed<BigDecimal>(() => currentOverviewItem.value?.incomeAmount ?? BIG_DECIMAL_ZERO);

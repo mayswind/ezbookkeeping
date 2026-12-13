@@ -9,7 +9,7 @@
             <template #title>
                 <div class="padding-top-half">
                     <span v-if="loading">{{ period.skeletonTitle }}</span>
-                    <span v-else-if="!loading">{{ tt(period.dateRange.name) }}</span>
+                    <span v-else-if="!loading">{{ formatDateRangeName(period.dateRange) }}</span>
                 </div>
             </template>
             <template #footer>
@@ -49,7 +49,7 @@ const props = defineProps<{
     dateRanges: number[];
 }>();
 
-const { tt } = useI18n();
+const { formatDateRangeName } = useI18n();
 const overviewStore = useOverviewStore();
 
 const {

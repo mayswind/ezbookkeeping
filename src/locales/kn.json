@@ -114,6 +114,32 @@
             "EndYYYY": "ವಿತ್ತೀಯ ವರ್ಷ {EndYYYY}",
             "EndYY": "ವಿತ್ತೀಯ ವರ್ಷ {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "ಇತ್ತೀಚಿನ {n} ದಿನಗಳು",
+                "one": "ಇತ್ತೀಚಿನ {n} ದಿನ",
+                "two": "ಇತ್ತೀಚಿನ {n} ದಿನಗಳು",
+                "few": "ಇತ್ತೀಚಿನ {n} ದಿನಗಳು",
+                "many": "ಇತ್ತೀಚಿನ {n} ದಿನಗಳು",
+                "other": "ಇತ್ತೀಚಿನ {n} ದಿನಗಳು"
+            },
+            "recentNMonths": {
+                "zero": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು",
+                "one": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು",
+                "two": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು",
+                "few": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು",
+                "many": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು",
+                "other": "ಇತ್ತೀಚಿನ {n} ತಿಂಗಳು"
+            },
+            "recentNYears": {
+                "zero": "ಇತ್ತೀಚಿನ {n} ವರ್ಷಗಳು",
+                "one": "ಇತ್ತೀಚಿನ {n} ವರ್ಷ",
+                "two": "ಇತ್ತೀಚಿನ {n} ವರ್ಷಗಳು",
+                "few": "ಇತ್ತೀಚಿನ {n} ವರ್ಷಗಳು",
+                "many": "ಇತ್ತೀಚಿನ {n} ವರ್ಷಗಳು",
+                "other": "ಇತ್ತೀಚಿನ {n} ವರ್ಷಗಳು"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "ಇಂದು",
     "Yesterday": "ನಿನ್ನೆ",
-    "Recent 7 days": "ಇತ್ತೀಚಿನ 7 ದಿನಗಳು",
-    "Recent 30 days": "ಇತ್ತೀಚಿನ 30 ದಿನಗಳು",
     "This week": "ಈ ವಾರ",
     "Last week": "ಕಳೆದ ವಾರ",
     "This month": "ಈ ತಿಂಗಳು",
@@ -1691,12 +1715,6 @@
     "Last year": "ಕಳೆದ ವರ್ಷ",
     "This fiscal year": "ಈ ಹಣಕಾಸು ವರ್ಷ",
     "Last fiscal year": "ಕಳೆದ ಹಣಕಾಸು ವರ್ಷ",
-    "Recent 12 months": "ಇತ್ತೀಚಿನ 12 ತಿಂಗಳು",
-    "Recent 24 months": "ಇತ್ತೀಚಿನ 24 ತಿಂಗಳು",
-    "Recent 36 months": "ಇತ್ತೀಚಿನ 36 ತಿಂಗಳು",
-    "Recent 2 years": "ಇತ್ತೀಚಿನ 2 ವರ್ಷಗಳು",
-    "Recent 3 years": "ಇತ್ತೀಚಿನ 3 ವರ್ಷಗಳು",
-    "Recent 5 years": "ಇತ್ತೀಚಿನ 5 ವರ್ಷಗಳು",
     "Previous Billing Cycle": "ಹಿಂದಿನ ಬಿಲ್ಲಿಂಗ್ ಚಕ್ರ",
     "Current Billing Cycle": "ಪ್ರಸ್ತುತ ಬಿಲ್ಲಿಂಗ್ ಚಕ್ರ",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

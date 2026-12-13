@@ -114,6 +114,32 @@
             "EndYYYY": "Boekjaar {EndYYYY}",
             "EndYY": "Boekjaar {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Afgelopen {n} dagen",
+                "one": "Afgelopen {n} dag",
+                "two": "Afgelopen {n} dagen",
+                "few": "Afgelopen {n} dagen",
+                "many": "Afgelopen {n} dagen",
+                "other": "Afgelopen {n} dagen"
+            },
+            "recentNMonths": {
+                "zero": "Afgelopen {n} maanden",
+                "one": "Afgelopen {n} maand",
+                "two": "Afgelopen {n} maanden",
+                "few": "Afgelopen {n} maanden",
+                "many": "Afgelopen {n} maanden",
+                "other": "Afgelopen {n} maanden"
+            },
+            "recentNYears": {
+                "zero": "Afgelopen {n} jaar",
+                "one": "Afgelopen {n} jaar",
+                "two": "Afgelopen {n} jaar",
+                "few": "Afgelopen {n} jaar",
+                "many": "Afgelopen {n} jaar",
+                "other": "Afgelopen {n} jaar"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Vandaag",
     "Yesterday": "Gisteren",
-    "Recent 7 days": "Afgelopen 7 dagen",
-    "Recent 30 days": "Afgelopen 30 dagen",
     "This week": "Deze week",
     "Last week": "Vorige week",
     "This month": "Deze maand",
@@ -1691,12 +1715,6 @@
     "Last year": "Vorig jaar",
     "This fiscal year": "Dit boekjaar",
     "Last fiscal year": "Vorig boekjaar",
-    "Recent 12 months": "Afgelopen 12 maanden",
-    "Recent 24 months": "Afgelopen 24 maanden",
-    "Recent 36 months": "Afgelopen 36 maanden",
-    "Recent 2 years": "Afgelopen 2 jaar",
-    "Recent 3 years": "Afgelopen 3 jaar",
-    "Recent 5 years": "Afgelopen 5 jaar",
     "Previous Billing Cycle": "Vorige factureringsperiode",
     "Current Billing Cycle": "Huidige factureringsperiode",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

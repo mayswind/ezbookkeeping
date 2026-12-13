@@ -114,6 +114,32 @@
             "EndYYYY": "FY {EndYYYY}",
             "EndYY": "FY {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Ostatnie {n} dni",
+                "one": "Ostatni {n} dzień",
+                "two": "Ostatnie {n} dni",
+                "few": "Ostatnie {n} dni",
+                "many": "Ostatnie {n} dni",
+                "other": "Ostatnie {n} dnia"
+            },
+            "recentNMonths": {
+                "zero": "Ostatnie {n} miesięcy",
+                "one": "Ostatni {n} miesiąc",
+                "two": "Ostatnie {n} miesięcy",
+                "few": "Ostatnie {n} miesiące",
+                "many": "Ostatnie {n} miesięcy",
+                "other": "Ostatnie {n} miesiąca"
+            },
+            "recentNYears": {
+                "zero": "Ostatnie {n} lat",
+                "one": "Ostatni {n} rok",
+                "two": "Ostatnie {n} lat",
+                "few": "Ostatnie {n} lata",
+                "many": "Ostatnie {n} lat",
+                "other": "Ostatnie {n} roku"
+            }
+        },
         "volume": {
             "4K": "4K (ok. {size} KiB)",
             "2K": "2K (ok. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "LUB (grupa)",
     "Today": "Dzisiaj",
     "Yesterday": "Wczoraj",
-    "Recent 7 days": "Ostatnie 7 dni",
-    "Recent 30 days": "Ostatnie 30 dni",
     "This week": "Ten tydzień",
     "Last week": "Poprzedni tydzień",
     "This month": "Ten miesiąc",
@@ -1691,12 +1715,6 @@
     "Last year": "Poprzedni rok",
     "This fiscal year": "Ten rok podatkowy",
     "Last fiscal year": "Poprzedni rok podatkowy",
-    "Recent 12 months": "Ostatnie 12 miesięcy",
-    "Recent 24 months": "Ostatnie 24 miesiące",
-    "Recent 36 months": "Ostatnie 36 miesięcy",
-    "Recent 2 years": "Ostatnie 2 lata",
-    "Recent 3 years": "Ostatnie 3 lata",
-    "Recent 5 years": "Ostatnie 5 lat",
     "Previous Billing Cycle": "Poprzedni cykl rozliczeniowy",
     "Current Billing Cycle": "Bieżący cykl rozliczeniowy",
     "Since Last Reconciled Time": "Od ostatniego wyrównania",

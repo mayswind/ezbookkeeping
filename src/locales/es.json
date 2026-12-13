@@ -114,6 +114,32 @@
             "EndYYYY": "Ejercicio {EndYYYY}",
             "EndYY": "Ejercicio {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Últimos {n} días",
+                "one": "Último {n} día",
+                "two": "Últimos {n} días",
+                "few": "Últimos {n} días",
+                "many": "Últimos {n} días",
+                "other": "Últimos {n} días"
+            },
+            "recentNMonths": {
+                "zero": "Últimos {n} meses",
+                "one": "Último {n} mes",
+                "two": "Últimos {n} meses",
+                "few": "Últimos {n} meses",
+                "many": "Últimos {n} meses",
+                "other": "Últimos {n} meses"
+            },
+            "recentNYears": {
+                "zero": "Últimos {n} años",
+                "one": "Último {n} año",
+                "two": "Últimos {n} años",
+                "few": "Últimos {n} años",
+                "many": "Últimos {n} años",
+                "other": "Últimos {n} años"
+            }
+        },
         "volume": {
             "4K": "4K (aprox. {size} KiB)",
             "2K": "2K (aprox. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Hoy",
     "Yesterday": "Ayer",
-    "Recent 7 days": "Últimos 7 días",
-    "Recent 30 days": "Últimos 30 días",
     "This week": "Esta semana",
     "Last week": "Semana pasada",
     "This month": "Este mes",
@@ -1691,12 +1715,6 @@
     "Last year": "Año pasado",
     "This fiscal year": "Este año fiscal",
     "Last fiscal year": "Último año fiscal",
-    "Recent 12 months": "Últimos 12 meses",
-    "Recent 24 months": "Últimos 24 meses",
-    "Recent 36 months": "Últimos 36 meses",
-    "Recent 2 years": "Últimos 2 años",
-    "Recent 3 years": "Últimos 3 años",
-    "Recent 5 years": "Últimos 5 años",
     "Previous Billing Cycle": "Ciclo de facturación anterior",
     "Current Billing Cycle": "Ciclo de facturación actual",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

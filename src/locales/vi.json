@@ -114,6 +114,32 @@
             "EndYYYY": "FY {EndYYYY}",
             "EndYY": "FY {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "{n} ngày gần đây",
+                "one": "{n} ngày gần đây",
+                "two": "{n} ngày gần đây",
+                "few": "{n} ngày gần đây",
+                "many": "{n} ngày gần đây",
+                "other": "{n} ngày gần đây"
+            },
+            "recentNMonths": {
+                "zero": "{n} tháng gần đây",
+                "one": "{n} tháng gần đây",
+                "two": "{n} tháng gần đây",
+                "few": "{n} tháng gần đây",
+                "many": "{n} tháng gần đây",
+                "other": "{n} tháng gần đây"
+            },
+            "recentNYears": {
+                "zero": "{n} năm gần đây",
+                "one": "{n} năm gần đây",
+                "two": "{n} năm gần đây",
+                "few": "{n} năm gần đây",
+                "many": "{n} năm gần đây",
+                "other": "{n} năm gần đây"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Hôm nay",
     "Yesterday": "Hôm qua",
-    "Recent 7 days": "7 ngày gần đây",
-    "Recent 30 days": "30 ngày gần đây",
     "This week": "Tuần này",
     "Last week": "Tuần trước",
     "This month": "Tháng này",
@@ -1691,12 +1715,6 @@
     "Last year": "Năm ngoái",
     "This fiscal year": "This fiscal year",
     "Last fiscal year": "Last fiscal year",
-    "Recent 12 months": "12 tháng gần đây",
-    "Recent 24 months": "24 tháng gần đây",
-    "Recent 36 months": "36 tháng gần đây",
-    "Recent 2 years": "2 năm gần đây",
-    "Recent 3 years": "3 năm gần đây",
-    "Recent 5 years": "5 năm gần đây",
     "Previous Billing Cycle": "Previous Billing Cycle",
     "Current Billing Cycle": "Current Billing Cycle",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

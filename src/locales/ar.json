@@ -114,6 +114,32 @@
             "EndYYYY": "السنة المالية {EndYYYY}",
             "EndYY": "السنة المالية {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "آخر {n} يوم",
+                "one": "آخر يوم",
+                "two": "آخر يومين",
+                "few": "آخر {n} أيام",
+                "many": "آخر {n} يومًا",
+                "other": "آخر {n} يوم"
+            },
+            "recentNMonths": {
+                "zero": "آخر {n} شهر",
+                "one": "آخر شهر",
+                "two": "آخر شهرين",
+                "few": "آخر {n} أشهر",
+                "many": "آخر {n} شهرًا",
+                "other": "آخر {n} شهر"
+            },
+            "recentNYears": {
+                "zero": "آخر {n} عام",
+                "one": "آخر عام",
+                "two": "آخر عامين",
+                "few": "آخر {n} أعوام",
+                "many": "آخر {n} عامًا",
+                "other": "آخر {n} عام"
+            }
+        },
         "volume": {
             "4K": "4K (حوالي {size} KiB)",
             "2K": "2K (حوالي {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "أو (فرعي)",
     "Today": "اليوم",
     "Yesterday": "أمس",
-    "Recent 7 days": "آخر 7 أيام",
-    "Recent 30 days": "آخر 30 يومًا",
     "This week": "هذا الأسبوع",
     "Last week": "الأسبوع الماضي",
     "This month": "هذا الشهر",
@@ -1691,12 +1715,6 @@
     "Last year": "العام الماضي",
     "This fiscal year": "هذه السنة المالية",
     "Last fiscal year": "السنة المالية الماضية",
-    "Recent 12 months": "آخر 12 شهرًا",
-    "Recent 24 months": "آخر 24 شهرًا",
-    "Recent 36 months": "آخر 36 شهرًا",
-    "Recent 2 years": "آخر عامين",
-    "Recent 3 years": "آخر 3 أعوام",
-    "Recent 5 years": "آخر 5 أعوام",
     "Previous Billing Cycle": "دورة الفوترة السابقة",
     "Current Billing Cycle": "دورة الفوترة الحالية",
     "Since Last Reconciled Time": "منذ آخر وقت تسوية",

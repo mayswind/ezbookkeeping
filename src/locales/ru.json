@@ -114,6 +114,32 @@
             "EndYYYY": "ФГ {EndYYYY}",
             "EndYY": "ФГ {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Последние {n} дней",
+                "one": "Последний {n} день",
+                "two": "Последние {n} дней",
+                "few": "Последние {n} дня",
+                "many": "Последние {n} дней",
+                "other": "Последние {n} дня"
+            },
+            "recentNMonths": {
+                "zero": "Последние {n} месяцев",
+                "one": "Последний {n} месяц",
+                "two": "Последние {n} месяцев",
+                "few": "Последние {n} месяца",
+                "many": "Последние {n} месяцев",
+                "other": "Последние {n} месяца"
+            },
+            "recentNYears": {
+                "zero": "Последние {n} лет",
+                "one": "Последний {n} год",
+                "two": "Последние {n} лет",
+                "few": "Последние {n} года",
+                "many": "Последние {n} лет",
+                "other": "Последние {n} года"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Сегодня",
     "Yesterday": "Вчера",
-    "Recent 7 days": "Последние 7 дней",
-    "Recent 30 days": "Последние 30 дней",
     "This week": "На этой неделе",
     "Last week": "На прошлой неделе",
     "This month": "В этом месяце",
@@ -1691,12 +1715,6 @@
     "Last year": "В прошлом году",
     "This fiscal year": "Этот фискальный год",
     "Last fiscal year": "Предыдущий фискальный год",
-    "Recent 12 months": "Последние 12 месяцев",
-    "Recent 24 months": "Последние 24 месяца",
-    "Recent 36 months": "Последние 36 месяцев",
-    "Recent 2 years": "Последние 2 года",
-    "Recent 3 years": "Последние 3 года",
-    "Recent 5 years": "Последние 5 лет",
     "Previous Billing Cycle": "Предыдущий расчетный период",
     "Current Billing Cycle": "Текущий расчетный период",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

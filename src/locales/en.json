@@ -114,6 +114,32 @@
             "EndYYYY": "FY {EndYYYY}",
             "EndYY": "FY {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Recent {n} days",
+                "one": "Recent {n} day",
+                "two": "Recent {n} days",
+                "few": "Recent {n} days",
+                "many": "Recent {n} days",
+                "other": "Recent {n} days"
+            },
+            "recentNMonths": {
+                "zero": "Recent {n} months",
+                "one": "Recent {n} month",
+                "two": "Recent {n} months",
+                "few": "Recent {n} months",
+                "many": "Recent {n} months",
+                "other": "Recent {n} months"
+            },
+            "recentNYears": {
+                "zero": "Recent {n} years",
+                "one": "Recent {n} year",
+                "two": "Recent {n} years",
+                "few": "Recent {n} years",
+                "many": "Recent {n} years",
+                "other": "Recent {n} years"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Today",
     "Yesterday": "Yesterday",
-    "Recent 7 days": "Recent 7 days",
-    "Recent 30 days": "Recent 30 days",
     "This week": "This week",
     "Last week": "Last week",
     "This month": "This month",
@@ -1691,12 +1715,6 @@
     "Last year": "Last year",
     "This fiscal year": "This fiscal year",
     "Last fiscal year": "Last fiscal year",
-    "Recent 12 months": "Recent 12 months",
-    "Recent 24 months": "Recent 24 months",
-    "Recent 36 months": "Recent 36 months",
-    "Recent 2 years": "Recent 2 years",
-    "Recent 3 years": "Recent 3 years",
-    "Recent 5 years": "Recent 5 years",
     "Previous Billing Cycle": "Previous Billing Cycle",
     "Current Billing Cycle": "Current Billing Cycle",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

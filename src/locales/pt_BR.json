@@ -114,6 +114,32 @@
             "EndYYYY": "AF {EndYYYY}",
             "EndYY": "AF {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Últimos {n} dias",
+                "one": "Último {n} dia",
+                "two": "Últimos {n} dias",
+                "few": "Últimos {n} dias",
+                "many": "Últimos {n} dias",
+                "other": "Últimos {n} dias"
+            },
+            "recentNMonths": {
+                "zero": "Últimos {n} meses",
+                "one": "Último {n} mês",
+                "two": "Últimos {n} meses",
+                "few": "Últimos {n} meses",
+                "many": "Últimos {n} meses",
+                "other": "Últimos {n} meses"
+            },
+            "recentNYears": {
+                "zero": "Últimos {n} anos",
+                "one": "Último {n} ano",
+                "two": "Últimos {n} anos",
+                "few": "Últimos {n} anos",
+                "many": "Últimos {n} anos",
+                "other": "Últimos {n} anos"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OU SUB",
     "Today": "Hoje",
     "Yesterday": "Ontem",
-    "Recent 7 days": "Últimos 7 dias",
-    "Recent 30 days": "Últimos 30 dias",
     "This week": "Esta semana",
     "Last week": "Semana passada",
     "This month": "Este mês",
@@ -1691,12 +1715,6 @@
     "Last year": "Ano passado",
     "This fiscal year": "Este ano fiscal",
     "Last fiscal year": "Ano fiscal passado",
-    "Recent 12 months": "Últimos 12 meses",
-    "Recent 24 months": "Últimos 24 meses",
-    "Recent 36 months": "Últimos 36 meses",
-    "Recent 2 years": "Últimos 2 anos",
-    "Recent 3 years": "Últimos 3 anos",
-    "Recent 5 years": "Últimos 5 anos",
     "Previous Billing Cycle": "Ciclo de Cobrança Anterior",
     "Current Billing Cycle": "Ciclo de Cobrança Atual",
     "Since Last Reconciled Time": "Desde a última conciliação",

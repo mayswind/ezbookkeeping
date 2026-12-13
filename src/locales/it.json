@@ -114,6 +114,32 @@
             "EndYYYY": "AF {EndYYYY}",
             "EndYY": "AF {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Ultimi {n} giorni",
+                "one": "Ultimo {n} giorno",
+                "two": "Ultimi {n} giorni",
+                "few": "Ultimi {n} giorni",
+                "many": "Ultimi {n} giorni",
+                "other": "Ultimi {n} giorni"
+            },
+            "recentNMonths": {
+                "zero": "Ultimi {n} mesi",
+                "one": "Ultimo {n} mese",
+                "two": "Ultimi {n} mesi",
+                "few": "Ultimi {n} mesi",
+                "many": "Ultimi {n} mesi",
+                "other": "Ultimi {n} mesi"
+            },
+            "recentNYears": {
+                "zero": "Ultimi {n} anni",
+                "one": "Ultimo {n} anno",
+                "two": "Ultimi {n} anni",
+                "few": "Ultimi {n} anni",
+                "many": "Ultimi {n} anni",
+                "other": "Ultimi {n} anni"
+            }
+        },
         "volume": {
             "4K": "4K (circa {size} KiB)",
             "2K": "2K (circa {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OPPURE (concatenato)",
     "Today": "Oggi",
     "Yesterday": "Ieri",
-    "Recent 7 days": "Ultimi 7 giorni",
-    "Recent 30 days": "Ultimi 30 giorni",
     "This week": "Questa settimana",
     "Last week": "Settimana scorsa",
     "This month": "Questo mese",
@@ -1691,12 +1715,6 @@
     "Last year": "Anno scorso",
     "This fiscal year": "Questo anno fiscale",
     "Last fiscal year": "Ultimo anno fiscale",
-    "Recent 12 months": "Ultimi 12 mesi",
-    "Recent 24 months": "Ultimi 24 mesi",
-    "Recent 36 months": "Ultimi 36 mesi",
-    "Recent 2 years": "Ultimi 2 anni",
-    "Recent 3 years": "Ultimi 3 anni",
-    "Recent 5 years": "Ultimi 5 anni",
     "Previous Billing Cycle": "Ciclo di fatturazione precedente",
     "Current Billing Cycle": "Ciclo di fatturazione corrente",
     "Since Last Reconciled Time": "Dall'ultima data di riconciliazione",

@@ -1140,6 +1140,31 @@ export function useI18n() {
         return textArray.join(separator);
     }
 
+    function formatPlural(key: string, value: number, numeralSystem?: NumeralSystem, digitGrouping?: DigitGroupingType, precision?: number): string {
+        const pluralRules = new Intl.PluralRules(getCurrentLanguageTag(), {
+            type: 'cardinal',
+            maximumSignificantDigits: 21
+        });
+        const category = pluralRules.select(value);
+        let pluralType: string = 'other';
+
+        if (category === 'zero' || category === 'one' || category === 'two' || category === 'few' || category === 'many' || category === 'other') {
+            pluralType = category;
+        }
+
+        return t(`format.plural.${key}.${pluralType}`, {
+            n: getFormattedNumber(value, numeralSystem, digitGrouping, precision)
+        });
+    }
+
+    function formatDateRangeName(dateRange: DateRange): string {
+        if (dateRange.name.startsWith('format.plural.') && isNumber(dateRange.nameParam)) {
+            return formatPlural(dateRange.name.substring('format.plural.'.length), dateRange.nameParam);
+        }
+
+        return t(dateRange.name);
+    }
+
     function formatRange(start: string, end: string): string {
         return t('format.misc.startEndRange', { start: start, end: end });
     }
@@ -1434,7 +1459,7 @@ export function useI18n() {
 
             ret.push({
                 type: dateRange.type,
-                displayName: t(dateRange.name),
+                displayName: formatDateRangeName(dateRange),
                 isBillingCycle: dateRange.isBillingCycle,
                 isUserCustomRange: dateRange.isUserCustomRange
             });
@@ -2266,7 +2291,7 @@ export function useI18n() {
 
     function formatDateRange(dateType: number, startTime: number, endTime: number): string {
         if (dateType === DateRange.All.type) {
-            return t(DateRange.All.name);
+            return formatDateRangeName(DateRange.All);
         }
 
         const allDateRanges = DateRange.values();
@@ -2276,7 +2301,7 @@ export function useI18n() {
 
         for (const dateRange of allDateRanges) {
             if (dateRange && dateRange.type !== DateRange.Custom.type && dateRange.type === dateType && dateRange.name) {
-                return t(dateRange.name);
+                return formatDateRangeName(dateRange);
             }
         }
 
@@ -3036,6 +3061,8 @@ function parse(row, index) {
         ti: translateIf,
         te: translateError,
         joinMultiText,
+        formatPlural,
+        formatDateRangeName,
         formatRange,
         formatTypeAndNames,
         getServerMultiLanguageConfigContent,

@@ -114,6 +114,32 @@
             "EndYYYY": "{EndYYYY} mali yılı",
             "EndYY": "{EndYY} mali yılı"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Son {n} gün",
+                "one": "Son {n} gün",
+                "two": "Son {n} gün",
+                "few": "Son {n} gün",
+                "many": "Son {n} gün",
+                "other": "Son {n} gün"
+            },
+            "recentNMonths": {
+                "zero": "Son {n} ay",
+                "one": "Son {n} ay",
+                "two": "Son {n} ay",
+                "few": "Son {n} ay",
+                "many": "Son {n} ay",
+                "other": "Son {n} ay"
+            },
+            "recentNYears": {
+                "zero": "Son {n} yıl",
+                "one": "Son {n} yıl",
+                "two": "Son {n} yıl",
+                "few": "Son {n} yıl",
+                "many": "Son {n} yıl",
+                "other": "Son {n} yıl"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "VEYA ALT",
     "Today": "Bugün",
     "Yesterday": "Dün",
-    "Recent 7 days": "Son 7 gün",
-    "Recent 30 days": "Son 30 gün",
     "This week": "Bu hafta",
     "Last week": "Geçen hafta",
     "This month": "Bu ay",
@@ -1691,12 +1715,6 @@
     "Last year": "Geçen yıl",
     "This fiscal year": "Bu mali yıl",
     "Last fiscal year": "Geçen mali yıl",
-    "Recent 12 months": "Son 12 ay",
-    "Recent 24 months": "Son 24 ay",
-    "Recent 36 months": "Son 36 ay",
-    "Recent 2 years": "Son 2 yıl",
-    "Recent 3 years": "Son 3 yıl",
-    "Recent 5 years": "Son 5 yıl",
     "Previous Billing Cycle": "Önceki Fatura Dönemi",
     "Current Billing Cycle": "Mevcut Fatura Dönemi",
     "Since Last Reconciled Time": "Son Mutabakat Tarihinden İtibaren",

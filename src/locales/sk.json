@@ -114,6 +114,32 @@
             "EndYYYY": "FR {EndYYYY}",
             "EndYY": "FR {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Posledných {n} dní",
+                "one": "Posledný {n} deň",
+                "two": "Posledných {n} dní",
+                "few": "Posledné {n} dni",
+                "many": "Posledných {n} dňa",
+                "other": "Posledných {n} dní"
+            },
+            "recentNMonths": {
+                "zero": "Posledných {n} mesiacov",
+                "one": "Posledný {n} mesiac",
+                "two": "Posledných {n} mesiacov",
+                "few": "Posledné {n} mesiace",
+                "many": "Posledných {n} mesiaca",
+                "other": "Posledných {n} mesiacov"
+            },
+            "recentNYears": {
+                "zero": "Posledných {n} rokov",
+                "one": "Posledný {n} rok",
+                "two": "Posledných {n} rokov",
+                "few": "Posledné {n} roky",
+                "many": "Posledných {n} roka",
+                "other": "Posledných {n} rokov"
+            }
+        },
         "volume": {
             "4K": "4K (cca {size} KiB)",
             "2K": "2K (cca {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "ALEBO (SKUPINA)",
     "Today": "Dnes",
     "Yesterday": "Včera",
-    "Recent 7 days": "Posledných 7 dní",
-    "Recent 30 days": "Posledných 30 dní",
     "This week": "Tento týždeň",
     "Last week": "Minulý týždeň",
     "This month": "Tento mesiac",
@@ -1691,12 +1715,6 @@
     "Last year": "Minulý rok",
     "This fiscal year": "Tento fiškálny rok",
     "Last fiscal year": "Minulý fiškálny rok",
-    "Recent 12 months": "Posledných 12 mesiacov",
-    "Recent 24 months": "Posledných 24 mesiacov",
-    "Recent 36 months": "Posledných 36 mesiacov",
-    "Recent 2 years": "Posledné 2 roky",
-    "Recent 3 years": "Posledné 3 roky",
-    "Recent 5 years": "Posledných 5 rokov",
     "Previous Billing Cycle": "Predchádzajúce zúčtovacie obdobie",
     "Current Billing Cycle": "Aktuálne zúčtovacie obdobie",
     "Since Last Reconciled Time": "Od posledného odsúhlasenia",

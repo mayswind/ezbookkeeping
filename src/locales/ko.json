@@ -114,6 +114,32 @@
             "EndYYYY": "{EndYYYY}년도",
             "EndYY": "{EndYY}년도"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "최근 {n}일",
+                "one": "최근 {n}일",
+                "two": "최근 {n}일",
+                "few": "최근 {n}일",
+                "many": "최근 {n}일",
+                "other": "최근 {n}일"
+            },
+            "recentNMonths": {
+                "zero": "최근 {n}개월",
+                "one": "최근 {n}개월",
+                "two": "최근 {n}개월",
+                "few": "최근 {n}개월",
+                "many": "최근 {n}개월",
+                "other": "최근 {n}개월"
+            },
+            "recentNYears": {
+                "zero": "최근 {n}년",
+                "one": "최근 {n}년",
+                "two": "최근 {n}년",
+                "few": "최근 {n}년",
+                "many": "최근 {n}년",
+                "other": "최근 {n}년"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "오늘",
     "Yesterday": "어제",
-    "Recent 7 days": "최근 7일",
-    "Recent 30 days": "최근 30일",
     "This week": "이번 주",
     "Last week": "지난주",
     "This month": "이번 달",
@@ -1691,12 +1715,6 @@
     "Last year": "작년",
     "This fiscal year": "올 회계연도",
     "Last fiscal year": "지난 회계연도",
-    "Recent 12 months": "최근 12개월",
-    "Recent 24 months": "최근 24개월",
-    "Recent 36 months": "최근 36개월",
-    "Recent 2 years": "최근 2년",
-    "Recent 3 years": "최근 3년",
-    "Recent 5 years": "최근 5년",
     "Previous Billing Cycle": "이전 청구 주기",
     "Current Billing Cycle": "현재 청구 주기",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

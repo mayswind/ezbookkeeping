@@ -114,6 +114,32 @@
             "EndYYYY": "GJ {EndYYYY}",
             "EndYY": "GJ {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Letzte {n} Tage",
+                "one": "Letzter {n} Tag",
+                "two": "Letzte {n} Tage",
+                "few": "Letzte {n} Tage",
+                "many": "Letzte {n} Tage",
+                "other": "Letzte {n} Tage"
+            },
+            "recentNMonths": {
+                "zero": "Letzte {n} Monate",
+                "one": "Letzter {n} Monat",
+                "two": "Letzte {n} Monate",
+                "few": "Letzte {n} Monate",
+                "many": "Letzte {n} Monate",
+                "other": "Letzte {n} Monate"
+            },
+            "recentNYears": {
+                "zero": "Letzte {n} Jahre",
+                "one": "Letztes {n} Jahr",
+                "two": "Letzte {n} Jahre",
+                "few": "Letzte {n} Jahre",
+                "many": "Letzte {n} Jahre",
+                "other": "Letzte {n} Jahre"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "ODER UNTER",
     "Today": "Heute",
     "Yesterday": "Gestern",
-    "Recent 7 days": "Letzte 7 Tage",
-    "Recent 30 days": "Letzte 30 Tage",
     "This week": "Diese Woche",
     "Last week": "Letzte Woche",
     "This month": "Dieser Monat",
@@ -1691,12 +1715,6 @@
     "Last year": "Letztes Jahr",
     "This fiscal year": "Dieses Geschäftsjahr",
     "Last fiscal year": "Letztes Geschäftsjahr",
-    "Recent 12 months": "Letzte 12 Monate",
-    "Recent 24 months": "Letzte 24 Monate",
-    "Recent 36 months": "Letzte 36 Monate",
-    "Recent 2 years": "Letzte 2 Jahre",
-    "Recent 3 years": "Letzte 3 Jahre",
-    "Recent 5 years": "Letzte 5 Jahre",
     "Previous Billing Cycle": "Vorheriger Abrechnungszeitraum",
     "Current Billing Cycle": "Aktueller Abrechnungszeitraum",
     "Since Last Reconciled Time": "Seit letzter Überprüfungszeit",

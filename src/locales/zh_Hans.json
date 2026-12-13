@@ -114,6 +114,32 @@
             "EndYYYY": "{EndYYYY}财年",
             "EndYY": "{EndYY}财年"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "最近{n}天",
+                "one": "最近{n}天",
+                "two": "最近{n}天",
+                "few": "最近{n}天",
+                "many": "最近{n}天",
+                "other": "最近{n}天"
+            },
+            "recentNMonths": {
+                "zero": "最近{n}个月",
+                "one": "最近{n}个月",
+                "two": "最近{n}个月",
+                "few": "最近{n}个月",
+                "many": "最近{n}个月",
+                "other": "最近{n}个月"
+            },
+            "recentNYears": {
+                "zero": "最近{n}年",
+                "one": "最近{n}年",
+                "two": "最近{n}年",
+                "few": "最近{n}年",
+                "many": "最近{n}年",
+                "other": "最近{n}年"
+            }
+        },
         "volume": {
             "4K": "4K（约 {size} KiB）",
             "2K": "2K（约 {size} KiB）",
@@ -1681,8 +1707,6 @@
     "OR SUB": "或子条件",
     "Today": "今天",
     "Yesterday": "昨天",
-    "Recent 7 days": "最近7天",
-    "Recent 30 days": "最近30天",
     "This week": "本周",
     "Last week": "上周",
     "This month": "本月",
@@ -1691,12 +1715,6 @@
     "Last year": "去年",
     "This fiscal year": "当前财年",
     "Last fiscal year": "上一财年",
-    "Recent 12 months": "最近12个月",
-    "Recent 24 months": "最近24个月",
-    "Recent 36 months": "最近36个月",
-    "Recent 2 years": "最近2年",
-    "Recent 3 years": "最近3年",
-    "Recent 5 years": "最近5年",
     "Previous Billing Cycle": "上个账单周期",
     "Current Billing Cycle": "当前账单周期",
     "Since Last Reconciled Time": "自最后对账时间起",

@@ -1454,6 +1454,9 @@ export function getDateRangeByDateType(dateType: number | undefined, firstDayOfW
     } else if (dateType === DateRange.RecentFiveYears.type) { // Recent 5 years
         maxTime = getThisYearLastUnixTime();
         minTime = getUnixTimeBeforeUnixTime(getThisYearFirstUnixTime(), 4, 'years');
+    } else if (dateType === DateRange.RecentTenYears.type) { // Recent 5 years
+        maxTime = getThisYearLastUnixTime();
+        minTime = getUnixTimeBeforeUnixTime(getThisYearFirstUnixTime(), 9, 'years');
     } else {
         return null;
     }

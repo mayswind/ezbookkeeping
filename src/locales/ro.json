@@ -114,6 +114,32 @@
             "EndYYYY": "AF {EndYYYY}",
             "EndYY": "AF {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Ultimele {n} zile",
+                "one": "Ultima {n} zi",
+                "two": "Ultimele {n} zile",
+                "few": "Ultimele {n} zile",
+                "many": "Ultimele {n} zile",
+                "other": "Ultimele {n} de zile"
+            },
+            "recentNMonths": {
+                "zero": "Ultimele {n} luni",
+                "one": "Ultima {n} lună",
+                "two": "Ultimele {n} luni",
+                "few": "Ultimele {n} luni",
+                "many": "Ultimele {n} luni",
+                "other": "Ultimele {n} de luni"
+            },
+            "recentNYears": {
+                "zero": "Ultimii {n} ani",
+                "one": "Ultimul {n} an",
+                "two": "Ultimii {n} ani",
+                "few": "Ultimii {n} ani",
+                "many": "Ultimii {n} ani",
+                "other": "Ultimii {n} de ani"
+            }
+        },
         "volume": {
             "4K": "4K (aprox. {size} KiB)",
             "2K": "2K (aprox. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "SAU SUB",
     "Today": "Astăzi",
     "Yesterday": "Ieri",
-    "Recent 7 days": "Ultimele 7 zile",
-    "Recent 30 days": "Ultimele 30 de zile",
     "This week": "Săptămâna aceasta",
     "Last week": "Săptămâna trecută",
     "This month": "Luna aceasta",
@@ -1691,12 +1715,6 @@
     "Last year": "Anul trecut",
     "This fiscal year": "Anul fiscal curent",
     "Last fiscal year": "Anul fiscal trecut",
-    "Recent 12 months": "Ultimele 12 luni",
-    "Recent 24 months": "Ultimele 24 de luni",
-    "Recent 36 months": "Ultimele 36 de luni",
-    "Recent 2 years": "Ultimii 2 ani",
-    "Recent 3 years": "Ultimii 3 ani",
-    "Recent 5 years": "Ultimii 5 ani",
     "Previous Billing Cycle": "Ciclul de facturare anterior",
     "Current Billing Cycle": "Ciclul de facturare curent",
     "Since Last Reconciled Time": "De la ultima reconciliere",

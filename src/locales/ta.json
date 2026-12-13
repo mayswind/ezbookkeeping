@@ -114,6 +114,32 @@
             "EndYYYY": "நிதியாண்டு {EndYYYY}",
             "EndYY": "நிதியாண்டு {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "சமீபத்திய {n} நாட்கள்",
+                "one": "சமீபத்திய {n} நாள்",
+                "two": "சமீபத்திய {n} நாட்கள்",
+                "few": "சமீபத்திய {n} நாட்கள்",
+                "many": "சமீபத்திய {n} நாட்கள்",
+                "other": "சமீபத்திய {n} நாட்கள்"
+            },
+            "recentNMonths": {
+                "zero": "சமீபத்திய {n} மாதம்",
+                "one": "சமீபத்திய {n} மாதம்",
+                "two": "சமீபத்திய {n} மாதம்",
+                "few": "சமீபத்திய {n} மாதம்",
+                "many": "சமீபத்திய {n} மாதம்",
+                "other": "சமீபத்திய {n} மாதம்"
+            },
+            "recentNYears": {
+                "zero": "சமீபத்திய {n} ஆண்டுகள்",
+                "one": "சமீபத்திய {n} ஆண்டு",
+                "two": "சமீபத்திய {n} ஆண்டுகள்",
+                "few": "சமீபத்திய {n} ஆண்டுகள்",
+                "many": "சமீபத்திய {n} ஆண்டுகள்",
+                "other": "சமீபத்திய {n} ஆண்டுகள்"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "இன்று",
     "Yesterday": "நேற்று",
-    "Recent 7 days": "சமீபத்திய 7 நாட்கள்",
-    "Recent 30 days": "சமீபத்திய 30 நாட்கள்",
     "This week": "இந்த வாரம்",
     "Last week": "கடந்த வாரம்",
     "This month": "இந்த மாதம்",
@@ -1691,12 +1715,6 @@
     "Last year": "கடந்த வருடம்",
     "This fiscal year": "இந்த நிதி ஆண்டு",
     "Last fiscal year": "கடந்த நிதி ஆண்டு",
-    "Recent 12 months": "சமீபத்திய 12 மாதம்",
-    "Recent 24 months": "சமீபத்திய 24 மாதம்",
-    "Recent 36 months": "சமீபத்திய 36 மாதம்",
-    "Recent 2 years": "சமீபத்திய 2 ஆண்டுகள்",
-    "Recent 3 years": "சமீபத்திய 3 ஆண்டுகள்",
-    "Recent 5 years": "சமீபத்திய 5 ஆண்டுகள்",
     "Previous Billing Cycle": "முந்தைய பில்லிங் சுழற்சி",
     "Current Billing Cycle": "தற்போதைய பில்லிங் சுழற்சி",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

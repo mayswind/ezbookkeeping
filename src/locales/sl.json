@@ -114,6 +114,32 @@
             "EndYYYY": "FL {EndYYYY}",
             "EndYY": "FL {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "Zadnjih {n} dni",
+                "one": "Zadnji {n} dan",
+                "two": "Zadnja {n} dneva",
+                "few": "Zadnji {n} dnevi",
+                "many": "Zadnjih {n} dni",
+                "other": "Zadnjih {n} dni"
+            },
+            "recentNMonths": {
+                "zero": "Zadnjih {n} mesecev",
+                "one": "Zadnji {n} mesec",
+                "two": "Zadnja {n} meseca",
+                "few": "Zadnji {n} meseci",
+                "many": "Zadnjih {n} mesecev",
+                "other": "Zadnjih {n} mesecev"
+            },
+            "recentNYears": {
+                "zero": "Zadnjih {n} let",
+                "one": "Zadnje {n} leto",
+                "two": "Zadnji {n} leti",
+                "few": "Zadnja {n} leta",
+                "many": "Zadnjih {n} let",
+                "other": "Zadnjih {n} let"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Danes",
     "Yesterday": "Včeraj",
-    "Recent 7 days": "Zadnjih 7 dni",
-    "Recent 30 days": "Zadnjih 30 dni",
     "This week": "Ta teden",
     "Last week": "Prejšnji teden",
     "This month": "Ta mesec",
@@ -1691,12 +1715,6 @@
     "Last year": "Lani",
     "This fiscal year": "To fiskalno leto",
     "Last fiscal year": "Prejšnje fiskalno leto",
-    "Recent 12 months": "Zadnjih 12 mesecev",
-    "Recent 24 months": "Zadnjih 24 mesecev",
-    "Recent 36 months": "Zadnjih 36 mesecev",
-    "Recent 2 years": "Zadnji 2 leti",
-    "Recent 3 years": "Zadnja 3 leta",
-    "Recent 5 years": "Zadnjih 5 let",
     "Previous Billing Cycle": "Prejšnje obračunsko obdobje",
     "Current Billing Cycle": "Trenutno obračunsko obdobje",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

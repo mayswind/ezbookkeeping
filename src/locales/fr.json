@@ -114,6 +114,32 @@
             "EndYYYY": "Exercice {EndYYYY}",
             "EndYY": "Exercice {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "{n} derniers jours",
+                "one": "{n} dernier jour",
+                "two": "{n} derniers jours",
+                "few": "{n} derniers jours",
+                "many": "{n} derniers jours",
+                "other": "{n} derniers jours"
+            },
+            "recentNMonths": {
+                "zero": "{n} derniers mois",
+                "one": "{n} dernier mois",
+                "two": "{n} derniers mois",
+                "few": "{n} derniers mois",
+                "many": "{n} derniers mois",
+                "other": "{n} derniers mois"
+            },
+            "recentNYears": {
+                "zero": "{n} dernières années",
+                "one": "{n} dernière année",
+                "two": "{n} dernières années",
+                "few": "{n} dernières années",
+                "many": "{n} dernières années",
+                "other": "{n} dernières années"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "Aujourd'hui",
     "Yesterday": "Hier",
-    "Recent 7 days": "7 derniers jours",
-    "Recent 30 days": "30 derniers jours",
     "This week": "Cette semaine",
     "Last week": "La semaine dernière",
     "This month": "Ce mois",
@@ -1691,12 +1715,6 @@
     "Last year": "L'année dernière",
     "This fiscal year": "Cette année fiscale",
     "Last fiscal year": "L'année fiscale dernière",
-    "Recent 12 months": "12 derniers mois",
-    "Recent 24 months": "24 derniers mois",
-    "Recent 36 months": "36 derniers mois",
-    "Recent 2 years": "2 dernières années",
-    "Recent 3 years": "3 dernières années",
-    "Recent 5 years": "5 dernières années",
     "Previous Billing Cycle": "Cycle de facturation précédent",
     "Current Billing Cycle": "Cycle de facturation actuel",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

@@ -114,6 +114,32 @@
             "EndYYYY": "FY {EndYYYY}",
             "EndYY": "FY {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "पिछले {n} दिन",
+                "one": "पिछला {n} दिन",
+                "two": "पिछले {n} दिन",
+                "few": "पिछले {n} दिन",
+                "many": "पिछले {n} दिन",
+                "other": "पिछले {n} दिन"
+            },
+            "recentNMonths": {
+                "zero": "पिछले {n} माह",
+                "one": "पिछला {n} माह",
+                "two": "पिछले {n} माह",
+                "few": "पिछले {n} माह",
+                "many": "पिछले {n} माह",
+                "other": "पिछले {n} माह"
+            },
+            "recentNYears": {
+                "zero": "पिछले {n} वर्ष",
+                "one": "पिछला {n} वर्ष",
+                "two": "पिछले {n} वर्ष",
+                "few": "पिछले {n} वर्ष",
+                "many": "पिछले {n} वर्ष",
+                "other": "पिछले {n} वर्ष"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "या (उप)",
     "Today": "आज",
     "Yesterday": "कल",
-    "Recent 7 days": "पिछले 7 दिन",
-    "Recent 30 days": "पिछले 30 दिन",
     "This week": "इस सप्ताह",
     "Last week": "पिछले सप्ताह",
     "This month": "इस माह",
@@ -1691,12 +1715,6 @@
     "Last year": "पिछले वर्ष",
     "This fiscal year": "इस वित्तीय वर्ष",
     "Last fiscal year": "पिछला वित्तीय वर्ष",
-    "Recent 12 months": "पिछले 12 माह",
-    "Recent 24 months": "पिछले 24 माह",
-    "Recent 36 months": "पिछले 36 माह",
-    "Recent 2 years": "पिछले 2 वर्ष",
-    "Recent 3 years": "पिछले 3 वर्ष",
-    "Recent 5 years": "पिछले 5 वर्ष",
     "Previous Billing Cycle": "पिछला बिलिंग चक्र",
     "Current Billing Cycle": "वर्तमान बिलिंग चक्र",
     "Since Last Reconciled Time": "अंतिम मिलान समय से",

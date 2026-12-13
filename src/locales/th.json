@@ -114,6 +114,32 @@
             "EndYYYY": "ปีงบประมาณ {EndYYYY}",
             "EndYY": "ปีงบประมาณ {EndYY}"
         },
+        "plural": {
+            "recentNDays": {
+                "zero": "{n} วันที่ผ่านมา",
+                "one": "{n} วันที่ผ่านมา",
+                "two": "{n} วันที่ผ่านมา",
+                "few": "{n} วันที่ผ่านมา",
+                "many": "{n} วันที่ผ่านมา",
+                "other": "{n} วันที่ผ่านมา"
+            },
+            "recentNMonths": {
+                "zero": "{n} เดือนที่ผ่านมา",
+                "one": "{n} เดือนที่ผ่านมา",
+                "two": "{n} เดือนที่ผ่านมา",
+                "few": "{n} เดือนที่ผ่านมา",
+                "many": "{n} เดือนที่ผ่านมา",
+                "other": "{n} เดือนที่ผ่านมา"
+            },
+            "recentNYears": {
+                "zero": "{n} ปีที่ผ่านมา",
+                "one": "{n} ปีที่ผ่านมา",
+                "two": "{n} ปีที่ผ่านมา",
+                "few": "{n} ปีที่ผ่านมา",
+                "many": "{n} ปีที่ผ่านมา",
+                "other": "{n} ปีที่ผ่านมา"
+            }
+        },
         "volume": {
             "4K": "4K (approx. {size} KiB)",
             "2K": "2K (approx. {size} KiB)",
@@ -1681,8 +1707,6 @@
     "OR SUB": "OR SUB",
     "Today": "วันนี้",
     "Yesterday": "เมื่อวาน",
-    "Recent 7 days": "7 วันที่ผ่านมา",
-    "Recent 30 days": "30 วันที่ผ่านมา",
     "This week": "สัปดาห์นี้",
     "Last week": "สัปดาห์ที่แล้ว",
     "This month": "เดือนนี้",
@@ -1691,12 +1715,6 @@
     "Last year": "ปีที่แล้ว",
     "This fiscal year": "ปีงบประมาณนี้",
     "Last fiscal year": "ปีงบประมาณที่แล้ว",
-    "Recent 12 months": "12 เดือนที่ผ่านมา",
-    "Recent 24 months": "24 เดือนที่ผ่านมา",
-    "Recent 36 months": "36 เดือนที่ผ่านมา",
-    "Recent 2 years": "2 ปีที่ผ่านมา",
-    "Recent 3 years": "3 ปีที่ผ่านมา",
-    "Recent 5 years": "5 ปีที่ผ่านมา",
     "Previous Billing Cycle": "รอบบิลก่อนหน้า",
     "Current Billing Cycle": "รอบบิลปัจจุบัน",
     "Since Last Reconciled Time": "Since Last Reconciled Time",

@@ -40,7 +40,7 @@ export interface OverviewWidgetCustomSelectSettingValue extends GenericNameValue
 }
 
 interface OverviewWidgetSettingItemBase {
-    settingType: 'itemCountSelect' | 'monthSelect' | 'accountSelect' | 'categorySelect' | 'tagSelect' | 'customSelect' | 'switch' | 'color' | 'amount' | 'amountFilter' | 'textbox';
+    settingType: 'itemCountSelect' | 'monthSelect' | 'accountSelect' | 'categorySelect' | 'tagSelect' | 'templateSelect' | 'customSelect' | 'switch' | 'color' | 'amount' | 'amountFilter' | 'textbox';
     settingName: string;
     displayName: string;
     condition?: (settings?: Record<string, OverviewWidgetSettingValue>) => boolean;
@@ -67,6 +67,10 @@ export interface OverviewWidgetCategorySelectSettingItem extends OverviewWidgetS
 
 export interface OverviewWidgetTagSelectSettingItem extends OverviewWidgetSettingItemBase {
     settingType: 'tagSelect';
+}
+
+export interface OverviewWidgetTemplateSelectSettingItem extends OverviewWidgetSettingItemBase {
+    settingType: 'templateSelect';
 }
 
 export interface OverviewWidgetCustomSelectSettingItem extends OverviewWidgetSettingItemBase {
@@ -103,6 +107,7 @@ export type OverviewWidgetSettingItem = OverviewWidgetItemCountSelectSettingItem
     OverviewWidgetAccountSelectSettingItem |
     OverviewWidgetCategorySelectSettingItem |
     OverviewWidgetTagSelectSettingItem |
+    OverviewWidgetTemplateSelectSettingItem |
     OverviewWidgetCustomSelectSettingItem |
     OverviewWidgetSwitchSettingItem |
     OverviewWidgetColorSettingItem |
@@ -196,6 +201,7 @@ export enum MobileOverviewWidgetNavigationType {
 
 export enum AddTransactionButtonDefaultAction {
     AddTransaction = 'add-transaction',
+    AddTransactionFromTemplate = 'add-transaction-from-template',
     AIClipboardTextRecognition = 'ai-clipboard-text-recognition',
     AIImageRecognition = 'ai-image-recognition'
 }

@@ -65,6 +65,7 @@
 
     <add-transaction-button-widget :widget-id="widget.id" :title="widgetTitle" @navigate="onNavigate"
                                    :default-action="widget.settings['defaultAction'] as AddTransactionButtonDefaultAction"
+                                   :template-id="widget.settings['templateId'] as string"
                                    :show-dropdown-menu="widget.settings['showDropdownMenu'] as boolean"
                                    :light-background-color="widget.settings['lightBackgroundColor'] as ColorValue"
                                    :dark-background-color="widget.settings['darkBackgroundColor'] as ColorValue"

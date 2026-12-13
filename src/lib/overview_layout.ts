@@ -80,6 +80,8 @@ function normalizeOverviewWidgetSetting(setting: OverviewWidgetSettingItem, valu
         return isArray(value) ? value.filter(id => isString(id)) : undefined;
     } else if (setting.settingType === 'tagSelect') {
         return isString(value) && TransactionTagFilter.parse(value) ? value : undefined;
+    } else if (setting.settingType === 'templateSelect') {
+        return isString(value) ? value : undefined;
     } else if (setting.settingType === 'customSelect') {
         if (!setting.multiple) {
             return (isString(value) || isNumber(value)) && setting.selectValues.some(item => item.value === value) ? value : undefined;

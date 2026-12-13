@@ -1213,6 +1213,10 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
                         value: AddTransactionButtonDefaultAction.AddTransaction
                     },
                     {
+                        name: 'Add Transaction from Template',
+                        value: AddTransactionButtonDefaultAction.AddTransactionFromTemplate
+                    },
+                    {
                         name: 'AI Clipboard Text Recognition',
                         value: AddTransactionButtonDefaultAction.AIClipboardTextRecognition,
                         disabled: (settings, context) => !context.aiTextRecognitionEnabled
@@ -1225,6 +1229,14 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
                 ]
             },
             {
+                settingType: 'templateSelect',
+                settingName: 'templateId',
+                displayName: 'Transaction Templates',
+                condition: (settings?: Record<string, OverviewWidgetSettingValue>) => {
+                    return settings?.['defaultAction'] === AddTransactionButtonDefaultAction.AddTransactionFromTemplate;
+                }
+            },
+            {
                 settingType: 'switch',
                 settingName: 'showDropdownMenu',
                 displayName: 'Show Dropdown Menu'
@@ -1233,6 +1245,7 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
         ],
         defaultSettings: {
             defaultAction: AddTransactionButtonDefaultAction.AddTransaction,
+            templateId: '',
             showDropdownMenu: true,
             lightBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR,
             darkBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR

@@ -8,7 +8,6 @@ import (
 
 	"github.com/gin-contrib/cache"
 	"github.com/gin-contrib/cache/persistence"
-	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
@@ -112,7 +111,7 @@ func startWebServer(c *core.CliContext) error {
 	}
 
 	if config.EnableGZip {
-		router.Use(gzip.Gzip(gzip.DefaultCompression))
+		router.Use(bindMiddleware(middlewares.GZip(config), config))
 	}
 
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {

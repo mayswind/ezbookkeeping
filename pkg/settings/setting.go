@@ -343,6 +343,7 @@ type Config struct {
 	StaticRootPath string
 
 	EnableGZip            bool
+	EnableGZipStatic      bool
 	EnableRequestLog      bool
 	EnableRequestIdHeader bool
 
@@ -746,7 +747,8 @@ func loadServerConfiguration(config *Config, configFile *ini.File, sectionName s
 
 	config.StaticRootPath = finalStaticRootPath
 
-	config.EnableGZip = getConfigItemBoolValue(configFile, sectionName, "enable_gzip", false)
+	config.EnableGZip = getConfigItemBoolValue(configFile, sectionName, "enable_gzip", true)
+	config.EnableGZipStatic = getConfigItemBoolValue(configFile, sectionName, "enable_gzip_static", true)
 	config.EnableRequestLog = getConfigItemBoolValue(configFile, sectionName, "log_request", false)
 	config.EnableRequestIdHeader = getConfigItemBoolValue(configFile, sectionName, "request_id_header", true)
 

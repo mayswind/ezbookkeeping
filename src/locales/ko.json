@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} Hour",
             "nHours": "{n} Hours",
             "nDay": "{n} Day",
@@ -1951,6 +1952,8 @@
     "View Details": "세부사항 보기",
     "Transaction List": "거래 목록",
     "Transaction Calendar": "거래 달력",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Transaction Gallery",
     "Transaction Details": "거래 세부사항",
     "Statistics & Analysis": "통계 및 분석",

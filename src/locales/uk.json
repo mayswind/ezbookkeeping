@@ -121,6 +121,7 @@
             "720p": "720p (приблизно {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} год.",
             "nHours": "{n} год.",
             "nDay": "{n} дн.",
@@ -1951,6 +1952,8 @@
     "View Details": "Переглянути деталі",
     "Transaction List": "Список транзакцій",
     "Transaction Calendar": "Календар транзакцій",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Галерея транзакцій",
     "Transaction Details": "Деталі по транзакціях",
     "Statistics & Analysis": "Статистика та аналіз",

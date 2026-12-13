@@ -70,6 +70,12 @@
                                    :light-background-color="widget.settings['lightBackgroundColor'] as ColorValue"
                                    :dark-background-color="widget.settings['darkBackgroundColor'] as ColorValue"
                                    v-else-if="widget.type === OverviewWidgetType.AddTransactionButton" />
+
+    <scheduled-transaction-calendar-widget :loading="loading" :editing="editing"
+                                           :show-alternate-date="widget.settings['showAlternateDate'] as boolean"
+                                           :max-visible-items="widget.settings['maxVisibleItems'] as number"
+                                           @navigate="onNavigate"
+                                           v-else-if="widget.type === OverviewWidgetType.ScheduledTransactionCalendar" />
 </template>
 
 <script setup lang="ts">
@@ -86,6 +92,7 @@ import ExpenseCategoryRankingWidget from './widgets/ExpenseCategoryRankingWidget
 import RecentTransactionsWidget from './widgets/RecentTransactionsWidget.vue';
 import TransactionCalendarWidget from './widgets/TransactionCalendarWidget.vue';
 import AddTransactionButtonWidget from './widgets/AddTransactionButtonWidget.vue';
+import ScheduledTransactionCalendarWidget from './widgets/ScheduledTransactionCalendarWidget.vue';
 
 import type { ColorValue } from '@/core/color.ts';
 import {

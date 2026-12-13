@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} час",
             "nHours": "{n} часов",
             "nDay": "{n} день",
@@ -1951,6 +1952,8 @@
     "View Details": "Просмотреть детали",
     "Transaction List": "Список транзакций",
     "Transaction Calendar": "Календарь транзакций",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Transaction Gallery",
     "Transaction Details": "Детали транзакции",
     "Statistics & Analysis": "Статистика и анализ",

@@ -121,6 +121,7 @@
             "720p": "720p（约 {size} KiB）"
         },
         "misc": {
+            "moreItems": "还有 {count} 项",
             "nHour": "{n} 小时",
             "nHours": "{n} 小时",
             "nDay": "{n} 天",
@@ -1951,6 +1952,8 @@
     "View Details": "查看详情",
     "Transaction List": "交易列表",
     "Transaction Calendar": "交易日历",
+    "Scheduled Transaction Calendar": "定时交易日历",
+    "Maximum Items per Day": "每天最多显示条数",
     "Transaction Gallery": "交易相册",
     "Transaction Details": "交易详情",
     "Statistics & Analysis": "统计分析",

@@ -121,6 +121,7 @@
             "720p": "720p (sekitar {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} Jam",
             "nHours": "{n} Jam",
             "nDay": "{n} Hari",
@@ -1951,6 +1952,8 @@
     "View Details": "Lihat Detail",
     "Transaction List": "Daftar Transaksi",
     "Transaction Calendar": "Kalender Transaksi",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Galeri Transaksi",
     "Transaction Details": "Detail Transaksi",
     "Statistics & Analysis": "Statistik & Analisis",

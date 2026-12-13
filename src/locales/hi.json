@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} Hour",
             "nHours": "{n} Hours",
             "nDay": "{n} Day",
@@ -1951,6 +1952,8 @@
     "View Details": "विवरण देखें",
     "Transaction List": "लेन-देन सूची",
     "Transaction Calendar": "लेन-देन कैलेंडर",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "लेन-देन गैलरी",
     "Transaction Details": "लेन-देन विवरण",
     "Statistics & Analysis": "सांख्यिकी और विश्लेषण",

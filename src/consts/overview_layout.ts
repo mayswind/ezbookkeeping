@@ -657,6 +657,35 @@ export const DESKTOP_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTy
         dataRequirements: [
             OverviewWidgetDataRequirement.DailyTransactionAmounts
         ]
+    },
+    [OverviewWidgetType.ScheduledTransactionCalendar]: {
+        type: OverviewWidgetType.ScheduledTransactionCalendar,
+        name: 'Scheduled Transaction Calendar',
+        supportsSettings: [
+            WIDGET_TITLE_SETTING,
+            {
+                settingType: 'itemCountSelect',
+                settingName: 'maxVisibleItems',
+                displayName: 'Maximum Items per Day',
+                itemCountValues: [1, 2, 3, 4, 5]
+            },
+            {
+                settingType: 'switch',
+                settingName: 'showAlternateDate',
+                displayName: 'Show Alternate Date'
+            }
+        ],
+        defaultSettings: {
+            showAlternateDate: true,
+            maxVisibleItems: 1
+        },
+        defaultWidth: 6,
+        defaultHeight: 6,
+        minWidth: 3,
+        minHeight: 6,
+        dataRequirements: [
+            OverviewWidgetDataRequirement.CurrentMonthScheduledTransactions
+        ]
     }
 };
 
@@ -1196,6 +1225,30 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
         },
         dataRequirements: [
             OverviewWidgetDataRequirement.CurrentMonthTransactions
+        ]
+    },
+    [OverviewWidgetType.ScheduledTransactionCalendar]: {
+        type: OverviewWidgetType.ScheduledTransactionCalendar,
+        name: 'Scheduled Transaction Calendar',
+        supportsSettings: [
+            {
+                settingType: 'itemCountSelect',
+                settingName: 'maxVisibleItems',
+                displayName: 'Maximum Items per Day',
+                itemCountValues: [1, 2, 3, 4, 5]
+            },
+            {
+                settingType: 'switch',
+                settingName: 'showAlternateDate',
+                displayName: 'Show Alternate Date'
+            }
+        ],
+        defaultSettings: {
+            showAlternateDate: true,
+            maxVisibleItems: 1
+        },
+        dataRequirements: [
+            OverviewWidgetDataRequirement.CurrentMonthScheduledTransactions
         ]
     },
     [OverviewWidgetType.AddTransactionButton]: {

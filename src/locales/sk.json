@@ -121,6 +121,7 @@
             "720p": "720p (cca {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} hodina",
             "nHours": "{n} hod.",
             "nDay": "{n} deň",
@@ -1951,6 +1952,8 @@
     "View Details": "Zobraziť podrobnosti",
     "Transaction List": "Zoznam transakcií",
     "Transaction Calendar": "Kalendár transakcií",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Galéria transakcií",
     "Transaction Details": "Detail transakcie",
     "Statistics & Analysis": "Štatistiky a analýzy",

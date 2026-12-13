@@ -121,6 +121,7 @@
             "720p": "720p (約 {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n}時間",
             "nHours": "{n}時間",
             "nDay": "{n}日",
@@ -1951,6 +1952,8 @@
     "View Details": "詳細を表示",
     "Transaction List": "取引リスト",
     "Transaction Calendar": "取引カレンダー",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "取引ギャラリー",
     "Transaction Details": "取引の詳細",
     "Statistics & Analysis": "統計と分析",

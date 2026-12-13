@@ -6,6 +6,7 @@ import { useUserStore } from './user.ts';
 import { useAccountsStore } from './account.ts';
 import { useTransactionCategoriesStore } from './transactionCategory.ts';
 import { type TransactionTotalAmount, type TransactionDailyTotalAmounts, useTransactionsStore } from './transaction.ts';
+import { useTransactionTemplatesStore } from './transactionTemplate.ts';
 import { useExchangeRatesStore } from './exchangeRates.ts';
 
 import { itemAndIndex, entries, keys } from '@/core/base.ts';
@@ -13,26 +14,29 @@ import { type StartEndTime, type WritableStartEndTime, DateRange} from '@/core/d
 import { TimezoneTypeForStatistics } from '@/core/timezone.ts';
 import { KeywordMatchMode } from '@/core/text.ts';
 import { TransactionType } from '@/core/transaction.ts';
+import { ScheduledTransactionStatus } from '@/core/template.ts';
 import type { OverviewRecentTransactionsQuery } from '@/core/overview_layout.ts';
 
 import { KnownErrorCode } from '@/consts/api.ts';
 
-import type {
-    TransactionAmountsRequestType,
-    TransactionAmountsRequestParams,
-    TransactionInfoPageWrapperResponse,
-    TransactionUnreconciledCountItem,
-    TransactionAmountsResponse,
-    TransactionOverviewData,
-    TransactionStatisticResponse,
-    TransactionStatisticAssetTrendsResponseItem,
-    TransactionDailyAmountsResponseItem
-} from '@/models/transaction.ts';
 import {
     type TransactionInfoResponse,
+    type TransactionAmountsRequestType,
+    type TransactionAmountsRequestParams,
+    type TransactionInfoPageWrapperResponse,
+    type TransactionUnreconciledCountItem,
+    type TransactionStatisticResponse,
+    type TransactionStatisticAssetTrendsResponseItem,
+    type TransactionAmountsResponse,
+    type TransactionDailyAmountsResponseItem,
+    type TransactionOverviewData,
     ALL_TRANSACTION_AMOUNTS_REQUEST_TYPE,
     LATEST_12MONTHS_TRANSACTION_AMOUNTS_REQUEST_TYPES
 } from '@/models/transaction.ts';
+import type {
+    TransactionTemplate,
+    ScheduledTransactionOccurrenceResponse
+} from '@/models/transaction_template.ts';
 
 import {
     isDefined,
@@ -140,6 +144,7 @@ export const useOverviewStore = defineStore('overview', () => {
     const accountsStore = useAccountsStore();
     const transactionCategoriesStore = useTransactionCategoriesStore();
     const transactionsStore = useTransactionsStore();
+    const transactionTemplatesStore = useTransactionTemplatesStore();
     const exchangeRatesStore = useExchangeRatesStore();
 
     const transactionDataRange = ref<TransactionDataRange>(getTransactionDateRange());
@@ -165,6 +170,8 @@ export const useOverviewStore = defineStore('overview', () => {
     const currentMonthTransactionsStateInvalid = ref<boolean>(true);
     const transactionDailyAmountsData = ref<TransactionDailyAmountsResponseItem[]>([]);
     const transactionDailyAmountsStateInvalid = ref<boolean>(true);
+    const currentMonthScheduledTransactions = ref<TransactionTemplate[]>([]);
+    const currentMonthScheduledTransactionOccurrences = ref<ScheduledTransactionOccurrenceResponse[]>([]);
 
     const transactionOverview = computed<TransactionOverviewData>(() => {
         const overviewData = transactionOverviewData.value;
@@ -331,6 +338,8 @@ export const useOverviewStore = defineStore('overview', () => {
         currentMonthTransactionsStateInvalid.value = true;
         transactionDailyAmountsData.value = [];
         transactionDailyAmountsStateInvalid.value = true;
+        currentMonthScheduledTransactions.value = [];
+        currentMonthScheduledTransactionOccurrences.value = [];
     }
 
     function loadTransactionOverview({ force, months }: { force: boolean, months?: number }): Promise<TransactionAmountsResponse> {
@@ -699,64 +708,6 @@ export const useOverviewStore = defineStore('overview', () => {
         });
     }
 
-    function loadTransactionDailyAmounts({ force, months }: { force: boolean, months: number }): Promise<TransactionDailyAmountsResponseItem[]> {
-        if (transactionDataRange.value.today.startTime !== getTodayFirstUnixTime()) {
-            updateTransactionDateRange();
-            transactionDailyAmountsData.value = [];
-            transactionDailyAmountsStateInvalid.value = true;
-        }
-
-        if (!force && !transactionDailyAmountsStateInvalid.value) {
-            return Promise.resolve(transactionDailyAmountsData.value);
-        }
-
-        const excludeAccountIds = objectFieldWithValueToArrayItem(settingsStore.appSettings.overviewAccountFilterInHomePage, true);
-        const excludeCategoryIds = objectFieldWithValueToArrayItem(settingsStore.appSettings.overviewTransactionCategoryFilterInHomePage, true);
-        const endTime = transactionDataRange.value.today.endTime;
-        const startTime = getUnixTimeAfterUnixTime(getUnixTimeBeforeUnixTime(transactionDataRange.value.today.startTime, Math.max(1, months), 'months'), 1, 'days');
-
-        return new Promise((resolve, reject) => {
-            services.getTransactionDailyAmounts({
-                startTime: startTime,
-                endTime: endTime,
-                useTransactionTimezone: settingsStore.appSettings.timezoneUsedForStatisticsInHomePage === TimezoneTypeForStatistics.TransactionTimezone.type,
-                excludeAccountIds: excludeAccountIds,
-                excludeCategoryIds: excludeCategoryIds,
-                tagFilter: settingsStore.appSettings.overviewTransactionTagFilterInHomePage
-            }).then(response => {
-                const data = response.data;
-
-                if (!data || !data.success || !data.result) {
-                    reject({ message: 'Unable to retrieve transaction overview' });
-                    return;
-                }
-
-                if (transactionDailyAmountsStateInvalid.value) {
-                    transactionDailyAmountsStateInvalid.value = false;
-                }
-
-                if (force && data.result && isEquals(transactionDailyAmountsData.value, data.result)) {
-                    reject({ message: 'Data is up to date', isUpToDate: true });
-                    return;
-                }
-
-                transactionDailyAmountsData.value = data.result;
-
-                resolve(data.result);
-            }).catch(error => {
-                logger.error('failed to retrieve transaction overview', error);
-
-                if (error.response && error.response.data && error.response.data.errorMessage) {
-                    reject({ error: error.response.data });
-                } else if (!error.processed) {
-                    reject({ message: 'Unable to retrieve transaction overview' });
-                } else {
-                    reject(error);
-                }
-            });
-        });
-    }
-
     function loadCurrentMonthTransactions({ force }: { force: boolean }): Promise<TransactionDailyTotalAmounts> {
         if (transactionDataRange.value.today.startTime !== getTodayFirstUnixTime()) {
             updateTransactionDateRange();
@@ -844,6 +795,82 @@ export const useOverviewStore = defineStore('overview', () => {
         });
     }
 
+    function loadTransactionDailyAmounts({ force, months }: { force: boolean, months: number }): Promise<TransactionDailyAmountsResponseItem[]> {
+        if (transactionDataRange.value.today.startTime !== getTodayFirstUnixTime()) {
+            updateTransactionDateRange();
+            transactionDailyAmountsData.value = [];
+            transactionDailyAmountsStateInvalid.value = true;
+        }
+
+        if (!force && !transactionDailyAmountsStateInvalid.value) {
+            return Promise.resolve(transactionDailyAmountsData.value);
+        }
+
+        const excludeAccountIds = objectFieldWithValueToArrayItem(settingsStore.appSettings.overviewAccountFilterInHomePage, true);
+        const excludeCategoryIds = objectFieldWithValueToArrayItem(settingsStore.appSettings.overviewTransactionCategoryFilterInHomePage, true);
+        const endTime = transactionDataRange.value.today.endTime;
+        const startTime = getUnixTimeAfterUnixTime(getUnixTimeBeforeUnixTime(transactionDataRange.value.today.startTime, Math.max(1, months), 'months'), 1, 'days');
+
+        return new Promise((resolve, reject) => {
+            services.getTransactionDailyAmounts({
+                startTime: startTime,
+                endTime: endTime,
+                useTransactionTimezone: settingsStore.appSettings.timezoneUsedForStatisticsInHomePage === TimezoneTypeForStatistics.TransactionTimezone.type,
+                excludeAccountIds: excludeAccountIds,
+                excludeCategoryIds: excludeCategoryIds,
+                tagFilter: settingsStore.appSettings.overviewTransactionTagFilterInHomePage
+            }).then(response => {
+                const data = response.data;
+
+                if (!data || !data.success || !data.result) {
+                    reject({ message: 'Unable to retrieve transaction overview' });
+                    return;
+                }
+
+                if (transactionDailyAmountsStateInvalid.value) {
+                    transactionDailyAmountsStateInvalid.value = false;
+                }
+
+                if (force && data.result && isEquals(transactionDailyAmountsData.value, data.result)) {
+                    reject({ message: 'Data is up to date', isUpToDate: true });
+                    return;
+                }
+
+                transactionDailyAmountsData.value = data.result;
+
+                resolve(data.result);
+            }).catch(error => {
+                logger.error('failed to retrieve transaction overview', error);
+
+                if (error.response && error.response.data && error.response.data.errorMessage) {
+                    reject({ error: error.response.data });
+                } else if (!error.processed) {
+                    reject({ message: 'Unable to retrieve transaction overview' });
+                } else {
+                    reject(error);
+                }
+            });
+        });
+    }
+
+    function loadCurrentMonthScheduledTransactions(): Promise<void> {
+        const monthStartDateTime = parseDateTimeFromUnixTime(transactionDataRange.value.thisMonth.startTime);
+
+        return Promise.all([
+            transactionTemplatesStore.loadAllScheduledTransactions({ status: ScheduledTransactionStatus.Active }),
+            transactionTemplatesStore.loadScheduledTransactionsInMonth({
+                year: monthStartDateTime.getGregorianCalendarYear(),
+                month: monthStartDateTime.getGregorianCalendarMonth()
+            })
+        ]).then(result => {
+            currentMonthScheduledTransactions.value = result[0];
+            currentMonthScheduledTransactionOccurrences.value = result[1];
+        }).catch(error => {
+            logger.error('failed to load current month scheduled transactions', error);
+            throw error;
+        });
+    }
+
     function getRecentTransactions(query: OverviewRecentTransactionsQuery): TransactionInfoResponse[] {
         const cacheKey = getRecentTransactionsQueryCacheKey(query);
         return recentTransactions.value[cacheKey] ?? [];
@@ -900,6 +927,8 @@ export const useOverviewStore = defineStore('overview', () => {
         currentMonthTransactionInflowOutflowDailyTotalAmounts,
         currentMonthTransactionIncomeExpenseDailyTotalAmounts,
         currentMonthTransactionsStateInvalid,
+        currentMonthScheduledTransactions,
+        currentMonthScheduledTransactionOccurrences,
         transactionDailyAmountsData,
         // computed states,
         transactionOverview,
@@ -913,6 +942,7 @@ export const useOverviewStore = defineStore('overview', () => {
         loadRecentTransactions,
         loadCurrentMonthTransactions,
         loadTransactionDailyAmounts,
+        loadCurrentMonthScheduledTransactions,
         getRecentTransactions,
         getTransactionListPageParams
     };

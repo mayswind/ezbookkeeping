@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} Saat",
             "nHours": "{n} Saat",
             "nDay": "{n} Gün",
@@ -1951,6 +1952,8 @@
     "View Details": "Detayları Gör",
     "Transaction List": "İşlem Listesi",
     "Transaction Calendar": "İşlem Takvimi",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "İşlem Galerisi",
     "Transaction Details": "İşlem Detayları",
     "Statistics & Analysis": "İstatistik & Analiz",

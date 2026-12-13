@@ -546,7 +546,7 @@ init(true);
             }
 
             .scheduled-calendar-day {
-                min-height: 74px;
+                min-height: 78px;
                 padding: 4px;
 
                 .scheduled-calendar-alternate-date {
@@ -564,10 +564,6 @@ init(true);
                     &.scheduled-calendar-event-expense {
                         background: rgba(var(--ebk-amount-color-expense), 0.12);
                     }
-                }
-
-                .scheduled-calendar-skeleton {
-                    height: calc(var(--ebk-transaction-calendar-amount-font-size) * 1.4 + 4px);
                 }
             }
         }

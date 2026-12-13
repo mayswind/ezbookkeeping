@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} மணி நேரம்",
             "nHours": "{n} மணி நேரங்கள்",
             "nDay": "{n} நாள்",
@@ -1951,6 +1952,8 @@
     "View Details": "விவரங்களை பார்க்கவும்",
     "Transaction List": "பரிவர்த்தனை பட்டியல்",
     "Transaction Calendar": "பரிவர்த்தனை நாட்காட்டி",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Transaction Gallery",
     "Transaction Details": "பரிவர்த்தனையின் விவரங்கள்",
     "Statistics & Analysis": "புள்ளியியல் மற்றும் பகுப்பாய்வு",

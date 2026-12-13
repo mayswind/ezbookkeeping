@@ -121,6 +121,7 @@
             "720p": "720p (approx. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} ಗಂಟೆ",
             "nHours": "{n} ಗಂಟೆಗಳು",
             "nDay": "{n} ದಿನ",
@@ -1951,6 +1952,8 @@
     "View Details": "ವಿವರಗಳನ್ನು ನೋಡಿ",
     "Transaction List": "ವಹಿವಾಟು ಪಟ್ಟಿ",
     "Transaction Calendar": "ವಹಿವಾಟು ಕ್ಯಾಲೆಂಡರ್",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Transaction Gallery",
     "Transaction Details": "ವಹಿವಾಟಿನ ವಿವರಗಳು",
     "Statistics & Analysis": "ಸಂಖ್ಯಾಶಾಸ್ತ್ರ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ",

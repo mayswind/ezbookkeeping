@@ -14,6 +14,7 @@ export enum OverviewWidgetType {
     RecentTransactions = 'recent-transactions',
     TransactionCalendar = 'transaction-calendar',
     TransactionCalendarHeatmap = 'transaction-calendar-heatmap',
+    ScheduledTransactionCalendar = 'scheduled-transaction-calendar',
     AddTransactionButton = 'add-transaction-button'
 }
 
@@ -28,7 +29,8 @@ export enum OverviewWidgetDataRequirement {
     AssetTrends = 'assetTrends',
     RecentTransactions = 'recentTransactions',
     CurrentMonthTransactions = 'currentMonthTransactions',
-    DailyTransactionAmounts = 'dailyTransactionAmounts'
+    DailyTransactionAmounts = 'dailyTransactionAmounts',
+    CurrentMonthScheduledTransactions = 'currentMonthScheduledTransactions'
 }
 
 export type OverviewWidgetSettingValue = string | number | boolean | (string | number)[];

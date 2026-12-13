@@ -121,6 +121,7 @@
             "720p": "720p (aprox. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} Hora",
             "nHours": "{n} Horas",
             "nDay": "{n} Día",
@@ -1951,6 +1952,8 @@
     "View Details": "Ver detalles",
     "Transaction List": "Lista de transacciones",
     "Transaction Calendar": "Calendario de transacciones",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Galería de transacciones",
     "Transaction Details": "Detalles",
     "Statistics & Analysis": "Estadísticas y análisis",

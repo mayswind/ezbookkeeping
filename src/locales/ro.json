@@ -121,6 +121,7 @@
             "720p": "720p (aprox. {size} KiB)"
         },
         "misc": {
+            "moreItems": "{count} more",
             "nHour": "{n} oră",
             "nHours": "{n} ore",
             "nDay": "{n} zi",
@@ -1951,6 +1952,8 @@
     "View Details": "Vezi detalii",
     "Transaction List": "Listă tranzacții",
     "Transaction Calendar": "Calendar tranzacții",
+    "Scheduled Transaction Calendar": "Scheduled Transaction Calendar",
+    "Maximum Items per Day": "Maximum Items per Day",
     "Transaction Gallery": "Galerie tranzacții",
     "Transaction Details": "Detalii tranzacție",
     "Statistics & Analysis": "Statistici și Analiză",

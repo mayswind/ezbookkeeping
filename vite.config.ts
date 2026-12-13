@@ -270,7 +270,13 @@ export default defineConfig(() => {
 
                         return `${assetType}/[name]-[hash][extname]`;
                     },
-                    chunkFileNames: 'js/[name]-[hash].js',
+                    chunkFileNames: chunkInfo => {
+                        if (chunkInfo.facadeModuleId && /[\\/]src[\\/]locales[\\/][^\\/]+\.json$/i.test(chunkInfo.facadeModuleId)) {
+                            return 'js/locale-[name]-[hash].js';
+                        }
+
+                        return 'js/[name]-[hash].js';
+                    },
                     entryFileNames: 'js/[name]-[hash].js',
                     codeSplitting: {
                         includeDependenciesRecursively: false,

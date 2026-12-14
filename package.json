@@ -70,7 +70,7 @@
     "terser": "5.51.2",
     "ts-node": "10.9.2",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vite-plugin-checker": "0.14.5",
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-vuetify": "2.1.3",

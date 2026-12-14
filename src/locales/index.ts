@@ -106,19 +106,19 @@ export const ALL_LANGUAGES: Record<string, LanguageInfo> = {
         textDirection: TextDirection.LTR,
         loadContent: () => import('./pl.json').then(module => module.default)
     },
+    'pt': {
+        name: 'Portuguese',
+        displayName: 'Português',
+        alternativeLanguageTag: 'pt-PT',
+        textDirection: TextDirection.LTR,
+        loadContent: () => import('./pt.json').then(module => module.default)
+    },
     'pt-BR': {
         name: 'Portuguese (Brazil)',
         displayName: 'Português (Brasil)',
         alternativeLanguageTag: 'pt-BR',
         textDirection: TextDirection.LTR,
         loadContent: () => import('./pt_BR.json').then(module => module.default)
-    },
-    'pt-PT': {
-        name: 'Portuguese (Portugal)',
-        displayName: 'Português (Portugal)',
-        alternativeLanguageTag: 'pt-PT',
-        textDirection: TextDirection.LTR,
-        loadContent: () => import('./pt_PT.json').then(module => module.default)
     },
     'ro': {
         name: 'Romanian',

@@ -4,7 +4,7 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/core"
 )
 
-var ptPT = &LocaleTextItems{
+var pt = &LocaleTextItems{
 	GlobalTextItems: &GlobalTextItems{
 		AppName: "ezBookkeeping",
 	},

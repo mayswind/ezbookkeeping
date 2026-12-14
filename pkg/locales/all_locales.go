@@ -47,12 +47,12 @@ var AllLanguages = map[string]*LocaleInfo{
 	},
 	"pl": {
 		Content: pl,
-	},	
+	},
+	"pt": {
+		Content: pt,
+	},
 	"pt-BR": {
 		Content: ptBR,
-	},
-	"pt-PT": {
-		Content: ptPT,
 	},
 	"ro": {
 		Content: ro,

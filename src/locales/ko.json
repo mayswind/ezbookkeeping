@@ -3059,6 +3059,7 @@
     "An error occurred": "오류가 발생했습니다.",
     "Parameter Invalid": "잘못된 매개변수",
     "Numeric Overflow": "숫자 오버플로우",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Invalid date range",
     "Click to close": "닫으려면 클릭하세요"
 }

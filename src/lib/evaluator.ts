@@ -21,7 +21,14 @@ const operatorPriority: Record<Operator, number> = {
 };
 
 function parseNumber(textualNumber: string): BigDecimal {
-    const result: BigDecimal = parseBigDecimal(textualNumber);
+    let result: BigDecimal;
+
+    try {
+        result = parseBigDecimal(textualNumber);
+    } catch (ex) {
+        logger.warn(`cannot parse number "${textualNumber}"`, ex);
+        throw new Error('Invalid Number');
+    }
 
     if (!result.between(minAllowedAmount, maxAllowedAmount)) {
         throw new Error('Numeric Overflow');
@@ -183,11 +190,6 @@ function evaluatePostfixExpr(tokens: string[]): BigDecimal | null {
                 stack.push(result);
                 break;
             default: // operands
-                if (!/^-?(\d+\.?\d*|\.\d+)$/.test(token)) {
-                    logger.warn(`cannot evaluate expression "${tokens.join(' ')}", because "${token}" is not a valid number`);
-                    return null;
-                }
-
                 const num = parseNumber(token);
                 stack.push(num);
                 break;

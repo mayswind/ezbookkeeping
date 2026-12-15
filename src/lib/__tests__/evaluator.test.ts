@@ -37,8 +37,6 @@ describe('evaluateExpressionToAmount', () => {
         '1+2(3)',
         '1)*(2',
         '0.abcd+1',
-        '1..2',
-        '1+.',
     ])('rejects invalid expression %j', expression => {
         expect(evaluateExpressionToAmount(expression)).toBeUndefined();
     });
@@ -48,5 +46,12 @@ describe('evaluateExpressionToAmount', () => {
         '-9999999999999.99-0.01',
     ])('rejects numeric overflow in expression %j', expression => {
         expect(() => evaluateExpressionToAmount(expression)).toThrow('Numeric Overflow');
+    });
+
+    it.each([
+        '1..2',
+        '1+.',
+    ])('rejects invalid number in expression %j', expression => {
+        expect(() => evaluateExpressionToAmount(expression)).toThrow('Invalid Number');
     });
 });

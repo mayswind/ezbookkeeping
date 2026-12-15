@@ -3059,6 +3059,7 @@
     "An error occurred": "Prišlo je do napake",
     "Parameter Invalid": "Neveljaven parameter",
     "Numeric Overflow": "Številčni preliv (Overflow)",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Invalid date range",
     "Click to close": "Kliknite za zaprtje"
 }

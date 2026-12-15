@@ -3059,6 +3059,7 @@
     "An error occurred": "エラーが発生しました",
     "Parameter Invalid": "パラメーターが無効です",
     "Numeric Overflow": "数値オーバーフロー",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Invalid date range",
     "Click to close": "クリックして閉じる"
 }

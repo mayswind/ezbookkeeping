@@ -50,6 +50,13 @@ export interface DateTime {
     toGregorianCalendarYearMonthDay(): YearMonthDay;
     toGregorianCalendarYear0BasedMonth(): Year0BasedMonth;
     format(format: string, options: DateTimeFormatOptions): string;
+    formatToParts(format: string, options: DateTimeFormatOptions, editableTokens?: string): DateTimePart[];
+}
+
+export interface DateTimePart {
+    readonly token: string;
+    readonly value: string;
+    readonly editable: boolean;
 }
 
 export interface DateTimeFormatOptions {

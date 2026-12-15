@@ -33,7 +33,7 @@ import { useI18n } from '@/locales/helpers.ts';
 import type { Year0BasedMonth } from '@/core/datetime.ts';
 
 import { isArray } from '@/lib/common.ts';
-import { getAllowedYearRange, getYearMonthDayDateTime } from '@/lib/datetime.ts';
+import { getAllowedGregorianYearRange, getYearMonthDayDateTime } from '@/lib/datetime.ts';
 
 export interface MonthSelectionValue {
     year: number;
@@ -59,7 +59,7 @@ const {
     getCalendarDisplayShortMonthFromDateTime
 } = useI18n();
 
-const yearRange = getAllowedYearRange();
+const yearRange = getAllowedGregorianYearRange();
 
 const isYearFirst = computed<boolean>(() => isLongDateMonthAfterYear());
 

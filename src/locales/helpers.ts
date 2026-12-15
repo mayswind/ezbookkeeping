@@ -233,6 +233,7 @@ import {
     formatGregorianCalendarYearDashMonthDashDay,
     formatGregorianCalendarMonthDashDay,
     formatDateTime,
+    formatDateTimeToParts,
     formatUnixTime,
     getBrowserTimezoneOffset,
     getBrowserTimezoneOffsetMinutes,
@@ -871,7 +872,12 @@ export function useI18n() {
         return ret;
     }
 
-    function getAllMonthNames(type: string): string[] {
+    function getAllMonthNames(type: string, calendarType?: CalendarType): string[] {
+        if (calendarType === CalendarType.Persian) {
+            const localeData = getPersianCalendarLocaleData();
+            return type === 'short' ? localeData.monthShortNames : localeData.monthNames;
+        }
+
         const ret = [];
         const allMonths = Month.values();
 
@@ -1311,12 +1317,12 @@ export function useI18n() {
         return localizedMeridiemIndicatorNames;
     }
 
-    function getAllLongMonthNames(): string[] {
-        return getAllMonthNames('long');
+    function getAllLongMonthNames(calendarType?: CalendarType): string[] {
+        return getAllMonthNames('long', calendarType);
     }
 
-    function getAllShortMonthNames(): string[] {
-        return getAllMonthNames('short');
+    function getAllShortMonthNames(calendarType?: CalendarType): string[] {
+        return getAllMonthNames('short', calendarType);
     }
 
     function getAllLongWeekdayNames(): string[] {
@@ -3185,6 +3191,7 @@ function parse(row, index) {
         // format date time (by date display type) functions
         parseDateTimeFromLongDateTime: (dateTime: string) => parseDateTimeFromString(dateTime, getLocalizedLongDateFormat() + ' ' + getLocalizedLongTimeFormat()),
         parseDateTimeFromShortDateTime: (dateTime: string) => parseDateTimeFromString(dateTime, getLocalizedShortDateFormat() + ' ' + getLocalizedShortTimeFormat()),
+        formatDateTimeToLongDateTimeParts: (dateTime: DateTime, editableTokens?: string) => formatDateTimeToParts(dateTime, getLocalizedLongDateFormat() + ' ' + getLocalizedLongTimeFormat(), getDateTimeFormatOptions(), editableTokens),
         formatDateTimeToLongDateTime: (dateTime: DateTime) => formatDateTime(dateTime, getLocalizedLongDateFormat() + ' ' + getLocalizedLongTimeFormat(), getDateTimeFormatOptions()),
         formatDateTimeToShortDateTime: (dateTime: DateTime) => formatDateTime(dateTime, getLocalizedShortDateFormat() + ' ' + getLocalizedShortTimeFormat(), getDateTimeFormatOptions()),
         formatDateTimeToLongDate: (dateTime: DateTime) => formatDateTime(dateTime, getLocalizedLongDateFormat(), getDateTimeFormatOptions()),

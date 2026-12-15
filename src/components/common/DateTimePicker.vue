@@ -55,7 +55,7 @@ import type { CalendarType } from '@/core/calendar.ts';
 import { NumeralSystem } from '@/core/numeral.ts';
 import type { PresetDateRange, WeekDayValue } from '@/core/datetime.ts';
 import { isDefined, isArray, arrangeArrayWithNewStartIndex } from '@/lib/common.ts';
-import { getAllowedYearRange, getYearMonthDayDateTime } from '@/lib/datetime.ts';
+import { getAllowedGregorianYearRange, getYearMonthDayDateTime } from '@/lib/datetime.ts';
 
 type VueDatePickerType = InstanceType<typeof VueDatePicker>;
 type SupportedModelValue = Date | Date[] | null;
@@ -98,7 +98,7 @@ const userStore = useUserStore();
 
 const datetimepicker = useTemplateRef<VueDatePickerType>('datetimepicker');
 
-const yearRange = getAllowedYearRange();
+const yearRange = getAllowedGregorianYearRange();
 
 const dayNames = computed<string[]>(() => arrangeArrayWithNewStartIndex(getAllMinWeekdayNames(), firstDayOfWeek.value));
 const firstDayOfWeek = computed<WeekDayValue>(() => userStore.currentUserFirstDayOfWeek);

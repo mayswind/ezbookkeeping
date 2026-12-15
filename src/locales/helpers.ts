@@ -272,6 +272,7 @@ import {
     formatNumber,
     formatBigDecimal,
     formatPercent,
+    formatHiddenPercent,
     formatExchangeRateAmount,
     getAdaptiveDisplayAmountRate
 } from '@/lib/numeral.ts';
@@ -1139,6 +1140,31 @@ export function useI18n() {
         return textArray.join(separator);
     }
 
+    function formatPlural(key: string, value: number, numeralSystem?: NumeralSystem, digitGrouping?: DigitGroupingType, precision?: number): string {
+        const pluralRules = new Intl.PluralRules(getCurrentLanguageTag(), {
+            type: 'cardinal',
+            maximumSignificantDigits: 21
+        });
+        const category = pluralRules.select(value);
+        let pluralType: string = 'other';
+
+        if (category === 'zero' || category === 'one' || category === 'two' || category === 'few' || category === 'many' || category === 'other') {
+            pluralType = category;
+        }
+
+        return t(`format.plural.${key}.${pluralType}`, {
+            n: getFormattedNumber(value, numeralSystem, digitGrouping, precision)
+        });
+    }
+
+    function formatDateRangeName(dateRange: DateRange): string {
+        if (dateRange.name.startsWith('format.plural.') && isNumber(dateRange.nameParam)) {
+            return formatPlural(dateRange.name.substring('format.plural.'.length), dateRange.nameParam);
+        }
+
+        return t(dateRange.name);
+    }
+
     function formatRange(start: string, end: string): string {
         return t('format.misc.startEndRange', { start: start, end: end });
     }
@@ -1433,7 +1459,7 @@ export function useI18n() {
 
             ret.push({
                 type: dateRange.type,
-                displayName: t(dateRange.name),
+                displayName: formatDateRangeName(dateRange),
                 isBillingCycle: dateRange.isBillingCycle,
                 isUserCustomRange: dateRange.isUserCustomRange
             });
@@ -1496,7 +1522,7 @@ export function useI18n() {
                 utcOffset: utcOffset,
                 utcOffsetMinutes: getTimezoneOffsetMinutes(unixTime, timezoneInfo.timezoneName),
                 displayName: displayName,
-                displayNameWithUtcOffset: `(UTC${utcOffset}) ${displayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(utcOffset, true)} ${displayName}`
             });
         }
 
@@ -1508,7 +1534,7 @@ export function useI18n() {
                 utcOffset: defaultTimezoneOffset,
                 utcOffsetMinutes: defaultTimezoneOffsetMinutes,
                 displayName: defaultDisplayName,
-                displayNameWithUtcOffset: `(UTC${defaultTimezoneOffset}) ${defaultDisplayName}`
+                displayNameWithUtcOffset: `${formatTimezoneUtcOffset(defaultTimezoneOffset, true)} ${defaultDisplayName}`
             });
         }
 
@@ -1533,7 +1559,7 @@ export function useI18n() {
         return [
             {
                 type: TimezoneTypeForStatistics.ApplicationTimezone.type,
-                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ` (UTC${currentTimezoneOffset})`
+                displayName: t(TimezoneTypeForStatistics.ApplicationTimezone.name) + ' ' + formatTimezoneUtcOffset(currentTimezoneOffset, true)
             },
             {
                 type: TimezoneTypeForStatistics.TransactionTimezone.type,
@@ -1911,7 +1937,10 @@ export function useI18n() {
     }
 
     function getMonthdayOrdinal(monthDay: number): string {
-        return t(`datetime.monthDayOrdinal.${monthDay}`);
+        const numeralSystem = getCurrentNumeralSystemType();
+        return t(`datetime.monthDayOrdinal.${monthDay}`, {
+            day: numeralSystem.formatNumber(monthDay)
+        });
     }
 
     function getMonthdayShortName(monthDay: number): string {
@@ -2262,7 +2291,7 @@ export function useI18n() {
 
     function formatDateRange(dateType: number, startTime: number, endTime: number): string {
         if (dateType === DateRange.All.type) {
-            return t(DateRange.All.name);
+            return formatDateRangeName(DateRange.All);
         }
 
         const allDateRanges = DateRange.values();
@@ -2272,7 +2301,7 @@ export function useI18n() {
 
         for (const dateRange of allDateRanges) {
             if (dateRange && dateRange.type !== DateRange.Custom.type && dateRange.type === dateType && dateRange.name) {
-                return t(dateRange.name);
+                return formatDateRangeName(dateRange);
             }
         }
 
@@ -2307,6 +2336,16 @@ export function useI18n() {
         }
 
         return formatRange(displayStartTime, displayEndTime);
+    }
+
+    function formatTimezoneUtcOffset(utcOffset: string, withParentheses?: boolean): string {
+        const isRtl = getCurrentLanguageTextDirection() === TextDirection.RTL;
+        const numeralSystem = getCurrentNumeralSystemType();
+        const displayOffset = numeralSystem.replaceWesternArabicDigitsToLocalizedDigits(utcOffset);
+        const displayText = withParentheses ? `(UTC${displayOffset})` : `UTC${displayOffset}`;
+
+        // Keep the UTC label, sign and digits together in right-to-left text.
+        return isRtl ? `\u2066${displayText}\u2069` : displayText;
     }
 
     function getTimezoneDifferenceDisplayText(unixTime: number, utcOffset: number): string {
@@ -2524,7 +2563,8 @@ export function useI18n() {
             }
         }
 
-        return formatNumber(value, numberFormatOptions, precision) + ' ' + displayUnit;
+        const displayText = formatNumber(value, numberFormatOptions, precision) + ' ' + displayUnit;
+        return getCurrentLanguageTextDirection() === TextDirection.RTL ? `\u2066${displayText}\u2069` : displayText;
     }
 
     function getFormattedExchangeRateAmount(value: BigDecimal, numeralSystem?: NumeralSystem): string {
@@ -3021,6 +3061,8 @@ function parse(row, index) {
         ti: translateIf,
         te: translateError,
         joinMultiText,
+        formatPlural,
+        formatDateRangeName,
         formatRange,
         formatTypeAndNames,
         getServerMultiLanguageConfigContent,
@@ -3169,6 +3211,7 @@ function parse(row, index) {
         formatDateTimeToGregorianDefaultDateTime: (dateTime: DateTime) => formatDateTime(dateTime, KnownDateTimeFormat.DefaultDateTime.format, getDateTimeFormatOptions({ numeralSystem: NumeralSystem.WesternArabicNumerals, calendarType: CalendarType.Gregorian })),
         // other format date time functions
         formatDateRange,
+        formatTimezoneUtcOffset,
         getTimezoneDifferenceDisplayText,
         getCalendarAlternateDates,
         getCalendarAlternateDate,
@@ -3190,6 +3233,7 @@ function parse(row, index) {
         formatNumberToWesternArabicNumeralsWithoutDigitGrouping: (value: number, precision?: number) => getFormattedNumber(value, NumeralSystem.WesternArabicNumerals, DigitGroupingType.None, precision),
         formatPercentToLocalizedNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue),
         formatPercentToWesternArabicNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue, NumeralSystem.WesternArabicNumerals),
+        formatHiddenPercentToLocalizedNumerals: () => formatHiddenPercent(getCurrentNumeralSystemType()),
         formatChartValueToLocalizedNumerals: getFormattedChartValue,
         formatVolumeToLocalizedNumerals: getFormattedVolume,
         formatExchangeRateAmountToWesternArabicNumerals: (value: BigDecimal) => getFormattedExchangeRateAmount(value, NumeralSystem.WesternArabicNumerals),

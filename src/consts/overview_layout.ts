@@ -657,6 +657,35 @@ export const DESKTOP_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTy
         dataRequirements: [
             OverviewWidgetDataRequirement.DailyTransactionAmounts
         ]
+    },
+    [OverviewWidgetType.ScheduledTransactionCalendar]: {
+        type: OverviewWidgetType.ScheduledTransactionCalendar,
+        name: 'Scheduled Transaction Calendar',
+        supportsSettings: [
+            WIDGET_TITLE_SETTING,
+            {
+                settingType: 'itemCountSelect',
+                settingName: 'maxVisibleItems',
+                displayName: 'Maximum Items per Day',
+                itemCountValues: [1, 2, 3, 4, 5]
+            },
+            {
+                settingType: 'switch',
+                settingName: 'showAlternateDate',
+                displayName: 'Show Alternate Date'
+            }
+        ],
+        defaultSettings: {
+            showAlternateDate: true,
+            maxVisibleItems: 1
+        },
+        defaultWidth: 6,
+        defaultHeight: 6,
+        minWidth: 3,
+        minHeight: 6,
+        dataRequirements: [
+            OverviewWidgetDataRequirement.CurrentMonthScheduledTransactions
+        ]
     }
 };
 
@@ -1198,10 +1227,35 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
             OverviewWidgetDataRequirement.CurrentMonthTransactions
         ]
     },
+    [OverviewWidgetType.ScheduledTransactionCalendar]: {
+        type: OverviewWidgetType.ScheduledTransactionCalendar,
+        name: 'Scheduled Transaction Calendar',
+        supportsSettings: [
+            {
+                settingType: 'itemCountSelect',
+                settingName: 'maxVisibleItems',
+                displayName: 'Maximum Items per Day',
+                itemCountValues: [1, 2, 3, 4, 5]
+            },
+            {
+                settingType: 'switch',
+                settingName: 'showAlternateDate',
+                displayName: 'Show Alternate Date'
+            }
+        ],
+        defaultSettings: {
+            showAlternateDate: true,
+            maxVisibleItems: 1
+        },
+        dataRequirements: [
+            OverviewWidgetDataRequirement.CurrentMonthScheduledTransactions
+        ]
+    },
     [OverviewWidgetType.AddTransactionButton]: {
         type: OverviewWidgetType.AddTransactionButton,
         name: 'Add Transaction Button',
         supportsSettings: [
+            WIDGET_TITLE_SETTING,
             {
                 settingType: 'customSelect',
                 settingName: 'defaultAction',
@@ -1210,6 +1264,10 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
                     {
                         name: 'Add Transaction',
                         value: AddTransactionButtonDefaultAction.AddTransaction
+                    },
+                    {
+                        name: 'Add Transaction from Template',
+                        value: AddTransactionButtonDefaultAction.AddTransactionFromTemplate
                     },
                     {
                         name: 'AI Clipboard Text Recognition',
@@ -1223,10 +1281,25 @@ export const MOBILE_OVERVIEW_WIDGET_DEFINITIONS: PartialRecord<OverviewWidgetTyp
                     }
                 ]
             },
+            {
+                settingType: 'templateSelect',
+                settingName: 'templateId',
+                displayName: 'Transaction Templates',
+                condition: (settings?: Record<string, OverviewWidgetSettingValue>) => {
+                    return settings?.['defaultAction'] === AddTransactionButtonDefaultAction.AddTransactionFromTemplate;
+                }
+            },
+            {
+                settingType: 'switch',
+                settingName: 'showDropdownMenu',
+                displayName: 'Show Dropdown Menu'
+            },
             ...WIDGET_BACKGROUND_COLOR_SETTINGS
         ],
         defaultSettings: {
             defaultAction: AddTransactionButtonDefaultAction.AddTransaction,
+            templateId: '',
+            showDropdownMenu: true,
             lightBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR,
             darkBackgroundColor: DEFAULT_MOBILE_ADD_TRANSACTION_BUTTON_BACKGROUND_COLOR
         },

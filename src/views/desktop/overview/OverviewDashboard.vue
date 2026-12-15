@@ -138,7 +138,8 @@ function isFixedHeightWidget(widget: DesktopOverviewWidgetLayout): boolean {
     return widget.type === OverviewWidgetType.IncomeExpenseTrend ||
         widget.type === OverviewWidgetType.NetAssetsTrend ||
         widget.type === OverviewWidgetType.TransactionCalendar ||
-        widget.type === OverviewWidgetType.TransactionCalendarHeatmap;
+        widget.type === OverviewWidgetType.TransactionCalendarHeatmap ||
+        widget.type === OverviewWidgetType.ScheduledTransactionCalendar;
 }
 
 function getGridPositionStyle(widget: DesktopOverviewWidgetLayout): Record<string, string> {

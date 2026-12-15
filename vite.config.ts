@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { resolve } from 'path';
+import { constants, gzipSync } from 'zlib';
 
 import { type UserConfig, type Plugin, defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue';
@@ -16,44 +17,6 @@ import thirdPartyLicenseFile from './third-party-dependencies.json';
 const SRC_DIR = resolve(__dirname, './src');
 const PUBLIC_DIR = resolve(__dirname, './public');
 const BUILD_DIR = resolve(__dirname, './dist',);
-
-function minifyWorkerWithTerser(): Plugin {
-    const minifyOptionsHash = `terser-${packageFile.devDependencies.terser}-compress-mangle-no-comments`;
-
-    return {
-        name: 'minify-worker-with-terser',
-        apply: 'build',
-        augmentChunkHash(): string {
-            return minifyOptionsHash;
-        },
-        generateBundle(_, bundle): Promise<void> {
-            const minifyPromises: Promise<void>[] = [];
-
-            for (const output of Object.values(bundle)) {
-                if (output.type !== 'chunk') {
-                    continue;
-                }
-
-                minifyPromises.push(minify(output.code, {
-                    compress: true,
-                    format: {
-                        comments: false
-                    },
-                    mangle: true
-                }).then(result => {
-                    if (!result.code) {
-                        throw new Error(`Terser failed to minify worker ${output.fileName}.`);
-                    }
-
-                    output.code = result.code;
-                    output.map = null;
-                }));
-            }
-
-            return Promise.all(minifyPromises).then(() => undefined);
-        }
-    };
-}
 
 function injectFramework7CssFile({ htmlFileName, placeHolders }: { htmlFileName: string, placeHolders: { name: string, srcFileName: string, distFileNamePrefix: string }[] }): Plugin[] {
     return [
@@ -100,6 +63,71 @@ function injectFramework7CssFile({ htmlFileName, placeHolders }: { htmlFileName:
             }
         }
     ];
+}
+
+function minifyWorkerWithTerser(): Plugin {
+    const minifyOptionsHash = `terser-${packageFile.devDependencies.terser}-compress-mangle-no-comments`;
+
+    return {
+        name: 'minify-worker-with-terser',
+        apply: 'build',
+        augmentChunkHash(): string {
+            return minifyOptionsHash;
+        },
+        generateBundle(_, bundle): Promise<void> {
+            const minifyPromises: Promise<void>[] = [];
+
+            for (const output of Object.values(bundle)) {
+                if (output.type !== 'chunk') {
+                    continue;
+                }
+
+                minifyPromises.push(minify(output.code, {
+                    compress: true,
+                    format: {
+                        comments: false
+                    },
+                    mangle: true
+                }).then(result => {
+                    if (!result.code) {
+                        throw new Error(`Terser failed to minify worker ${output.fileName}.`);
+                    }
+
+                    output.code = result.code;
+                    output.map = null;
+                }));
+            }
+
+            return Promise.all(minifyPromises).then(() => undefined);
+        }
+    };
+}
+
+function compressStaticFiles(): Plugin {
+    function compressDirectory(directory: string): void {
+        for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+            const filePath = resolve(directory, entry.name);
+
+            if (entry.isDirectory()) {
+                compressDirectory(filePath);
+            } else if (entry.isFile() && /\.(css|csv|eot|html|ico|js|json|png|svg|tsv|ttf|txt)$/i.test(entry.name)) {
+                const content = fs.readFileSync(filePath);
+                fs.writeFileSync(`${filePath}.gz`, gzipSync(content, { level: constants.Z_BEST_COMPRESSION }));
+            }
+        }
+    }
+
+    return {
+        name: 'compress-static-files',
+        apply: 'build',
+        closeBundle: {
+            order: 'post',
+            sequential: true,
+            handler(): void {
+                compressDirectory(BUILD_DIR);
+            }
+        }
+    };
 }
 
 export default defineConfig(() => {
@@ -211,7 +239,8 @@ export default defineConfig(() => {
                     ],
                     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
                 }
-            })
+            }),
+            compressStaticFiles()
         ],
         worker: {
             plugins: () => [
@@ -270,7 +299,13 @@ export default defineConfig(() => {
 
                         return `${assetType}/[name]-[hash][extname]`;
                     },
-                    chunkFileNames: 'js/[name]-[hash].js',
+                    chunkFileNames: chunkInfo => {
+                        if (chunkInfo.facadeModuleId && /[\\/]src[\\/]locales[\\/][^\\/]+\.json$/i.test(chunkInfo.facadeModuleId)) {
+                            return 'js/locale-[name]-[hash].js';
+                        }
+
+                        return 'js/[name]-[hash].js';
+                    },
                     entryFileNames: 'js/[name]-[hash].js',
                     codeSplitting: {
                         includeDependenciesRecursively: false,

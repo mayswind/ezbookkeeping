@@ -8,6 +8,13 @@ export const DEFAULT_LANGUAGE_CONTENT: LanguageMessages = en;
 
 // To add new languages, please refer to https://ezbookkeeping.mayswind.net/translating
 export const ALL_LANGUAGES: Record<string, LanguageInfo> = {
+    'ar': {
+        name: 'Arabic',
+        displayName: 'العربية',
+        alternativeLanguageTag: 'ar-SA',
+        textDirection: TextDirection.RTL,
+        loadContent: () => import('./ar.json').then(module => module.default)
+    },
     'de': {
         name: 'German',
         displayName: 'Deutsch',
@@ -98,6 +105,13 @@ export const ALL_LANGUAGES: Record<string, LanguageInfo> = {
         alternativeLanguageTag: 'pl-PL',
         textDirection: TextDirection.LTR,
         loadContent: () => import('./pl.json').then(module => module.default)
+    },
+    'pt': {
+        name: 'Portuguese',
+        displayName: 'Português',
+        alternativeLanguageTag: 'pt-PT',
+        textDirection: TextDirection.LTR,
+        loadContent: () => import('./pt.json').then(module => module.default)
     },
     'pt-BR': {
         name: 'Portuguese (Brazil)',

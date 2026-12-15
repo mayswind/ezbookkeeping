@@ -11,7 +11,6 @@ import { DateRange } from '@/core/datetime.ts';
 
 import {
     DISPLAY_HIDDEN_AMOUNT,
-    DISPLAY_HIDDEN_PERCENT,
     INCOMPLETE_AMOUNT_SUFFIX
 } from '@/consts/numeral.ts';
 
@@ -32,13 +31,15 @@ export interface CommonPeriodStatisticsWidgetProps {
 export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidgetProps) {
     const {
         tt,
+        formatDateRangeName,
         formatRange,
         formatDateTimeToLongDate,
         formatDateTimeToLongMonthDay,
         formatDateTimeToGregorianLikeLongYear,
         formatDateTimeToGregorianLikeLongMonth,
         formatAmountToLocalizedNumeralsWithCurrency,
-        formatPercentToLocalizedNumerals
+        formatPercentToLocalizedNumerals,
+        formatHiddenPercentToLocalizedNumerals
     } = useI18n();
 
     const settingsStore = useSettingsStore();
@@ -75,7 +76,10 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
     });
 
     const currentOverviewItem = computed<TransactionOverviewDataItem | undefined>(() => getOverviewItem(props.dateType));
-    const currentPeriodTitle = computed<string>(() => tt(isInteger(props.dateType) ? (DateRange.valueOf(props.dateType)?.name ?? 'Unknown') : 'Unknown'));
+    const currentPeriodTitle = computed<string>(() => {
+        const dateRange = isInteger(props.dateType) ? DateRange.valueOf(props.dateType) : undefined;
+        return dateRange ? formatDateRangeName(dateRange) : tt('Unknown');
+    });
     const currentDisplayDateTime = computed<string>(() => getDisplayDateTime(props.dateType));
 
     const currentIncomeAmount = computed<BigDecimal>(() => currentOverviewItem.value?.incomeAmount ?? BIG_DECIMAL_ZERO);
@@ -97,7 +101,7 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
 
     const currentDisplaySavingsRate = computed<string>(() => {
         if (!showAmountInHomePage.value) {
-            return DISPLAY_HIDDEN_PERCENT;
+            return formatHiddenPercentToLocalizedNumerals();
         }
 
         if (!currentOverviewItem.value?.valid) {

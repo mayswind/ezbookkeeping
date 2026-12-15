@@ -205,7 +205,7 @@
 
         + .asset-summary-widget__metric {
             border-inline-start: 1px solid rgba(var(--ebk-border), 0.09);
-            padding-left: 20px;
+            padding-inline-start: 20px;
         }
     }
 
@@ -226,7 +226,7 @@
             + .asset-summary-widget__metric {
                 border-inline-start: 0;
                 border-block-start: 1px solid rgba(var(--ebk-border), 0.07);
-                padding-left: 0;
+                padding-inline-start: 0;
             }
         }
     }

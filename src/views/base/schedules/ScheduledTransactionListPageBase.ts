@@ -33,6 +33,7 @@ import {
 export function useScheduledTransactionListPageBase() {
     const {
         tt,
+        formatPlural,
         getMultiMonthAndDayLongNames,
         getMultiMonthdayShortNames,
         getMultiWeekdayLongNames,
@@ -157,9 +158,7 @@ export function useScheduledTransactionListPageBase() {
             case ScheduledTemplateFrequencyType.Daily.type:
                 return tt('Daily');
             case ScheduledTemplateFrequencyType.EveryNDays.type:
-                return tt('format.misc.everyNDays', {
-                    n: values[0]
-                });
+                return formatPlural('everyNDays', values[0] as number);
             case ScheduledTemplateFrequencyType.Weekly.type:
                 return tt('format.misc.everyMultiDaysOfWeek', {
                     days: getMultiWeekdayLongNames(values, firstDayOfWeek.value)

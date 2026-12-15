@@ -157,7 +157,7 @@ import { cloneWidget, getOverviewWidgetSettingContext } from '@/lib/overview_lay
 const {
     tt,
     joinMultiText,
-    formatNumberToLocalizedNumerals,
+    formatPlural,
     getTablePageOptions
 } = useI18n();
 
@@ -191,7 +191,7 @@ function getItemCountOptions(values: number[]): NameNumeralValue[] {
 
 function getMonthOptions(values: number[]): NameNumeralValue[] {
     return values.map(value => ({
-        name: tt('format.misc.nMonths', { n: formatNumberToLocalizedNumerals(value) }),
+        name: formatPlural('nMonths', value),
         value: value
     }));
 }

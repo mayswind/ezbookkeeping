@@ -259,6 +259,10 @@ function reloadOverviewData(force: boolean): Promise<unknown>[] {
         }));
     }
 
+    if (requirements[OverviewWidgetDataRequirement.CurrentMonthScheduledTransactions]) {
+        promises.push(overviewStore.loadCurrentMonthScheduledTransactions());
+    }
+
     return promises;
 }
 

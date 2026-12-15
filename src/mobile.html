@@ -60,7 +60,7 @@
     <link rel="manifest" href="manifest.json">
     <link id="framework7-css" rel="stylesheet" crossorigin>
     <script>
-        if (location.search.includes('rtl')) {
+        if (new URLSearchParams(location.search).has('rtl')) {
             document.querySelector('html').setAttribute('dir', 'rtl');
             document.getElementById('framework7-css').href = '{{framework7-rtl-css-filepath}}';
         } else {

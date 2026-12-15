@@ -47,6 +47,7 @@ export function useReconciliationStatementPageBase() {
         formatDateTimeToLongDate,
         formatDateTimeToShortTime,
         formatDateTimeToGregorianDefaultDateTime,
+        formatTimezoneUtcOffset,
         formatAmountToWesternArabicNumeralsWithoutDigitGrouping,
         formatAmountToLocalizedNumeralsWithCurrency
     } = useI18n();
@@ -265,14 +266,14 @@ export function useReconciliationStatementPageBase() {
     }
 
     function getDisplayTimezone(transaction: TransactionReconciliationStatementResponseItemWithInfo): string {
-        return `UTC${getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset)}`;
+        return formatTimezoneUtcOffset(getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset));
     }
 
     function getDisplayTimeInDefaultTimezone(transaction: TransactionReconciliationStatementResponseItemWithInfo): string {
         const timezoneOffsetMinutes = getTimezoneOffsetMinutes(transaction.time);
         const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(transaction.time, timezoneOffsetMinutes);
         const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getUtcOffsetByUtcOffsetMinutes(timezoneOffsetMinutes));
-        return `${formatDateTimeToLongDateTime(dateTime)} (UTC${utcOffset})`;
+        return `${formatDateTimeToLongDateTime(dateTime)} ${formatTimezoneUtcOffset(utcOffset, true)}`;
     }
 
     function getDisplaySourceAmount(transaction: TransactionReconciliationStatementResponseItemWithInfo, inDefaultCurrency?: boolean): string {

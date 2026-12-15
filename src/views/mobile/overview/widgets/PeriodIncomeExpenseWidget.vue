@@ -9,7 +9,7 @@
             <template #title>
                 <div class="padding-top-half">
                     <span v-if="loading">{{ period.skeletonTitle }}</span>
-                    <span v-else-if="!loading">{{ tt(period.dateRange.name) }}</span>
+                    <span v-else-if="!loading">{{ formatDateRangeName(period.dateRange) }}</span>
                 </div>
             </template>
             <template #footer>
@@ -19,12 +19,12 @@
                 </div>
             </template>
             <template #after>
-                <div class="overview-transaction-amount">
-                    <div class="text-income text-align-right">
+                <div class="overview-transaction-amount" style="text-align: end">
+                    <div class="text-income">
                         <small v-if="loading">0.00 USD</small>
                         <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ getDisplayIncomeAmount(getOverviewItem(period.dateRange.type)!) }}</small>
                     </div>
-                    <div class="text-expense text-align-right">
+                    <div class="text-expense">
                         <small v-if="loading">0.00 USD</small>
                         <small v-else-if="getOverviewItem(period.dateRange.type)?.valid">{{ getDisplayExpenseAmount(getOverviewItem(period.dateRange.type)!) }}</small>
                     </div>
@@ -49,7 +49,7 @@ const props = defineProps<{
     dateRanges: number[];
 }>();
 
-const { tt } = useI18n();
+const { formatDateRangeName } = useI18n();
 const overviewStore = useOverviewStore();
 
 const {

@@ -542,6 +542,7 @@ const {
     getCurrentDecimalSeparator,
     formatDateTimeToLongDateTime,
     formatDateTimeToGregorianDefaultDateTime,
+    formatTimezoneUtcOffset,
     formatAmountToWesternArabicNumeralsWithoutDigitGrouping,
     formatAmountToLocalizedNumeralsWithCurrency,
     formatNumberToLocalizedNumerals,
@@ -1305,7 +1306,7 @@ function isSameAsDefaultTimezoneOffsetMinutes(transaction: ImportTransaction): b
 }
 
 function getDisplayTimezone(transaction: ImportTransaction): string {
-    return `UTC${getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset)}`;
+    return formatTimezoneUtcOffset(getUtcOffsetByUtcOffsetMinutes(transaction.utcOffset));
 }
 
 function getDisplayTransactionType(transaction: ImportTransaction): string {

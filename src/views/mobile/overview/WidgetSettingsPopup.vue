@@ -78,7 +78,7 @@
                             </div>
                         </template>
                         <template #after>
-                            <f7-preloader v-if="loading && (setting.settingType === 'accountSelect' || setting.settingType === 'categorySelect' || setting.settingType === 'tagSelect') && (!setting.condition || setting.condition(widget?.settings))" />
+                            <f7-preloader v-if="loading && (setting.settingType === 'accountSelect' || setting.settingType === 'categorySelect' || setting.settingType === 'tagSelect' || setting.settingType === 'templateSelect') && (!setting.condition || setting.condition(widget?.settings))" />
                             <div v-else>{{ getSingleSettingDisplayName(setting) }}</div>
                         </template>
                     </f7-list-item>
@@ -89,7 +89,7 @@
                 <f7-list dividers>
                     <f7-list-item link="#" no-chevron popover-close
                                   :title="option.name"
-                                  :disabled="option.disabled?.(widget?.settings, widgetSettingsContext)"
+                                  :disabled="option.disabled?.(widget?.settings, widgetSettingsContext) || !selectedSettingOptions || selectedSettingOptions.length < 1"
                                   :class="{ 'list-item-selected': selectedSettingValue === option.value }"
                                   :key="option.value" v-for="option in selectedSettingOptions"
                                   @click="updateSelectedSettingValue(option.value)">
@@ -144,6 +144,7 @@ import { useUserStore } from '@/stores/user.ts';
 import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { useTransactionTagsStore } from '@/stores/transactionTag.ts';
+import { useTransactionTemplatesStore } from '@/stores/transactionTemplate.ts';
 
 import { TRANSACTION_MIN_AMOUNT, TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 import {
@@ -176,8 +177,8 @@ const emit = defineEmits<{
 
 const {
     tt,
+    formatPlural,
     formatAmountToLocalizedNumerals,
-    formatNumberToLocalizedNumerals,
     getTablePageOptions
 } = useI18n();
 const { showToast } = useI18nUIComponents();
@@ -186,6 +187,7 @@ const userStore = useUserStore();
 const accountsStore = useAccountsStore();
 const transactionCategoriesStore = useTransactionCategoriesStore();
 const transactionTagsStore = useTransactionTagsStore();
+const transactionTemplatesStore = useTransactionTemplatesStore();
 
 const loading = ref<boolean>(false);
 const widget = ref<MobileOverviewWidgetLayout | null>(null);
@@ -206,6 +208,7 @@ const hasAnyAccount = computed<boolean>(() => accountsStore.allPlainAccounts.len
 const hasAnyVisibleAccount = computed<boolean>(() => accountsStore.allVisibleAccountsCount > 0);
 const hasAnyTransactionCategory = computed<boolean>(() => !isObjectEmpty(transactionCategoriesStore.allTransactionCategoriesMap));
 const hasAnyAvailableTag = computed<boolean>(() => transactionTagsStore.allAvailableTagsCount > 0);
+const hasAnyTransactionTemplate = computed<boolean>(() => transactionTemplatesStore.allVisibleNormalTemplatesCount > 0);
 
 const supportsSettings = computed<OverviewWidgetSettingItem[]>(() => widget.value ? MOBILE_OVERVIEW_WIDGET_DEFINITIONS[widget.value.type]?.supportsSettings ?? [] : []);
 const widgetSettingsContext = computed<OverviewWidgetSettingContext>(() => getOverviewWidgetSettingContext());
@@ -221,6 +224,8 @@ function isSettingDisabled(setting: OverviewWidgetSettingItem): boolean {
         return !hasAnyTransactionCategory.value;
     } else if (setting.settingType === 'tagSelect') {
         return !hasAnyAvailableTag.value;
+    } else if (setting.settingType === 'templateSelect') {
+        return !hasAnyTransactionTemplate.value;
     }
 
     return false;
@@ -231,8 +236,13 @@ function getSettingOptions(setting: OverviewWidgetSettingItem): OverviewWidgetCu
         return getTablePageOptions(setting.itemCountValues, undefined, false, true);
     } else if (setting.settingType === 'monthSelect') {
         return setting.monthValues.map(value => ({
-            name: tt('format.misc.nMonths', { n: formatNumberToLocalizedNumerals(value) }),
+            name: formatPlural('nMonths', value),
             value: value
+        }));
+    } else if (setting.settingType === 'templateSelect') {
+        return transactionTemplatesStore.allVisibleNormalTemplates.map(template => ({
+            name: template.name,
+            value: template.id
         }));
     } else if (setting.settingType === 'customSelect') {
         return setting.selectValues.map(option => ({
@@ -459,6 +469,10 @@ function onPopupOpen(): void {
 
     if (supportsSettings.value.some(setting => setting.settingType === 'tagSelect')) {
         promises.push(transactionTagsStore.loadAllTags({ force: false }));
+    }
+
+    if (supportsSettings.value.some(setting => setting.settingType === 'templateSelect')) {
+        promises.push(transactionTemplatesStore.loadAllNormalTemplates({ force: false }));
     }
 
     if (promises.length > 0) {

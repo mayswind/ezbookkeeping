@@ -283,6 +283,7 @@ function clickItem(item: CommonPieChartDataItem): void {
 
     > * {
         vertical-align: middle;
+        unicode-bidi: isolate;
     }
 }
 

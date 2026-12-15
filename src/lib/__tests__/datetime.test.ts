@@ -1,11 +1,139 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import moment from 'moment-timezone';
 
-import { getAllBillingCyclesStartAndEndUnixTimes, getShiftedDateRange } from '@/lib/datetime.ts';
+import { WeekDay } from '@/core/datetime.ts';
+import {
+	parseDateTimeFromUnixTime,
+    getDayDifference,
+    getAllBillingCyclesStartAndEndUnixTimes,
+    getShiftedDateRange,
+	generateCalendarGridData
+} from '@/lib/datetime.ts';
 
 function toUnixTime(dateTime: string, timezone: string): number {
 	return moment.tz(dateTime, 'YYYY-MM-DD HH:mm:ss', timezone).unix();
 }
+
+describe('DateTime.getDayDifference', () => {
+	const timezone = 'Asia/Shanghai';
+
+	beforeEach(() => {
+		moment.tz.setDefault(timezone);
+	});
+
+	afterEach(() => {
+		moment.tz.setDefault();
+	});
+
+	it('should ignore time of day without changing either instance', () => {
+		const startTime = toUnixTime('2024-01-03 01:02:03', timezone);
+		const endTime = toUnixTime('2024-01-03 23:59:59', timezone);
+		const startDate = parseDateTimeFromUnixTime(startTime);
+		const endDate = parseDateTimeFromUnixTime(endTime);
+
+		expect(startDate.getDayDifference(endDate)).toBe(0);
+		expect(startDate.getUnixTime()).toBe(startTime);
+		expect(endDate.getUnixTime()).toBe(endTime);
+	});
+
+	it('should count adjacent dates even when less than a day has elapsed', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-03 23:59:59', timezone));
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-04 00:00:00', timezone));
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+	});
+
+	it('should return a negative difference for an earlier date', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-04 01:00:00', timezone));
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-02 23:00:00', timezone));
+
+		expect(startDate.getDayDifference(endDate)).toBe(-2);
+	});
+
+	it('should retain an explicit fixed timezone instead of using the default timezone', () => {
+		moment.tz.setDefault('UTC');
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-01 09:59:59', 'UTC')).setTimezoneByUtcOffsetMinutes(840);
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-01 10:00:00', 'UTC')).setTimezoneByUtcOffsetMinutes(840);
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+		expect(startDate.getTimezoneUtcOffsetMinutes()).toBe(840);
+		expect(endDate.getTimezoneUtcOffsetMinutes()).toBe(840);
+	});
+
+	it('should interpret the other instance in the calling instance timezone', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-01 09:59:59', 'UTC')).setTimezoneByUtcOffsetMinutes(840);
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-01 10:00:00', 'UTC')).setTimezoneByUtcOffsetMinutes(0);
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+		expect(endDate.getTimezoneUtcOffsetMinutes()).toBe(0);
+	});
+
+	it('should retain an IANA timezone after the default timezone changes', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-03 23:59:59', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-01-04 00:00:00', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+		moment.tz.setDefault('Asia/Tokyo');
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+	});
+
+	it('should count a 23-hour date when daylight saving time starts', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-03-10 00:00:00', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-03-11 00:00:00', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+	});
+
+	it('should count a 25-hour date when daylight saving time ends', () => {
+		const startDate = parseDateTimeFromUnixTime(toUnixTime('2024-11-03 00:00:00', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+		const endDate = parseDateTimeFromUnixTime(toUnixTime('2024-11-04 00:00:00', 'America/New_York')).setTimezoneByIANATimeZoneName('America/New_York');
+
+		expect(startDate.getDayDifference(endDate)).toBe(1);
+	});
+});
+
+describe('getDayDifference', () => {
+    beforeEach(() => {
+        moment.tz.setDefault('Asia/Shanghai');
+    });
+
+    afterEach(() => {
+        moment.tz.setDefault();
+    });
+
+    it('should return zero for the same date', () => {
+        expect(getDayDifference({ year: 2024, month: 1, day: 3 }, { year: 2024, month: 1, day: 3 })).toBe(0);
+    });
+
+    it('should count dates across a year boundary', () => {
+        expect(getDayDifference({ year: 2023, month: 12, day: 31 }, { year: 2024, month: 1, day: 2 })).toBe(2);
+    });
+
+    it('should return a negative difference for an earlier date', () => {
+        expect(getDayDifference({ year: 2024, month: 1, day: 2 }, { year: 2023, month: 12, day: 31 })).toBe(-2);
+    });
+
+    it('should include the leap day', () => {
+        expect(getDayDifference({ year: 2024, month: 2, day: 28 }, { year: 2024, month: 3, day: 1 })).toBe(2);
+    });
+
+    it('should preserve the default timezone when daylight saving time starts', () => {
+        moment.tz.setDefault('America/New_York');
+
+        expect(getDayDifference({ year: 2024, month: 3, day: 10 }, { year: 2024, month: 3, day: 11 })).toBe(1);
+    });
+
+    it('should preserve the default timezone when daylight saving time ends', () => {
+        moment.tz.setDefault('America/New_York');
+
+        expect(getDayDifference({ year: 2024, month: 11, day: 3 }, { year: 2024, month: 11, day: 4 })).toBe(1);
+    });
+
+    it('should retain the existing truncated difference when daylight saving time skips midnight', () => {
+        moment.tz.setDefault('America/Santiago');
+
+        expect(getDayDifference({ year: 2024, month: 9, day: 8 }, { year: 2024, month: 9, day: 9 })).toBe(0);
+    });
+});
 
 describe('getShiftedDateRange', () => {
 	afterEach(() => {
@@ -1096,5 +1224,156 @@ describe('getAllBillingCyclesStartAndEndUnixTimes', () => {
 				expect(cycles[i]!.minUnixTime).toBe(cycles[i - 1]!.maxUnixTime + 1);
 			}
 		}
+	});
+});
+
+describe('generateCalendarGridData', () => {
+	const timezone = 'Asia/Shanghai';
+
+	beforeEach(() => {
+		moment.tz.setDefault(timezone);
+	});
+
+	afterEach(() => {
+		moment.tz.setDefault();
+	});
+
+	it('should include a single date when the range starts and ends during that day', () => {
+		const startTime = toUnixTime('2024-01-03 12:00:00', timezone);
+		const endTime = toUnixTime('2024-01-03 18:00:00', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0],
+			datePositions: {
+				'2024-01-03': [0, 2]
+			},
+			data: [[0, 2, 0]]
+		});
+	});
+
+	it('should keep a complete week in one column when Monday is the first day', () => {
+		const startTime = toUnixTime('2024-01-01 00:00:00', timezone);
+		const endTime = toUnixTime('2024-01-07 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0],
+			datePositions: {
+				'2024-01-01': [0, 0],
+				'2024-01-02': [0, 1],
+				'2024-01-03': [0, 2],
+				'2024-01-04': [0, 3],
+				'2024-01-05': [0, 4],
+				'2024-01-06': [0, 5],
+				'2024-01-07': [0, 6]
+			},
+			data: [[0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 4, 0], [0, 5, 0], [0, 6, 0]]
+		});
+	});
+
+	it('should start a new column on Sunday when Sunday is the first day', () => {
+		const startTime = toUnixTime('2024-01-06 00:00:00', timezone);
+		const endTime = toUnixTime('2024-01-08 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Sunday.type)).toEqual({
+			weeks: [0, 1],
+			datePositions: {
+				'2024-01-06': [0, 6],
+				'2024-01-07': [1, 0],
+				'2024-01-08': [1, 1]
+			},
+			data: [[0, 6, 0], [1, 0, 0], [1, 1, 0]]
+		});
+	});
+
+	it('should start a new column on Saturday when Saturday is the first day', () => {
+		const startTime = toUnixTime('2024-01-05 00:00:00', timezone);
+		const endTime = toUnixTime('2024-01-07 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Saturday.type)).toEqual({
+			weeks: [0, 1],
+			datePositions: {
+				'2024-01-05': [0, 6],
+				'2024-01-06': [1, 0],
+				'2024-01-07': [1, 1]
+			},
+			data: [[0, 6, 0], [1, 0, 0], [1, 1, 0]]
+		});
+	});
+
+	it('should keep partial weeks across a year boundary without adding dates outside the range', () => {
+		const startTime = toUnixTime('2023-12-30 00:00:00', timezone);
+		const endTime = toUnixTime('2024-01-02 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0, 1],
+			datePositions: {
+				'2023-12-30': [0, 5],
+				'2023-12-31': [0, 6],
+				'2024-01-01': [1, 0],
+				'2024-01-02': [1, 1]
+			},
+			data: [[0, 5, 0], [0, 6, 0], [1, 0, 0], [1, 1, 0]]
+		});
+	});
+
+	it('should include February 29 in a leap year', () => {
+		const startTime = toUnixTime('2024-02-28 00:00:00', timezone);
+		const endTime = toUnixTime('2024-03-01 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0],
+			datePositions: {
+				'2024-02-28': [0, 2],
+				'2024-02-29': [0, 3],
+				'2024-03-01': [0, 4]
+			},
+			data: [[0, 2, 0], [0, 3, 0], [0, 4, 0]]
+		});
+	});
+
+	it('should move directly from February 28 to March 1 in a non-leap year', () => {
+		const startTime = toUnixTime('2023-02-28 00:00:00', timezone);
+		const endTime = toUnixTime('2023-03-01 23:59:59', timezone);
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0],
+			datePositions: {
+				'2023-02-28': [0, 1],
+				'2023-03-01': [0, 2]
+			},
+			data: [[0, 1, 0], [0, 2, 0]]
+		});
+	});
+
+	it('should preserve consecutive dates when daylight saving time starts', () => {
+		moment.tz.setDefault('America/New_York');
+		const startTime = toUnixTime('2024-03-09 00:00:00', 'America/New_York');
+		const endTime = toUnixTime('2024-03-11 23:59:59', 'America/New_York');
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0, 1],
+			datePositions: {
+				'2024-03-09': [0, 5],
+				'2024-03-10': [0, 6],
+				'2024-03-11': [1, 0]
+			},
+			data: [[0, 5, 0], [0, 6, 0], [1, 0, 0]]
+		});
+	});
+
+	it('should preserve consecutive dates when daylight saving time ends', () => {
+		moment.tz.setDefault('America/New_York');
+		const startTime = toUnixTime('2024-11-02 00:00:00', 'America/New_York');
+		const endTime = toUnixTime('2024-11-04 23:59:59', 'America/New_York');
+
+		expect(generateCalendarGridData(startTime, endTime, WeekDay.Monday.type)).toEqual({
+			weeks: [0, 1],
+			datePositions: {
+				'2024-11-02': [0, 5],
+				'2024-11-03': [0, 6],
+				'2024-11-04': [1, 0]
+			},
+			data: [[0, 5, 0], [0, 6, 0], [1, 0, 0]]
+		});
 	});
 });

@@ -33,6 +33,8 @@ import { computed } from 'vue';
 
 import { useI18n } from '@/locales/helpers.ts';
 
+import { TextDirection } from '@/core/text.ts';
+
 import { getMobileUrlQrCodePath } from '@/lib/qrcode.ts';
 import { getMobileVersionPath } from '@/lib/version.ts';
 
@@ -44,10 +46,10 @@ const emit = defineEmits<{
     (e: 'update:show', value: boolean): void;
 }>();
 
-const { tt } = useI18n();
+const { tt, getCurrentLanguageTextDirection } = useI18n();
 
 const mobileUrlQrCodePath = getMobileUrlQrCodePath();
-const mobileVersionPath = getMobileVersionPath();
+const mobileVersionPath = computed<string>(() => getMobileVersionPath(getCurrentLanguageTextDirection() === TextDirection.RTL));
 
 const showState = computed<boolean>({
     get: () => {

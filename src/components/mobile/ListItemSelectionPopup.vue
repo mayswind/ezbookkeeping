@@ -1,7 +1,7 @@
 <template>
     <f7-popup push swipe-to-close :opened="show" @popup:open="onPopupOpen" @popup:closed="onPopupClosed">
         <f7-page>
-            <f7-navbar :outline="false">
+            <f7-navbar>
                 <f7-nav-left>
                     <f7-link popup-close icon-f7="xmark" :aria-label="tt('Close')"></f7-link>
                 </f7-nav-left>

@@ -31,38 +31,40 @@
                        @click="toggleMeridiemIndicator">
                     {{ tt(`datetime.${currentMeridiemIndicator}.content`) }}
                 </v-btn>
-                <v-autocomplete eager
-                                density="compact"
-                                max-width="70px"
-                                item-title="value"
-                                item-value="value"
-                                auto-select-first="exact"
-                                :items="hourItems"
-                                :hide-no-data="true"
-                                v-model="currentHour"
-                />
-                <span>:</span>
-                <v-autocomplete eager
-                                density="compact"
-                                max-width="70px"
-                                item-title="value"
-                                item-value="value"
-                                auto-select-first="exact"
-                                :items="minuteItems"
-                                :hide-no-data="true"
-                                v-model="currentMinute"
-                />
-                <span>:</span>
-                <v-autocomplete eager
-                                density="compact"
-                                max-width="70px"
-                                item-title="value"
-                                item-value="value"
-                                auto-select-first="exact"
-                                :items="secondItems"
-                                :hide-no-data="true"
-                                v-model="currentSecond"
-                />
+                <div class="date-time-select-time-fields" dir="ltr">
+                    <v-autocomplete eager
+                                    density="compact"
+                                    max-width="70px"
+                                    item-title="value"
+                                    item-value="value"
+                                    auto-select-first="exact"
+                                    :items="hourItems"
+                                    :hide-no-data="true"
+                                    v-model="currentHour"
+                    />
+                    <span>:</span>
+                    <v-autocomplete eager
+                                    density="compact"
+                                    max-width="70px"
+                                    item-title="value"
+                                    item-value="value"
+                                    auto-select-first="exact"
+                                    :items="minuteItems"
+                                    :hide-no-data="true"
+                                    v-model="currentMinute"
+                    />
+                    <span>:</span>
+                    <v-autocomplete eager
+                                    density="compact"
+                                    max-width="70px"
+                                    item-title="value"
+                                    item-value="value"
+                                    auto-select-first="exact"
+                                    :items="secondItems"
+                                    :hide-no-data="true"
+                                    v-model="currentSecond"
+                    />
+                </div>
                 <v-btn class="px-3" color="primary" variant="flat"
                        v-if="!is24Hour && !isMeridiemIndicatorFirst"
                        @click="toggleMeridiemIndicator">
@@ -392,6 +394,20 @@ function onKeyDown(e: KeyboardEvent): void {
     padding: var(--dp-menu-padding);
     padding-bottom: 0;
     column-gap: 8px;
+}
+
+.date-time-select-time-fields {
+    display: contents;
+}
+
+html[dir="rtl"] .date-time-select-time-fields {
+    display: flex;
+    align-items: center;
+    column-gap: inherit;
+}
+
+html[dir="rtl"] .date-time-select-time-fields .v-autocomplete {
+    min-width: 70px;
 }
 
 .date-time-select-time-picker-container .v-autocomplete.v-input--density-compact {

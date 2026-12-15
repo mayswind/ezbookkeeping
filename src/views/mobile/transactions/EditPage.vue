@@ -317,8 +317,8 @@
                 @click="showTimezonePopup = true"
             >
                 <template #title>
-                    <f7-block class="list-item-custom-title no-padding no-margin">
-                        <span>{{ `(${transactionDisplayTimezone})` }}</span>
+                    <f7-block class="list-item-custom-title transaction-edit-timezone-title no-padding no-margin">
+                        <span>{{ transactionDisplayTimezone }}</span>
                         <span class="transaction-edit-timezone-name" v-if="transaction.timeZone || transaction.timeZone === ''">{{ transactionDisplayTimezoneName }}</span>
                         <span class="transaction-edit-timezone-name" v-else-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && !transaction.timeZone && transaction.timeZone !== ''">{{ transactionTimezoneTimeDifference }}</span>
                     </f7-block>
@@ -589,12 +589,14 @@ const pageTypeAndMode = getPageTypeNameMode();
 
 const {
     tt,
+    formatPlural,
     getMultiMonthAndDayLongNames,
     getMultiMonthdayShortNames,
     getMultiWeekdayLongNames,
     formatDateTimeToLongDate,
     formatDateTimeToLongTime,
     formatGregorianTextualYearMonthDayToLongDate,
+    formatTimezoneUtcOffset,
     parseAmountFromLocalizedNumerals,
     formatCoordinate
 } = useI18n();
@@ -748,7 +750,7 @@ const transactionDisplayTime = computed<string>(() => {
 
     const dateTime = parseDateTimeFromUnixTimeWithTimezoneOffset(transaction.value.time, getTimezoneOffsetMinutes(transaction.value.time));
     const utcOffset = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(getTimezoneOffset(transaction.value.time));
-    return `${formatDateTimeToLongTime(dateTime)} (UTC${utcOffset})`;
+    return `${formatDateTimeToLongTime(dateTime)} ${formatTimezoneUtcOffset(utcOffset, true)}`;
 });
 
 const transactionDisplayTimezoneName = computed<string>(() => {
@@ -815,9 +817,7 @@ const transactionDisplayScheduledFrequency = computed<string>(() => {
         return tt('Daily');
     } else if (template.scheduledFrequencyType === ScheduledTemplateFrequencyType.EveryNDays.type) {
         if (scheduledFrequencyValues.length) {
-            return tt('format.misc.everyNDays', {
-                n: scheduledFrequencyValues[0]
-            });
+            return formatPlural('everyNDays', scheduledFrequencyValues[0] as number);
         } else {
             return tt('Every N Days');
         }

@@ -10,13 +10,18 @@
                     <div>{{ dataInDate.label }}</div>
                     <div class="scheduled-calendar-alternate-date" v-if="dataInDate.alternateDate">{{ dataInDate.alternateDate }}</div>
                 </div>
-                <div class="scheduled-calendar-skeleton" aria-hidden="true" v-if="loading && dataInDate.isCurrentMonth && dataInDate.date >= today"></div>
-                <template v-else-if="!loading">
-                    <button class="scheduled-calendar-event" type="button" :key="template.id"
-                            :class="{ 'scheduled-calendar-event-income': template.type === TransactionType.Income, 'scheduled-calendar-event-expense': template.type === TransactionType.Expense }"
-                            v-for="template in dataInDate.templates"
-                            @click="emit('edit', template)">{{ template.name }}</button>
-                </template>
+                <div class="scheduled-calendar-events">
+                    <div class="scheduled-calendar-event scheduled-calendar-skeleton" aria-hidden="true" v-if="loading && dataInDate.isCurrentMonth && dataInDate.date >= today">&nbsp;</div>
+                    <template v-else-if="!loading">
+                        <button class="scheduled-calendar-event" type="button" :key="template.id"
+                                :class="{ 'scheduled-calendar-event-income': template.type === TransactionType.Income, 'scheduled-calendar-event-expense': template.type === TransactionType.Expense }"
+                                v-for="template in dataInDate.displayTemplates"
+                                @click="emit('edit', template)">{{ template.name }}</button>
+                        <button class="scheduled-calendar-event scheduled-calendar-more" type="button"
+                                v-if="dataInDate.totalTemplates > dataInDate.displayTemplates.length"
+                                @click="emit('more', dataInDate.date)">{{ tt('format.misc.moreItems', { count: formatNumberToLocalizedNumeralsWithoutDigitGrouping(dataInDate.totalTemplates - dataInDate.displayTemplates.length) }) }}</button>
+                    </template>
+                </div>
             </div>
         </div>
     </div>
@@ -33,7 +38,7 @@ import { TransactionType } from '@/core/transaction.ts';
 
 import type { TransactionTemplate, ScheduledTransactionOccurrenceResponse } from '@/models/transaction_template.ts';
 
-import { arrangeArrayWithNewStartIndex } from '@/lib/common.ts';
+import { isNumber, arrangeArrayWithNewStartIndex } from '@/lib/common.ts';
 import { getCurrentDateTime, getYearMonthFirstUnixTime, parseDateTimeFromUnixTime } from '@/lib/datetime.ts';
 
 interface ScheduledTransactionCalendarDay {
@@ -41,13 +46,15 @@ interface ScheduledTransactionCalendarDay {
     label: string;
     alternateDate?: string;
     isCurrentMonth: boolean;
-    templates: TransactionTemplate[];
+    displayTemplates: TransactionTemplate[];
+    totalTemplates: number;
 }
 
 const props = defineProps<{
     loading?: boolean;
     showAlternateDate?: boolean;
     showHidden?: boolean;
+    maxVisibleItems?: number;
     weekDayNameType?: 'long' | 'short';
     dateAlign?: 'left' | 'center';
     modelValue: TextualYearMonth;
@@ -57,15 +64,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     (e: 'edit', template: TransactionTemplate): void;
+    (e: 'more', date: TextualYearMonthDay): void;
 }>();
 
 const {
+    tt,
     getAllLongWeekdayNames,
     getAllShortWeekdayNames,
     getCalendarDisplayDayOfMonthFromDateTime,
     getCalendarAlternateDate,
     formatGregorianTextualYearMonthDayToLongDate,
-    formatDateTimeToGregorianLikeLongYearMonth
+    formatDateTimeToGregorianLikeLongYearMonth,
+    formatNumberToLocalizedNumeralsWithoutDigitGrouping
 } = useI18n();
 
 const userStore = useUserStore();
@@ -120,13 +130,23 @@ const templatesByDates = computed<ScheduledTransactionCalendarDay[]>(() => {
         const isCurrentMonth = day >= 1 && day <= count;
         const dateTime = firstDay.add(index - offset, 'days');
         const date = dateTime.getGregorianCalendarYearDashMonthDashDay();
+        let templatesInDate = templatesByDateMap.value[date];
+
+        if (!templatesInDate) {
+            templatesInDate = [];
+        }
+
+        if (isNumber(props.maxVisibleItems) && props.maxVisibleItems > 0 && templatesInDate.length > props.maxVisibleItems) {
+            templatesInDate = templatesInDate.slice(0, props.maxVisibleItems - 1);
+        }
 
         ret.push({
             date: date,
             label: getCalendarDisplayDayOfMonthFromDateTime(dateTime),
             alternateDate: props.showAlternateDate ? getCalendarAlternateDate(dateTime.toGregorianCalendarYearMonthDay())?.displayDate : undefined,
             isCurrentMonth: isCurrentMonth,
-            templates: isCurrentMonth ? templatesByDateMap.value[date] || [] : []
+            displayTemplates: templatesInDate,
+            totalTemplates: templatesByDateMap.value[date]?.length ?? 0
         });
     }
 
@@ -203,17 +223,17 @@ const templatesByDates = computed<ScheduledTransactionCalendarDay[]>(() => {
         text-overflow: ellipsis;
         color: inherit;
         cursor: pointer;
-        margin-top: 3px;
         padding: 2px 5px;
         border: 0;
         border-radius: 4px;
         background: rgba(var(--ebk-primary-color), 0.12);
+
+        + .scheduled-calendar-event {
+            margin-top: 3px;
+        }
     }
 
     .scheduled-calendar-skeleton {
-        height: 22px;
-        margin-top: 3px;
-        border-radius: 4px;
         background: color-mix(in srgb, currentColor 12%, transparent);
         animation: scheduled-calendar-skeleton-loading 2s ease-in-out infinite;
     }

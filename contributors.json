@@ -21,9 +21,14 @@
         "kevin9327",
         "jayhemnani9910",
         "wavebyrd",
-        "yllhwa"
+        "yllhwa",
+        "moamen-ui",
+        "dmytro-kaliuzhnyi"
     ],
     "translators": {
+        "ar": [
+            "moamen-ui"
+        ],
         "de": [
             "chrgm",
             "1270o1",
@@ -52,7 +57,8 @@
         "it": [
             "waron97",
             "albanobattistella",
-            "mcagl"
+            "mcagl",
+            "BlackShadow77"
         ],
         "ja": [
             "tkymmm",
@@ -70,6 +76,9 @@
         ],
         "pl": [
             "mnowok"
+        ],
+        "pt": [
+            "ltfavas"
         ],
         "pt-BR": [
             "thecodergus",

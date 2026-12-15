@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isTextualUUID } from '@/lib/common.ts';
+import { isTextualUUID, limitText } from '@/lib/common.ts';
 
 describe('isTextualUUID', () => {
 	it('should return false for null', () => {
@@ -65,5 +65,39 @@ describe('isTextualUUID', () => {
 
 	it('should return true for all-f UUID', () => {
 		expect(isTextualUUID('ffffffff-ffff-ffff-ffff-ffffffffffff')).toBe(true);
+	});
+});
+
+describe('limitText', () => {
+	it('should preserve an Eastern Arabic amount within the limit', () => {
+		expect(limitText('١,١٠٥.٤٥ ¥', 16)).toBe('١,١٠٥.٤٥ ¥');
+	});
+
+	it('should preserve Eastern Arabic digits at the limit', () => {
+		expect(limitText('١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦', 16)).toBe('١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦');
+	});
+
+	it('should truncate Eastern Arabic digits exceeding the limit', () => {
+		expect(limitText('١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧', 16)).toBe('١٢٣٤٥٦٧٨٩٠١٢٣...');
+	});
+
+	it('should preserve a Persian amount within the limit', () => {
+		expect(limitText('۱,۱۰۵.۴۵ ¥', 16)).toBe('۱,۱۰۵.۴۵ ¥');
+	});
+
+	it('should preserve Western Arabic digits at the limit', () => {
+		expect(limitText('1234567890123456', 16)).toBe('1234567890123456');
+	});
+
+	it('should truncate Western Arabic digits exceeding the limit', () => {
+		expect(limitText('12345678901234567', 16)).toBe('1234567890123...');
+	});
+
+	it('should preserve Chinese characters at the double-width limit', () => {
+		expect(limitText('人民币', 6)).toBe('人民币');
+	});
+
+	it('should truncate Chinese characters exceeding the double-width limit', () => {
+		expect(limitText('人民币', 5)).toBe('人民...');
 	});
 });

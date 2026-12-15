@@ -315,7 +315,8 @@ export function limitText(value: string, maxLength: number): string {
     for (let i = 0; i < value.length; i++) {
         const c = value.charCodeAt(i);
 
-        if ((c >= 0x0001 && c <= 0x007e) || (0xff60 <= c && c <= 0xff9f)) {
+        // Count ASCII (U+0001-U+007E), Eastern Arabic digits, Persian digits, and Japanese punctuation/halfwidth Katakana (U+FF60-U+FF9F) as one unit.
+        if ((c >= 0x0001 && c <= 0x007e) || (0x0660 <= c && c <= 0x0669) || (0x06f0 <= c && c <= 0x06f9) || (0xff60 <= c && c <= 0xff9f)) {
             length++;
         } else {
             length += 2;

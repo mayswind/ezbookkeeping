@@ -46,11 +46,11 @@ export function getClientBuildTime(): string {
     return clientVersionHolder.buildTime || '';
 }
 
-export function getMobileVersionPath(): string {
+export function getMobileVersionPath(isRtl?: boolean): string {
     if (isProduction()) {
-        return getBasePath() + '/mobile#/';
+        return getBasePath() + '/mobile' + (isRtl ? '?rtl=' : '') + '#/';
     } else {
-        return getBasePath() + '/mobile.html#/';
+        return getBasePath() + '/mobile.html' + (isRtl ? '?rtl=' : '') + '#/';
     }
 }
 export function getDesktopVersionPath(): string {

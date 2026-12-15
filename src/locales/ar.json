@@ -3109,6 +3109,7 @@
     "An error occurred": "حدث خطأ",
     "Parameter Invalid": "المعلمة غير صالحة",
     "Numeric Overflow": "تجاوز عددي",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "نطاق التاريخ غير صالح",
     "Click to close": "انقر للإغلاق"
 }

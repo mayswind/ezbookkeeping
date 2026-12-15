@@ -3109,6 +3109,7 @@
     "An error occurred": "Παρουσιάστηκε σφάλμα",
     "Parameter Invalid": "Μη έγκυρη παράμετρος",
     "Numeric Overflow": "Αριθμητική υπερχείλιση",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Invalid date range",
     "Click to close": "Κάντε κλικ για κλείσιμο"
 }

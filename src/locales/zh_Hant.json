@@ -3109,6 +3109,7 @@
     "An error occurred": "發生錯誤",
     "Parameter Invalid": "參數無效",
     "Numeric Overflow": "數值溢位",
+    "Invalid Number": "數值無效",
     "Invalid date range": "無效的日期範圍",
     "Click to close": "點選關閉"
 }

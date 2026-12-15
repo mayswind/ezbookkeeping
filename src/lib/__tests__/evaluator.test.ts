@@ -47,4 +47,11 @@ describe('evaluateExpressionToAmount', () => {
     ])('rejects numeric overflow in expression %j', expression => {
         expect(() => evaluateExpressionToAmount(expression)).toThrow('Numeric Overflow');
     });
+
+    it.each([
+        '1..2',
+        '1+.',
+    ])('rejects invalid number in expression %j', expression => {
+        expect(() => evaluateExpressionToAmount(expression)).toThrow('Invalid Number');
+    });
 });

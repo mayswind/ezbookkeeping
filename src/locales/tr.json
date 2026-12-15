@@ -3109,6 +3109,7 @@
     "An error occurred": "Bir hata oluştu",
     "Parameter Invalid": "Parametre Geçersiz",
     "Numeric Overflow": "Sayısal Taşma",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Geçersiz tarih aralığı",
     "Click to close": "Kapatmak için tıklayın"
 }

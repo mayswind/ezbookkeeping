@@ -3109,6 +3109,7 @@
     "An error occurred": "发生错误",
     "Parameter Invalid": "参数错误",
     "Numeric Overflow": "数值溢出",
+    "Invalid Number": "数值无效",
     "Invalid date range": "无效的日期范围",
     "Click to close": "点击关闭"
 }

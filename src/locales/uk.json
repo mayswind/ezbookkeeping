@@ -3109,6 +3109,7 @@
     "An error occurred": "Сталася помилка",
     "Parameter Invalid": "Неправильний параметр",
     "Numeric Overflow": "Числове переповнення",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Invalid date range",
     "Click to close": "Натисніть, щоб закрити"
 }

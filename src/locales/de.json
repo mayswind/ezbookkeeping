@@ -3109,6 +3109,7 @@
     "An error occurred": "Ein Fehler ist aufgetreten",
     "Parameter Invalid": "Parameter ungültig",
     "Numeric Overflow": "Numerischer Überlauf",
+    "Invalid Number": "Invalid Number",
     "Invalid date range": "Ungültiger Datumsbereich",
     "Click to close": "Zum Schließen klicken"
 }

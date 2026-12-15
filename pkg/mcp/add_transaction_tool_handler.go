@@ -35,6 +35,7 @@ type MCPAddTransactionRequest struct {
 
 // MCPAddTransactionResponse represents the response structure for add transaction
 type MCPAddTransactionResponse struct {
+	Id                        string `json:"id,omitempty" jsonschema_description:"Transaction ID of the new transaction (not returned for a dry run)"`
 	Success                   bool   `json:"success" jsonschema_description:"Indicates whether this operation is successful"`
 	DryRun                    bool   `json:"dry_run,omitzero" jsonschema_description:"Indicates whether this operation is a dry run (transaction not saved actually)"`
 	AccountBalance            string `json:"account_balance,omitempty" jsonschema_description:"Account balance (or outstanding balance for debt accounts) after the transaction"`
@@ -380,6 +381,10 @@ func (h *mcpAddTransactionToolHandler) createNewMCPAddTransactionResponse(c *cor
 	response := MCPAddTransactionResponse{
 		Success: true,
 		DryRun:  dryRun,
+	}
+
+	if !dryRun {
+		response.Id = utils.Int64ToString(transaction.TransactionId)
 	}
 
 	if sourceAccount != nil && sourceAccountInfo != nil {

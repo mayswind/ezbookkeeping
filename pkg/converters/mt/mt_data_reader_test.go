@@ -315,6 +315,9 @@ func TestMT940DataReaderParseBalance_InvalidBalance(t *testing.T) {
 
 	_, err = reader.parseBalance(context, "line:1", "C")
 	assert.EqualError(t, err, errs.ErrInvalidMT940File.Message)
+
+	_, err = reader.parseBalance(context, "line:1", "C250601CN")
+	assert.EqualError(t, err, errs.ErrInvalidMT940File.Message)
 }
 
 func TestMT940DataReaderParseStatement_ValidFields(t *testing.T) {

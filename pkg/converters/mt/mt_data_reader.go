@@ -158,7 +158,7 @@ func (r *mt940DataReader) parseBalance(ctx core.Context, recordId string, data s
 	// 6!n (date)
 	// 3!a (currency)
 	// 15d (amount)
-	if len(data) < 9 {
+	if len(data) < 10 {
 		return nil, errs.NewImportError(errs.ErrInvalidMT940File, recordId, data)
 	}
 

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"math"
 	"strings"
 
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
@@ -93,7 +94,7 @@ func CreateUserCustomExchangeRate(uid int64, currency string, exchangeRate strin
 	return &UserCustomExchangeRate{
 		Uid:      uid,
 		Currency: currency,
-		Rate:     int64(rate),
+		Rate:     int64(math.Round(rate)),
 	}, nil
 }
 

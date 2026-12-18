@@ -8,6 +8,9 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
 
+// DefaultAccountLastUsed selects the source account of the most recently created transaction.
+const DefaultAccountLastUsed int64 = -1
+
 // TransactionEditScope represents the scope which transaction can be edited
 type TransactionEditScope byte
 
@@ -135,6 +138,7 @@ type UserBasicInfo struct {
 	AvatarUrl             string                     `json:"avatar"`
 	AvatarProvider        string                     `json:"avatarProvider,omitempty"`
 	DefaultAccountId      int64                      `json:"defaultAccountId,string"`
+	LastUsedAccountId     int64                      `json:"lastUsedAccountId,string,omitempty"`
 	UseLastReconciledTime bool                       `json:"useLastReconciledTime"`
 	TransactionEditScope  TransactionEditScope       `json:"transactionEditScope"`
 	Language              string                     `json:"language"`
@@ -191,7 +195,7 @@ type UserProfileUpdateRequest struct {
 	Nickname              string                      `json:"nickname" binding:"omitempty,notBlank,max=64,validNickname"`
 	Password              string                      `json:"password" binding:"omitempty,min=6,max=128"`
 	OldPassword           string                      `json:"oldPassword" binding:"omitempty,min=6,max=128"`
-	DefaultAccountId      int64                       `json:"defaultAccountId,string" binding:"omitempty,min=1"`
+	DefaultAccountId      int64                       `json:"defaultAccountId,string" binding:"omitempty,min=-1"`
 	UseLastReconciledTime *bool                       `json:"useLastReconciledTime" binding:"omitempty"`
 	TransactionEditScope  *TransactionEditScope       `json:"transactionEditScope" binding:"omitempty,min=0,max=7"`
 	Language              string                      `json:"language" binding:"omitempty,min=2,max=16"`

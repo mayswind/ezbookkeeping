@@ -49,6 +49,25 @@ func (s *TransactionService) GetTotalTransactionCountByUid(c core.Context, uid i
 	return count, err
 }
 
+// GetLastUsedAccountId returns the source account of the last user-created transaction.
+// Use creation order so that entering a backdated transaction also changes the default.
+func (s *TransactionService) GetLastUsedAccountId(c core.Context, uid int64) (int64, error) {
+	if uid <= 0 {
+		return 0, errs.ErrUserIdInvalid
+	}
+
+	transaction := &models.Transaction{}
+	has, err := s.UserDataDB(uid).NewSession(c).Cols("account_id").
+		Where("uid=? AND deleted=? AND scheduled_created=?", uid, false, false).
+		In("type", models.TRANSACTION_DB_TYPE_INCOME, models.TRANSACTION_DB_TYPE_EXPENSE, models.TRANSACTION_DB_TYPE_TRANSFER_OUT).
+		OrderBy("created_unix_time desc, transaction_id desc").Limit(1).Get(transaction)
+	if err != nil || !has {
+		return 0, err
+	}
+
+	return transaction.AccountId, nil
+}
+
 // GetAllTransactions returns all transactions
 func (s *TransactionService) GetAllTransactions(c core.Context, uid int64, pageCount int32, noDuplicated bool) ([]*models.Transaction, error) {
 	maxTransactionTime := utils.GetMaxTransactionTimeFromUnixTime(time.Now().Unix())

@@ -31,6 +31,7 @@ var (
 			container: settings.Container,
 		},
 		ApiWithUserInfo: ApiWithUserInfo{
+			transactions: services.Transactions,
 			ApiUsingConfig: ApiUsingConfig{
 				container: settings.Container,
 			},

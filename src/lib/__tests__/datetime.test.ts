@@ -1,19 +1,24 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import moment from 'moment-timezone';
 
 import { DEFAULT_CONTENT as chineseCalendarLocaleData } from '@/locales/calendar/chinese/index.ts';
 import { DEFAULT_CONTENT as persianCalendarLocaleData } from '@/locales/calendar/persian/index.ts';
 
 import { NumeralSystem } from '@/core/numeral.ts';
-import { type DateTimeFormatOptions, WeekDay } from '@/core/datetime.ts';
+import { type DateTimeFormatOptions, WeekDay, KnownDateTimeFormat } from '@/core/datetime.ts';
 import { CalendarType } from '@/core/calendar.ts';
 
 import {
     getAllowedGregorianYearRange,
+    getCurrentDateTime,
     isAllowedYear,
     isAllowedMonth1Base,
     isAllowedDayOfMonth,
+    getUtcOffsetByUtcOffsetMinutes,
+    getUtcOffsetMinutesByUtcOffset,
     parseDateTimeFromUnixTime,
+    parseDateTimeFromKnownDateTimeFormat,
+    parseDateTimeFromString,
     formatDateTimeToParts,
     getDayDifference,
     getAllBillingCyclesStartAndEndUnixTimes,
@@ -26,12 +31,24 @@ import {
 } from '@/lib/datetime.ts';
 
 function toUnixTime(dateTime: string, timezone: string): number {
-    return moment.tz(dateTime, 'YYYY-MM-DD HH:mm:ss', timezone).unix();
+    return parseDateTimeFromUnixTime(0)
+        .setTimezoneByIANATimeZoneName(timezone)
+        .set({ dayOfMonth: 1 })
+        .set({
+            year: parseInt(dateTime.substring(0, 4), 10),
+            month: parseInt(dateTime.substring(5, 7), 10),
+            dayOfMonth: parseInt(dateTime.substring(8, 10), 10),
+            hour: parseInt(dateTime.substring(11, 13), 10),
+            minute: parseInt(dateTime.substring(14, 16), 10),
+            second: parseInt(dateTime.substring(17, 19), 10),
+            millisecond: 0
+        })
+        .getUnixTime();
 }
 
 describe('getAllowedGregorianYearRange', () => {
     it('should start at 2000 and end five years after the current year', () => {
-        expect(getAllowedGregorianYearRange()).toEqual([2000, moment().year() + 5]);
+        expect(getAllowedGregorianYearRange()).toEqual([2000, getCurrentDateTime().getGregorianCalendarYear() + 5]);
     });
 });
 
@@ -41,7 +58,7 @@ describe('isAllowedYear', () => {
     });
 
     it('should allow the last Gregorian year', () => {
-        expect(isAllowedYear(moment().year() + 5, CalendarType.Gregorian)).toBe(true);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 5, CalendarType.Gregorian)).toBe(true);
     });
 
     it('should reject a Gregorian year below the range', () => {
@@ -49,7 +66,7 @@ describe('isAllowedYear', () => {
     });
 
     it('should reject a Gregorian year above the range', () => {
-        expect(isAllowedYear(moment().year() + 6, CalendarType.Gregorian)).toBe(false);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 6, CalendarType.Gregorian)).toBe(false);
     });
 
     it('should allow the first Buddhist year', () => {
@@ -57,7 +74,7 @@ describe('isAllowedYear', () => {
     });
 
     it('should allow the last Buddhist year', () => {
-        expect(isAllowedYear(moment().year() + 548, CalendarType.Buddhist)).toBe(true);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 548, CalendarType.Buddhist)).toBe(true);
     });
 
     it('should reject a Buddhist year below the range', () => {
@@ -65,7 +82,7 @@ describe('isAllowedYear', () => {
     });
 
     it('should reject a Buddhist year above the range', () => {
-        expect(isAllowedYear(moment().year() + 549, CalendarType.Buddhist)).toBe(false);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 549, CalendarType.Buddhist)).toBe(false);
     });
 
     it('should reject the unsupported Chinese calendar', () => {
@@ -81,11 +98,11 @@ describe('isAllowedYear', () => {
     });
 
     it('should allow the Persian year at the end of the Gregorian year range', () => {
-        expect(isAllowedYear(moment().year() + 5 - 621, CalendarType.Persian)).toBe(true);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 5 - 621, CalendarType.Persian)).toBe(true);
     });
 
     it('should reject a Persian year above the Gregorian year range', () => {
-        expect(isAllowedYear(moment().year() + 5 - 620, CalendarType.Persian)).toBe(false);
+        expect(isAllowedYear(getCurrentDateTime().getGregorianCalendarYear() + 5 - 620, CalendarType.Persian)).toBe(false);
     });
 });
 
@@ -273,6 +290,172 @@ describe('isAllowedDayOfMonth', () => {
     });
 });
 
+describe('getUtcOffsetByUtcOffsetMinutes', () => {
+    it('should format zero', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(0)).toBe('+00:00');
+    });
+
+    it('should format positive whole hours', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(480)).toBe('+08:00');
+    });
+
+    it('should format negative whole hours', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(-300)).toBe('-05:00');
+    });
+
+    it('should format positive half hours', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(330)).toBe('+05:30');
+    });
+
+    it('should format negative half hours', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(-210)).toBe('-03:30');
+    });
+
+    it('should format quarter hours', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(345)).toBe('+05:45');
+    });
+
+    it('should format a positive minute', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(1)).toBe('+00:01');
+    });
+
+    it('should format a negative minute', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(-1)).toBe('-00:01');
+    });
+
+    it('should format the easternmost supported timezone', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(840)).toBe('+14:00');
+    });
+
+    it('should format the westernmost supported timezone', () => {
+        expect(getUtcOffsetByUtcOffsetMinutes(-720)).toBe('-12:00');
+    });
+
+});
+
+describe('getUtcOffsetMinutesByUtcOffset', () => {
+    it('should parse UTC', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('Z')).toBe(0);
+    });
+
+    it('should parse lowercase UTC', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('z')).toBe(0);
+    });
+
+    it('should parse zero', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+00:00')).toBe(0);
+    });
+
+    it('should parse positive hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08:00')).toBe(480);
+    });
+
+    it('should parse negative hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-05:00')).toBe(-300);
+    });
+
+    it('should parse positive half hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+05:30')).toBe(330);
+    });
+
+    it('should parse negative half hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-03:30')).toBe(-210);
+    });
+
+    it('should parse quarter hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+05:45')).toBe(345);
+    });
+
+    it('should parse a positive minute', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+00:01')).toBe(1);
+    });
+
+    it('should parse a negative minute', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-00:01')).toBe(-1);
+    });
+
+    it('should parse compact positive offsets', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+0545')).toBe(345);
+    });
+
+    it('should parse compact negative offsets', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-0330')).toBe(-210);
+    });
+
+    it('should parse the maximum accepted offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+14:00')).toBe(840);
+    });
+
+    it('should parse the minimum accepted offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-12:00')).toBe(-720);
+    });
+
+    it('should normalize a negative zero offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-00:00')).toBe(0);
+    });
+
+    it('should parse an hours only offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08')).toBe(480);
+    });
+
+    it('should reject a timezone beyond the easternmost offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+14:01')).toBeUndefined();
+    });
+
+    it('should reject a timezone beyond the westernmost offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('-12:01')).toBeUndefined();
+    });
+
+    it('should reject empty input', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('')).toBeUndefined();
+    });
+
+    it('should reject a missing sign', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('08:00')).toBeUndefined();
+    });
+
+    it('should reject incomplete hours', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+8:00')).toBeUndefined();
+    });
+
+    it('should reject incomplete minutes', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08:0')).toBeUndefined();
+    });
+
+    it('should reject an incorrect separator', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08/00')).toBeUndefined();
+    });
+
+    it('should reject an invalid hour', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+24:00')).toBeUndefined();
+    });
+
+    it('should reject an invalid minute', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08:60')).toBeUndefined();
+    });
+
+    it('should reject letters in the offset', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+0a:00')).toBeUndefined();
+    });
+
+    it('should reject partially numeric minutes', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08:3a')).toBeUndefined();
+    });
+
+    it('should reject trailing text', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+08:00x')).toBeUndefined();
+    });
+
+    it('should reject surrounding whitespace', () => {
+        expect(getUtcOffsetMinutesByUtcOffset(' +08:00')).toBeUndefined();
+    });
+
+    it('should reject localized digits', () => {
+        expect(getUtcOffsetMinutesByUtcOffset('+٠٨:٠٠')).toBeUndefined();
+    });
+
+});
+
 describe('formatDateTimeToParts', () => {
     const options: DateTimeFormatOptions = {
         numeralSystem: NumeralSystem.WesternArabicNumerals,
@@ -351,6 +534,2469 @@ describe('formatDateTimeToParts', () => {
 
         expect(formatDateTimeToParts(date, '', options, 'YMD')).toEqual([]);
     });
+});
+
+describe('parseDateTimeFromKnownDateTimeFormat', () => {
+    const options: DateTimeFormatOptions = {
+        numeralSystem: NumeralSystem.WesternArabicNumerals,
+        calendarType: CalendarType.Gregorian,
+        localeData: moment.localeData('en'),
+        chineseCalendarLocaleData: chineseCalendarLocaleData,
+        persianCalendarLocaleData: persianCalendarLocaleData
+    };
+
+    it('should parse DefaultDateTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024-03-05 14:30:15', KnownDateTimeFormat.DefaultDateTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse DefaultDateTimeWithTimezone', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024-03-05 14:30:15+08:00', KnownDateTimeFormat.DefaultDateTimeWithTimezone, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(480);
+    });
+
+    it('should parse DefaultDateTimeWithoutSecond', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024-03-05 14:30', KnownDateTimeFormat.DefaultDateTimeWithoutSecond, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should parse DefaultDate', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024-03-05', KnownDateTimeFormat.DefaultDate, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should parse RFC3339', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024-03-05T14:30:15-05:30', KnownDateTimeFormat.RFC3339, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-330);
+    });
+
+    it('should parse YYYYMMDDSlashWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024/03/05 14:30:15', KnownDateTimeFormat.YYYYMMDDSlashWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse MMDDYYYYSlashWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03/05/2024 14:30:15', KnownDateTimeFormat.MMDDYYYYSlashWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse DDMMYYYYSlashWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('05/03/2024 14:30:15', KnownDateTimeFormat.DDMMYYYYSlashWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse YYYYMMDDDotWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024.03.05 14:30:15', KnownDateTimeFormat.YYYYMMDDDotWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse MMDDYYYYDotWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03.05.2024 14:30:15', KnownDateTimeFormat.MMDDYYYYDotWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse DDMMYYYYDotWithTime', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('05.03.2024 14:30:15', KnownDateTimeFormat.DDMMYYYYDotWithTime, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(15);
+    });
+
+    it('should parse MMDDYYYYDash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03-05-2024', KnownDateTimeFormat.MMDDYYYYDash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse DDMMYYYYDash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('05-03-2024', KnownDateTimeFormat.DDMMYYYYDash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse YYYYMMDDSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024/03/05', KnownDateTimeFormat.YYYYMMDDSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MMDDYYYYSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03/05/2024', KnownDateTimeFormat.MMDDYYYYSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse DDMMYYYYSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('05/03/2024', KnownDateTimeFormat.DDMMYYYYSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse YYYYMDSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024/3/5', KnownDateTimeFormat.YYYYMDSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MDYYYYSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('3/5/2024', KnownDateTimeFormat.MDYYYYSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse DMYYYYSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('5/3/2024', KnownDateTimeFormat.DMYYYYSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse YYYYMMDDDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024.03.05', KnownDateTimeFormat.YYYYMMDDDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MMDDYYYYDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03.05.2024', KnownDateTimeFormat.MMDDYYYYDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse DDMMYYYYDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('05.03.2024', KnownDateTimeFormat.DDMMYYYYDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse YYYYMDDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024.3.5', KnownDateTimeFormat.YYYYMDDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MDYYYYDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('3.5.2024', KnownDateTimeFormat.MDYYYYDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse DMYYYYDot', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('5.3.2024', KnownDateTimeFormat.DMYYYYDot, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse YYYYMMDD', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('20240305', KnownDateTimeFormat.YYYYMMDD, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MMDDYYDash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03-05-24', KnownDateTimeFormat.MMDDYYDash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should parse MMDDYYSlash', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('03/05/24', KnownDateTimeFormat.MMDDYYSlash, options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should reject text that does not match the known format', () => {
+        const actual = parseDateTimeFromKnownDateTimeFormat('2024/03/05', KnownDateTimeFormat.DefaultDate, options);
+
+        expect(actual).toBeUndefined();
+    });
+});
+
+describe('parseDateTimeFromString', () => {
+    const options: DateTimeFormatOptions = {
+        numeralSystem: NumeralSystem.WesternArabicNumerals,
+        calendarType: CalendarType.Gregorian,
+        localeData: moment.localeData('en'),
+        chineseCalendarLocaleData: chineseCalendarLocaleData,
+        persianCalendarLocaleData: persianCalendarLocaleData
+    };
+
+    it('should parse a Gregorian leap day', () => {
+        const date = parseDateTimeFromString('2024-02-29 14:30:05', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse a date without a time', () => {
+        const date = parseDateTimeFromString('2024-02-29', 'YYYY-MM-DD', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should parse compact numeric dates', () => {
+        const date = parseDateTimeFromString('20240229', 'YYYYMMDD', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should parse a two digit Gregorian year', () => {
+        const date = parseDateTimeFromString('02/29/24', 'MM/DD/YY', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should default a year month to its first day', () => {
+        const date = parseDateTimeFromString('2024-02', 'YYYY-MM', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(1);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should default a year to January first', () => {
+        const date = parseDateTimeFromString('2024', 'YYYY', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(1);
+        expect(date?.getGregorianCalendarDay()).toBe(1);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should reject a Gregorian invalid leap day', () => {
+        expect(parseDateTimeFromString('2025-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject month thirteen', () => {
+        expect(parseDateTimeFromString('2024-13-01', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject day zero', () => {
+        expect(parseDateTimeFromString('2024-01-00', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should parse single digit hour minute and second tokens', () => {
+        const date = parseDateTimeFromString('2024-2-9 1:2:3 PM', 'YYYY-M-D h:m:s A', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(9);
+        expect(date?.getHour()).toBe(13);
+        expect(date?.getMinute()).toBe(2);
+        expect(date?.getSecond()).toBe(3);
+    });
+
+    it('should parse a named month and PM', () => {
+        const date = parseDateTimeFromString('February 29, 2024 02:30:05 PM', 'MMMM D, YYYY hh:mm:ss A', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse midnight in twelve hour time', () => {
+        const date = parseDateTimeFromString('Feb 29, 2024 12:00 AM', 'MMM D, YYYY hh:mm A', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should parse noon in twelve hour time', () => {
+        const date = parseDateTimeFromString('Feb 29, 2024 12:00 PM', 'MMM D, YYYY hh:mm A', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(12);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should reject an invalid time', () => {
+        expect(parseDateTimeFromString('2024-02-29 25:30', 'YYYY-MM-DD HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject an invalid twelve hour time', () => {
+        expect(parseDateTimeFromString('2024-02-29 00:30 PM', 'YYYY-MM-DD hh:mm A', options)).toBeUndefined();
+    });
+
+    it('should accept a localized meridiem without relying on Moment locale parsing', () => {
+        const localeData = { ...options.localeData, months: () => options.localeData.months(), monthsShort: () => options.localeData.monthsShort(), weekdays: () => options.localeData.weekdays(), weekdaysShort: () => options.localeData.weekdaysShort(), weekdaysMin: () => options.localeData.weekdaysMin(), meridiem: (hour: number) => hour < 12 ? '上午' : '下午' };
+        const date = parseDateTimeFromString('2024年2月29日 下午 02:30:05', 'YYYY年M月D日 A hh:mm:ss', { ...options, localeData: localeData });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse a date with a matching weekday name', () => {
+        const date = parseDateTimeFromString('Thursday 2024-02-29', 'dddd YYYY-MM-DD', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should match short weekday names', () => {
+        const date = parseDateTimeFromString('Thu 2024-02-29', 'ddd YYYY-MM-DD', options);
+
+        expect(date?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should match minimum weekday names', () => {
+        const date = parseDateTimeFromString('Th 2024-02-29', 'dd YYYY-MM-DD', options);
+
+        expect(date?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should reject a mismatched weekday', () => {
+        expect(parseDateTimeFromString('Friday 2024-02-29', 'dddd YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should parse bracketed literal text', () => {
+        const date = parseDateTimeFromString('2024-02-29 at 14:30:05', 'YYYY-MM-DD [at] HH:mm:ss', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should match literal regular expression characters directly', () => {
+        const date = parseDateTimeFromString('2024.02.29 (14:30:05)', 'YYYY.MM.DD (HH:mm:ss)', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should treat regular expression special characters as literals on both sides of a token', () => {
+        const date = parseDateTimeFromString('.*2024.*', '.*YYYY.*', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+    });
+
+    it('should reject a mismatched separator', () => {
+        expect(parseDateTimeFromString('2024/02/29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject trailing text', () => {
+        expect(parseDateTimeFromString('2024-02-29abc', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should parse a Z designator as UTC', () => {
+        const date = parseDateTimeFromString('2024-02-29T14:30:05Z', 'YYYY-MM-DDTHH:mm:ssZ', options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should apply a positive timezone offset', () => {
+        const date = parseDateTimeFromKnownDateTimeFormat('2024-02-29T14:30:05+08:00', KnownDateTimeFormat.RFC3339, options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(480);
+
+    });
+
+    it('should apply a negative timezone offset', () => {
+        const date = parseDateTimeFromKnownDateTimeFormat('2024-02-29T14:30:05-05:30', KnownDateTimeFormat.RFC3339, options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(-330);
+
+    });
+
+    it('should retain a timezone offset smaller than sixteen minutes', () => {
+        const date = parseDateTimeFromKnownDateTimeFormat('2024-02-29T14:30:05+00:05', KnownDateTimeFormat.RFC3339, options);
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(5);
+
+    });
+
+    it('should reject an invalid timezone', () => {
+        expect(parseDateTimeFromString('2024-02-29T14:30:05+25:00', 'YYYY-MM-DDTHH:mm:ssZ', options)).toBeUndefined();
+    });
+
+    it('should parse a Buddhist leap day', () => {
+        const date = parseDateTimeFromString('2567年2月29日 14:30:05', 'YYYY年M月D日 HH:mm:ss', { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should reject a Buddhist invalid leap day', () => {
+        expect(parseDateTimeFromString('2568-02-29', 'YYYY-MM-DD', { ...options, calendarType: CalendarType.Buddhist })).toBeUndefined();
+    });
+
+    it('should parse Persian new year', () => {
+        const date = parseDateTimeFromString('1403/01/01 14:30:05', 'YYYY/MM/DD HH:mm:ss', { ...options, calendarType: CalendarType.Persian });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(3);
+        expect(date?.getGregorianCalendarDay()).toBe(20);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse Persian leap day with Persian digits', () => {
+        const date = parseDateTimeFromString('۱۴۰۳/۱۲/۳۰ ۱۴:۳۰:۰۵', 'YYYY/MM/DD HH:mm:ss', { ...options, calendarType: CalendarType.Persian, numeralSystem: NumeralSystem.PersianDigits });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2025);
+        expect(date?.getGregorianCalendarMonth()).toBe(3);
+        expect(date?.getGregorianCalendarDay()).toBe(20);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse a Persian named month', () => {
+        const date = parseDateTimeFromString('1 فروردین 1403', 'D MMMM YYYY', { ...options, calendarType: CalendarType.Persian });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(3);
+        expect(date?.getGregorianCalendarDay()).toBe(20);
+        expect(date?.getHour()).toBe(0);
+        expect(date?.getMinute()).toBe(0);
+        expect(date?.getSecond()).toBe(0);
+    });
+
+    it('should reject a Persian invalid leap day', () => {
+        expect(parseDateTimeFromString('1402-12-30', 'YYYY-MM-DD', { ...options, calendarType: CalendarType.Persian })).toBeUndefined();
+    });
+
+    it('should parse Eastern Arabic digits', () => {
+        const date = parseDateTimeFromString('٢٠٢٤-٠٢-٢٩ ١٤:٣٠:٠٥', 'YYYY-MM-DD HH:mm:ss', { ...options, numeralSystem: NumeralSystem.EasternArabicNumerals });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse known formats using the requested calendar', () => {
+        const date = parseDateTimeFromKnownDateTimeFormat('2567-02-29 14:30:05', KnownDateTimeFormat.DefaultDateTime, { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(date?.getGregorianCalendarYear()).toBe(2024);
+        expect(date?.getGregorianCalendarMonth()).toBe(2);
+        expect(date?.getGregorianCalendarDay()).toBe(29);
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should reject fractional second tokens that are not defined for formatting', () => {
+        expect(parseDateTimeFromString('2024-02-29T14:30:05.123Z', 'YYYY-MM-DDTHH:mm:ss.SSSZ', options)).toBeUndefined();
+    });
+
+    it('should reject a lowercase meridiem token that is not defined for formatting', () => {
+        expect(parseDateTimeFromString('2024-02-29 02:30 pm', 'YYYY-MM-DD hh:mm a', options)).toBeUndefined();
+    });
+
+});
+
+describe('parseDateTimeFromString edge cases', () => {
+    const options: DateTimeFormatOptions = {
+        numeralSystem: NumeralSystem.WesternArabicNumerals,
+        calendarType: CalendarType.Gregorian,
+        localeData: moment.localeData('en'),
+        chineseCalendarLocaleData: chineseCalendarLocaleData,
+        persianCalendarLocaleData: persianCalendarLocaleData
+    };
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2024-05-15T12:00:00Z'));
+        moment.tz.setDefault('UTC');
+    });
+
+    afterEach(() => {
+        moment.tz.setDefault();
+        vi.useRealTimers();
+    });
+
+    it('should reject an empty input', () => {
+        expect(parseDateTimeFromString('', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject an empty format', () => {
+        expect(parseDateTimeFromString('', '', options)).toBeUndefined();
+    });
+
+    it('should reject a format without parsed tokens', () => {
+        expect(parseDateTimeFromString('hello', '[hello]', options)).toBeUndefined();
+    });
+
+    it('should reject a year when the format requires a full date', () => {
+        expect(parseDateTimeFromString('2024', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a year and month when the format requires a full date', () => {
+        expect(parseDateTimeFromString('2024-02', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a missing day after the date separator', () => {
+        expect(parseDateTimeFromString('2024-02-', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a missing minute field', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:', 'YYYY-MM-DD HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject a missing trailing literal', () => {
+        expect(parseDateTimeFromString('2024-02', 'YYYY-MM-', options)).toBeUndefined();
+    });
+
+    it('should parse a zero padded year below one hundred', () => {
+        const actual = parseDateTimeFromString('0099-12-31', 'YYYY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(99);
+        expect(actual?.getGregorianCalendarMonth()).toBe(12);
+        expect(actual?.getGregorianCalendarDay()).toBe(31);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should resolve the lower two digit year boundary', () => {
+        const actual = parseDateTimeFromString('68-12-31', 'YY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2068);
+        expect(actual?.getGregorianCalendarMonth()).toBe(12);
+        expect(actual?.getGregorianCalendarDay()).toBe(31);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should resolve the upper two digit year boundary', () => {
+        const actual = parseDateTimeFromString('69-12-31', 'YY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(1969);
+        expect(actual?.getGregorianCalendarMonth()).toBe(12);
+        expect(actual?.getGregorianCalendarDay()).toBe(31);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject one digit padded year', () => {
+        expect(parseDateTimeFromString('2-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject two digit padded year', () => {
+        expect(parseDateTimeFromString('24-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a short padded year', () => {
+        expect(parseDateTimeFromString('024-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a negative year', () => {
+        expect(parseDateTimeFromString('-5', 'YYYY', options)).toBeUndefined();
+    });
+
+    it('should reject a five digit year', () => {
+        expect(parseDateTimeFromString('22010', 'YYYY', options)).toBeUndefined();
+    });
+
+    it('should reject one digit short year', () => {
+        expect(parseDateTimeFromString('4-02-29', 'YY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a four digit year for a short year token', () => {
+        expect(parseDateTimeFromString('2012', 'YY', options)).toBeUndefined();
+    });
+
+    it('should parse two digit values with unpadded date and time tokens', () => {
+        const actual = parseDateTimeFromString('2024-11-18 23:12:16', 'YYYY-M-D H:m:s', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-11-18');
+        expect(actual?.getHour()).toBe(23);
+        expect(actual?.getMinute()).toBe(12);
+        expect(actual?.getSecond()).toBe(16);
+    });
+
+    it('should parse a two digit unpadded twelve hour value', () => {
+        const actual = parseDateTimeFromString('11 PM', 'h A', options);
+
+        expect(actual?.getHour()).toBe(23);
+    });
+
+    it('should parse zeros in unpadded time tokens', () => {
+        const actual = parseDateTimeFromString('2024-2-9 0:0:0', 'YYYY-M-D H:m:s', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(9);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject a zero padded month for the M token', () => {
+        expect(parseDateTimeFromString('2024-02-29', 'YYYY-M-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a missing padded month digit', () => {
+        expect(parseDateTimeFromString('2024-2-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a format with a trailing token that has no remaining text to consume', () => {
+        expect(parseDateTimeFromString('2024 02', 'YYYY MM DD', options)).toBeUndefined();
+    });
+
+    it('should reject a zero padded day for the D token', () => {
+        expect(parseDateTimeFromString('2024-2-09', 'YYYY-M-D', options)).toBeUndefined();
+    });
+
+    it('should reject short padded day', () => {
+        expect(parseDateTimeFromString('2024-02-9', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a zero padded hour for the H token', () => {
+        expect(parseDateTimeFromString('2024-2-9 01', 'YYYY-M-D H', options)).toBeUndefined();
+    });
+
+    it('should reject a short padded hour', () => {
+        expect(parseDateTimeFromString('3:30', 'HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject a zero padded twelve hour value for the h token', () => {
+        expect(parseDateTimeFromString('2024-2-9 01 PM', 'YYYY-M-D h A', options)).toBeUndefined();
+    });
+
+    it('should reject a zero padded minute for the m token', () => {
+        expect(parseDateTimeFromString('2024-2-9 1:02', 'YYYY-M-D H:m', options)).toBeUndefined();
+    });
+
+    it('should reject short padded minute', () => {
+        expect(parseDateTimeFromString('14:3', 'HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject a zero padded second for the s token', () => {
+        expect(parseDateTimeFromString('2024-2-9 1:2:03', 'YYYY-M-D H:m:s', options)).toBeUndefined();
+    });
+
+    it('should reject short padded second', () => {
+        expect(parseDateTimeFromString('14:30:5', 'HH:mm:ss', options)).toBeUndefined();
+    });
+
+    it('should parse a leap day in year zero', () => {
+        const actual = parseDateTimeFromString('0000-02-29', 'YYYY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(0);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a leap day in a leap century', () => {
+        const actual = parseDateTimeFromString('2000-02-29', 'YYYY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2000);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject a leap day in a nonleap century', () => {
+        expect(parseDateTimeFromString('1900-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject month zero', () => {
+        expect(parseDateTimeFromString('2024-00-01', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject day thirty two', () => {
+        expect(parseDateTimeFromString('2024-01-32', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject February thirtieth in a leap year', () => {
+        expect(parseDateTimeFromString('2024-02-30', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject a zero twelve hour value', () => {
+        expect(parseDateTimeFromString('00 PM', 'hh A', options)).toBeUndefined();
+    });
+
+    it('should reject an overflowing twelve hour value', () => {
+        expect(parseDateTimeFromString('13 PM', 'hh A', options)).toBeUndefined();
+    });
+
+    it('should reject minute overflow', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:60', 'YYYY-MM-DD HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject second overflow', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:30:60', 'YYYY-MM-DD HH:mm:ss', options)).toBeUndefined();
+    });
+
+    it('should parse a compact month day year', () => {
+        const actual = parseDateTimeFromString('12021999', 'MMDDYYYY', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(1999);
+        expect(actual?.getGregorianCalendarMonth()).toBe(12);
+        expect(actual?.getGregorianCalendarDay()).toBe(2);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a compact day month year', () => {
+        const actual = parseDateTimeFromString('12021999', 'DDMMYYYY', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(1999);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(12);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a compact date with a named month', () => {
+        const actual = parseDateTimeFromString('10Sep2001', 'DDMMMYYYY', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2001);
+        expect(actual?.getGregorianCalendarMonth()).toBe(9);
+        expect(actual?.getGregorianCalendarDay()).toBe(10);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should consume only zero for an hour followed by minutes', () => {
+        const actual = parseDateTimeFromString('00', 'Hm', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should consume only zero for a minute followed by seconds', () => {
+        const actual = parseDateTimeFromString('0:012', 'H:mss', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(12);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should consume only zero for a second followed by minutes', () => {
+        const actual = parseDateTimeFromString('034 0', 'smm H', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(34);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should roll hour 24 without minutes into the next day', () => {
+        const actual = parseDateTimeFromString('2024-01-01 24', 'YYYY-MM-DD HH', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-02');
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should roll midnight into the next month', () => {
+        const actual = parseDateTimeFromString('2024-02-29 24:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should roll midnight into the next year', () => {
+        const actual = parseDateTimeFromString('2024-12-31 24:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2025);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject midnight with nonzero minutes', () => {
+        expect(parseDateTimeFromString('2024-02-29 24:01:00', 'YYYY-MM-DD HH:mm:ss', options)).toBeUndefined();
+    });
+
+    it('should reject midnight with nonzero seconds', () => {
+        expect(parseDateTimeFromString('2024-02-29 24:00:01', 'YYYY-MM-DD HH:mm:ss', options)).toBeUndefined();
+    });
+
+    it('should accept a midnight rollover and the following weekday', () => {
+        const actual = parseDateTimeFromString('2024-02-29 24:00 Friday', 'YYYY-MM-DD HH:mm dddd', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject a midnight rollover and the original weekday', () => {
+        expect(parseDateTimeFromString('2024-02-29 24:00 Thursday', 'YYYY-MM-DD HH:mm dddd', options)).toBeUndefined();
+    });
+
+    it('should reject a month without a year', () => {
+        expect(parseDateTimeFromString('02', 'MM', options)).toBeUndefined();
+    });
+
+    it('should reject a day without a month', () => {
+        expect(parseDateTimeFromString('09', 'DD', options)).toBeUndefined();
+    });
+
+    it('should reject a year and day without a month', () => {
+        expect(parseDateTimeFromString('2024 09', 'YYYY DD', options)).toBeUndefined();
+    });
+
+    it('should reject a named month without a year', () => {
+        expect(parseDateTimeFromString('January 15', 'MMMM DD', options)).toBeUndefined();
+    });
+
+    it('should reject minutes without an hour', () => {
+        expect(parseDateTimeFromString('00', 'mm', options)).toBeUndefined();
+    });
+
+    it('should reject seconds without minutes', () => {
+        expect(parseDateTimeFromString('12:00', 'HH:ss', options)).toBeUndefined();
+    });
+
+    it('should reject minutes and seconds without an hour', () => {
+        expect(parseDateTimeFromString('30:15', 'mm:ss', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday alone', () => {
+        expect(parseDateTimeFromString('Thursday', 'dddd', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday with only a year', () => {
+        expect(parseDateTimeFromString('2023 Thursday', 'YYYY dddd', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday with only a month', () => {
+        expect(parseDateTimeFromString('05 Th', 'MM dd', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday with only a day', () => {
+        expect(parseDateTimeFromString('16 Thu', 'DD ddd', options)).toBeUndefined();
+    });
+
+    it('should reject a short weekday with only a time', () => {
+        expect(parseDateTimeFromString('Thu 14:30', 'ddd HH:mm', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday without a year', () => {
+        expect(parseDateTimeFromString('02-29 Thursday', 'MM-DD dddd', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday without a month', () => {
+        expect(parseDateTimeFromString('2024 29 Mon', 'YYYY DD ddd', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday without a day', () => {
+        expect(parseDateTimeFromString('2024-02 Th', 'YYYY-MM dd', options)).toBeUndefined();
+    });
+
+    it('should reject a meridiem without date or time fields', () => {
+        expect(parseDateTimeFromString('PM', 'A', options)).toBeUndefined();
+    });
+
+    it('should reject a weekday and time with a timezone but no date', () => {
+        expect(parseDateTimeFromString('Mon 03:59 +12:00', 'ddd HH:mm Z', options)).toBeUndefined();
+    });
+
+    it('should reject a day without a month even with an explicit offset', () => {
+        expect(parseDateTimeFromString('30 +08:00', 'DD Z', options)).toBeUndefined();
+    });
+
+    it('should use the last year token', () => {
+        const actual = parseDateTimeFromString('24 2023-02-28', 'YY YYYY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2023);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(28);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last short year token', () => {
+        const actual = parseDateTimeFromString('2023 24-02-29', 'YYYY YY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last month token', () => {
+        const actual = parseDateTimeFromString('March 02 2024 29', 'MMMM MM YYYY DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last day token', () => {
+        const actual = parseDateTimeFromString('2024-02-29 28', 'YYYY-MM-DD D', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(28);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last hour token', () => {
+        const actual = parseDateTimeFromString('2024-02-29 16 03', 'YYYY-MM-DD HH hh', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last minute token', () => {
+        const actual = parseDateTimeFromString('00:30 5', 'HH:mm m', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(5);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last second token', () => {
+        const actual = parseDateTimeFromString('00:00:30 5', 'HH:mm:ss s', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(5);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last weekday token', () => {
+        const actual = parseDateTimeFromString('2024-02-29 Monday Thu', 'YYYY-MM-DD dddd ddd', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last meridiem token', () => {
+        const actual = parseDateTimeFromString('02 AM PM', 'hh A A', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should use the last timezone token', () => {
+        const actual = parseDateTimeFromString('2024-02-29 02:30 +08 -03:30', 'YYYY-MM-DD HH:mm Z Z', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(2);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-210);
+    });
+
+    it('should reject a zero month before a valid replacement', () => {
+        expect(parseDateTimeFromString('2024 0 2', 'YYYY M M', options)).toBeUndefined();
+    });
+
+    it('should reject a zero day before a valid replacement', () => {
+        expect(parseDateTimeFromString('2024-01 0 2', 'YYYY-MM D D', options)).toBeUndefined();
+    });
+
+    it('should reject a zero twelve hour value before a valid replacement', () => {
+        expect(parseDateTimeFromString('0 2', 'h h', options)).toBeUndefined();
+    });
+
+    it('should reject a twelve hour flag followed by a twenty four hour value', () => {
+        expect(parseDateTimeFromString('03 16', 'hh HH', options)).toBeUndefined();
+    });
+
+    it('should reject a twelve hour flag followed by zero', () => {
+        expect(parseDateTimeFromString('03 00', 'hh HH', options)).toBeUndefined();
+    });
+
+    it('should reject an invalid timezone before a valid replacement', () => {
+        expect(parseDateTimeFromString('2024-02-29 +14:01 +00:00', 'YYYY-MM-DD Z Z', options)).toBeUndefined();
+    });
+
+    it('should reject invalid timezone minutes before a valid replacement', () => {
+        expect(parseDateTimeFromString('+01:60 Z', 'Z Z', options)).toBeUndefined();
+    });
+
+    it('should parse AM immediately after minutes', () => {
+        const actual = parseDateTimeFromString('2012-09-03T03:00AM', 'YYYY-MM-DDThh:mmA', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2012);
+        expect(actual?.getGregorianCalendarMonth()).toBe(9);
+        expect(actual?.getGregorianCalendarDay()).toBe(3);
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse PM immediately after minutes', () => {
+        const actual = parseDateTimeFromString('2012-09-03T03:00PM', 'YYYY-MM-DDThh:mmA', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2012);
+        expect(actual?.getGregorianCalendarMonth()).toBe(9);
+        expect(actual?.getGregorianCalendarDay()).toBe(3);
+        expect(actual?.getHour()).toBe(15);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a lowercase AM', () => {
+        const actual = parseDateTimeFromString('2024-02-29 12:30 am', 'YYYY-MM-DD hh:mm A', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a zero twenty four hour value with PM', () => {
+        const actual = parseDateTimeFromString('2024-02-29 00 PM', 'YYYY-MM-DD HH A', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(12);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse an afternoon twenty four hour value with AM', () => {
+        const actual = parseDateTimeFromString('2024-02-29 13 AM', 'YYYY-MM-DD HH A', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(13);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should roll an hour twenty four value combined with a meridiem token into the next day', () => {
+        const actual = parseDateTimeFromString('2024-02-29 24 PM', 'YYYY-MM-DD HH A', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-01');
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should parse a date and meridiem without an hour', () => {
+        const actual = parseDateTimeFromString('2024-02-29 PM', 'YYYY-MM-DD A', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should reject an unconfigured P.M. immediately after minutes', () => {
+        expect(parseDateTimeFromString('2012-09-03T03:00P.M.', 'YYYY-MM-DDThh:mmA', options)).toBeUndefined();
+    });
+
+    it('should reject an unconfigured one letter PM', () => {
+        expect(parseDateTimeFromString('2024-02-29 02:30 P', 'YYYY-MM-DD hh:mm A', options)).toBeUndefined();
+    });
+
+    it('should reject an unconfigured dotted PM', () => {
+        expect(parseDateTimeFromString('2024-02-29 02:30 P.M.', 'YYYY-MM-DD hh:mm A', options)).toBeUndefined();
+    });
+
+    it('should reject an unconfigured dotted AM', () => {
+        expect(parseDateTimeFromString('2024-02-29 12:30 A.M.', 'YYYY-MM-DD hh:mm A', options)).toBeUndefined();
+    });
+
+    it('should reject an unconfigured dotted one letter AM', () => {
+        expect(parseDateTimeFromString('02 A..', 'hh A', options)).toBeUndefined();
+    });
+
+    it('should reject an unconfigured dotted one letter PM', () => {
+        expect(parseDateTimeFromString('02 P..', 'hh A', options)).toBeUndefined();
+    });
+
+    it('should parse localized AM with bracketed date and time literals', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const actual = parseDateTimeFromString('2024年2月29日 上午 12时5分', 'YYYY[年]M[月]D[日] A h[时]m[分]', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(5);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse localized PM with bracketed date and time literals', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const actual = parseDateTimeFromString('2024年2月29日 下午 3时5分', 'YYYY[年]M[月]D[日] A h[时]m[分]', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(15);
+        expect(actual?.getMinute()).toBe(5);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse a configured Chinese morning', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const actual = parseDateTimeFromString('2024-02-29 上午 9:00', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData });
+
+        expect(actual?.getHour()).toBe(9);
+        expect(actual?.getMinute()).toBe(0);
+    });
+
+    it('should parse a configured Chinese afternoon', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const actual = parseDateTimeFromString('2024-02-29 下午 3:00', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+        expect(actual?.getHour()).toBe(15);
+        expect(actual?.getMinute()).toBe(0);
+    });
+
+    it('should reject noon outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        expect(parseDateTimeFromString('2024-02-29 中午 11:30', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject evening outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        expect(parseDateTimeFromString('2024-02-29 晚上 9:00', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject dawn outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        expect(parseDateTimeFromString('2024-02-29 凌晨 3:00', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject early morning outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        expect(parseDateTimeFromString('2024-02-29 早上 6:00', 'YYYY-MM-DD A h:mm', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject English PM outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+
+        expect(parseDateTimeFromString('2024-02-29 02:30 PM', 'YYYY-MM-DD hh:mm A', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject English AM outside the configured Chinese meridiems', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+
+        expect(parseDateTimeFromString('2024-02-29 02:30 AM', 'YYYY-MM-DD hh:mm A', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should accept a dotted meridiem when explicitly configured', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? 'A.M.' : 'P.M.';
+        const actual = parseDateTimeFromString('2024-02-29 02:30 p.m.', 'YYYY-MM-DD hh:mm A', { ...options, localeData: localeData });
+
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+    });
+
+    it('should reject an undotted meridiem when only dotted names are configured', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? 'A.M.' : 'P.M.';
+
+        expect(parseDateTimeFromString('2024-02-29 02:30 PM', 'YYYY-MM-DD hh:mm A', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should match named months case insensitively', () => {
+        const actual = parseDateTimeFromString('fEbRuArY 29 2024', 'MMMM DD YYYY', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse January with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 JAN 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-15');
+    });
+
+    it('should parse January with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 JANUARY 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-15');
+    });
+
+    it('should parse February with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 feb 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-15');
+    });
+
+    it('should parse February with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 february 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-15');
+    });
+
+    it('should parse March with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 MAR 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-15');
+    });
+
+    it('should parse March with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 MARCH 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-15');
+    });
+
+    it('should parse April with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 apr 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-04-15');
+    });
+
+    it('should parse April with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 april 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-04-15');
+    });
+
+    it('should parse May with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 MAY 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-05-15');
+    });
+
+    it('should parse May with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 MAY 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-05-15');
+    });
+
+    it('should parse June with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 jun 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-06-15');
+    });
+
+    it('should parse June with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 june 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-06-15');
+    });
+
+    it('should parse July with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 JUL 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-07-15');
+    });
+
+    it('should parse July with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 JULY 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-07-15');
+    });
+
+    it('should parse August with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 aug 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-08-15');
+    });
+
+    it('should parse August with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 august 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-08-15');
+    });
+
+    it('should parse September with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 SEP 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-09-15');
+    });
+
+    it('should parse September with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 SEPTEMBER 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-09-15');
+    });
+
+    it('should parse October with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 oct 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-10-15');
+    });
+
+    it('should parse October with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 october 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-10-15');
+    });
+
+    it('should parse November with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 NOV 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-11-15');
+    });
+
+    it('should parse November with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 NOVEMBER 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-11-15');
+    });
+
+    it('should parse December with MMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 dec 15', 'YYYY MMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-12-15');
+    });
+
+    it('should parse December with MMMM ignoring case', () => {
+        const actual = parseDateTimeFromString('2024 december 15', 'YYYY MMMM DD', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-12-15');
+    });
+
+    it('should reject a long month for a short month token', () => {
+        expect(parseDateTimeFromString('2024 January', 'YYYY MMM', options)).toBeUndefined();
+    });
+
+    it('should reject a short month for a long month token', () => {
+        expect(parseDateTimeFromString('2024 Jan', 'YYYY MMMM', options)).toBeUndefined();
+    });
+
+    it('should reject an unknown month name', () => {
+        expect(parseDateTimeFromString('Fake 29 2024', 'MMMM DD YYYY', options)).toBeUndefined();
+    });
+
+    it('should accept trailing letters immediately after a matched month name when no separator follows (diverges from moment strict parsing)', () => {
+        const actual = parseDateTimeFromString('2024 JanuaryPM', 'YYYY MMMMA', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-01');
+        expect(actual?.getHour()).toBe(0);
+    });
+
+    it('should parse a Russian month name explicitly defined in the locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.months = () => 'января_февраля_марта_апреля_мая_июня_июля_августа_сентября_октября_ноября_декабря'.split('_');
+        const actual = parseDateTimeFromString('5 марта 2024', 'D MMMM YYYY', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-05');
+    });
+
+    it('should reject a Russian month variant missing from the locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.months = () => 'января_февраля_марта_апреля_мая_июня_июля_августа_сентября_октября_ноября_декабря'.split('_');
+
+        expect(parseDateTimeFromString('5 март 2024', 'D MMMM YYYY', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should parse a Dutch short month explicitly defined in the locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.monthsShort = () => 'jan_feb_mrt_apr_mei_jun_jul_aug_sep_okt_nov_dec'.split('_');
+        const actual = parseDateTimeFromString('2024-jan-05', 'YYYY-MMM-DD', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-05');
+    });
+
+    it('should reject a dotted Dutch month missing from the locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.monthsShort = () => 'jan_feb_mrt_apr_mei_jun_jul_aug_sep_okt_nov_dec'.split('_');
+
+        expect(parseDateTimeFromString('2024-jan.-05', 'YYYY-MMM-DD', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should reject a month name from another locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.months = () => 'января_февраля_марта_апреля_мая_июня_июля_августа_сентября_октября_ноября_декабря'.split('_');
+
+        expect(parseDateTimeFromString('5 March 2024', 'D MMMM YYYY', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should match weekday names case insensitively', () => {
+        const actual = parseDateTimeFromString('tHuRsDaY 2024-02-29', 'dddd YYYY-MM-DD', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse Su with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-07 SU', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-07');
+    });
+
+    it('should parse Mo with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-08 mo', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-08');
+    });
+
+    it('should parse Tu with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-09 TU', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-09');
+    });
+
+    it('should parse We with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-10 we', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-10');
+    });
+
+    it('should parse Th with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-11 TH', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-11');
+    });
+
+    it('should parse Fr with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-12 fr', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-12');
+    });
+
+    it('should parse Sa with dd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-13 SA', 'YYYY-MM-DD dd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-13');
+    });
+
+    it('should parse Sun with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-07 SUN', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-07');
+    });
+
+    it('should parse Mon with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-08 mon', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-08');
+    });
+
+    it('should parse Tue with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-09 TUE', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-09');
+    });
+
+    it('should parse Wed with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-10 wed', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-10');
+    });
+
+    it('should parse Thu with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-11 THU', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-11');
+    });
+
+    it('should parse Fri with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-12 fri', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-12');
+    });
+
+    it('should parse Sat with ddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-13 SAT', 'YYYY-MM-DD ddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-13');
+    });
+
+    it('should parse Sunday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-07 SUNDAY', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-07');
+    });
+
+    it('should parse Monday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-08 monday', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-08');
+    });
+
+    it('should parse Tuesday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-09 TUESDAY', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-09');
+    });
+
+    it('should parse Wednesday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-10 wednesday', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-10');
+    });
+
+    it('should parse Thursday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-11 THURSDAY', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-11');
+    });
+
+    it('should parse Friday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-12 friday', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-12');
+    });
+
+    it('should parse Saturday with dddd ignoring case', () => {
+        const actual = parseDateTimeFromString('2024-01-13 SATURDAY', 'YYYY-MM-DD dddd', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-13');
+    });
+
+    it('should reject a minimum weekday for a short weekday token', () => {
+        expect(parseDateTimeFromString('2024-01-01 Mo', 'YYYY-MM-DD ddd', options)).toBeUndefined();
+    });
+
+    it('should reject a short weekday for a minimum weekday token', () => {
+        expect(parseDateTimeFromString('2024-01-01 Mon', 'YYYY-MM-DD dd', options)).toBeUndefined();
+    });
+
+    it('should reject a long weekday for a short weekday token', () => {
+        expect(parseDateTimeFromString('2024-01-01 Monday', 'YYYY-MM-DD ddd', options)).toBeUndefined();
+    });
+
+    it('should reject a short weekday for a long weekday token', () => {
+        expect(parseDateTimeFromString('2024-01-01 Mon', 'YYYY-MM-DD dddd', options)).toBeUndefined();
+    });
+
+    it('should reject an unknown minimum weekday', () => {
+        expect(parseDateTimeFromString('2024-01-01 a', 'YYYY-MM-DD dd', options)).toBeUndefined();
+    });
+
+    it('should reject an unknown short weekday', () => {
+        expect(parseDateTimeFromString('2024-01-01 a', 'YYYY-MM-DD ddd', options)).toBeUndefined();
+    });
+
+    it('should reject an unknown long weekday', () => {
+        expect(parseDateTimeFromString('2024-01-01 a', 'YYYY-MM-DD dddd', options)).toBeUndefined();
+    });
+
+    it('should parse a weekday explicitly defined in the locale', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.weekdaysShort = () => '周日_周一_周二_周三_周四_周五_周六'.split('_');
+        const actual = parseDateTimeFromString('2024-02-29 周四', 'YYYY-MM-DD ddd', { ...options, localeData: localeData });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should reject an unconfigured weekday alias', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.weekdaysShort = () => '周日_周一_周二_周三_周四_周五_周六'.split('_');
+
+        expect(parseDateTimeFromString('2024-02-29 Thu', 'YYYY-MM-DD ddd', { ...options, localeData: localeData })).toBeUndefined();
+    });
+
+    it('should parse bracketed token characters', () => {
+        const actual = parseDateTimeFromString('2024-02-29 MM', 'YYYY-MM-DD [MM]', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should parse an unmatched opening bracket as a literal', () => {
+        const actual = parseDateTimeFromString('2024[', 'YYYY[', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should parse an opening bracket before bracketed text', () => {
+        const actual = parseDateTimeFromString('2024[x', 'YYYY[[x]', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should retain a trailing closing bracket in literal text', () => {
+        const actual = parseDateTimeFromString('2024aM]', 'YYYY[a]M]', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should retain a backslash in bracketed literal text', () => {
+        const actual = parseDateTimeFromString('2024 x\\y', 'YYYY [x\\y]', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-01');
+    });
+
+    it('should parse a trailing backslash as literal text', () => {
+        const actual = parseDateTimeFromString('2024\\', 'YYYY\\', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-01');
+    });
+
+    it('should reject backslash escaped token characters', () => {
+        expect(parseDateTimeFromString('2024-02-29 M', 'YYYY-MM-DD \\M', options)).toBeUndefined();
+    });
+
+    it('should reject backslash escaped multi character tokens', () => {
+        expect(parseDateTimeFromString('2024-02-29 MM', 'YYYY-MM-DD \\MM', options)).toBeUndefined();
+    });
+
+    it('should reject a missing backslash in bracketed literal text', () => {
+        expect(parseDateTimeFromString('2024 xy', 'YYYY [x\\y]', options)).toBeUndefined();
+    });
+
+    it('should reject a nested opening bracket', () => {
+        const actual = parseDateTimeFromString('2024-02-29 [', 'YYYY-MM-DD [[]', options);
+
+        expect(actual).toBeUndefined();
+    });
+
+    it('should reject a literal with the wrong case', () => {
+        expect(parseDateTimeFromString('2024-02-29t14:30:05', 'YYYY-MM-DDTHH:mm:ss', options)).toBeUndefined();
+    });
+
+    it('should reject a bracketed literal with the wrong case', () => {
+        expect(parseDateTimeFromString('2024-02-29 at', 'YYYY-MM-DD [AT]', options)).toBeUndefined();
+    });
+
+    it('should reject leading whitespace', () => {
+        expect(parseDateTimeFromString(' 2024-02-29', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject trailing whitespace', () => {
+        expect(parseDateTimeFromString('2024-02-29 ', 'YYYY-MM-DD', options)).toBeUndefined();
+    });
+
+    it('should reject an empty bracketed literal', () => {
+        expect(parseDateTimeFromString('2024', 'YYYY[]', options)).toBeUndefined();
+    });
+
+    it('should reject a missing literal backslash before a token', () => {
+        expect(parseDateTimeFromString('2024-02-29 X', 'YYYY-MM-DD \\M', options)).toBeUndefined();
+    });
+
+    it('should normalize a negative zero timezone', () => {
+        const actual = parseDateTimeFromString('2024-01-01-00:00', 'YYYY-MM-DDZ', options);
+
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+        expect(actual?.format('Z', options)).toBe('+00:00');
+    });
+
+    it('should parse an hours only timezone', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30+08', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(480);
+    });
+
+    it('should parse a compact timezone', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30+0545', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(345);
+    });
+
+    it('should retain a negative timezone offset smaller than sixteen minutes', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30-00:15', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-15);
+        expect(actual?.getUnixTime()).toBe(1709217900);
+    });
+
+    it('should parse a compact negative timezone offset smaller than sixteen minutes', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30-0015', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-15);
+        expect(actual?.getUnixTime()).toBe(1709217900);
+    });
+
+    it('should parse the maximum positive timezone', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30+14:00', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(840);
+    });
+
+    it('should parse the maximum timezone offset at twelve thirty', () => {
+        const actual = parseDateTimeFromString('2024-02-29 12:30+14:00', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(12);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(840);
+    });
+
+    it('should parse the minimum negative timezone', () => {
+        const actual = parseDateTimeFromString('2024-02-29 14:30-12:00', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-720);
+    });
+
+    it('should parse the minimum timezone offset at twelve thirty', () => {
+        const actual = parseDateTimeFromString('2024-02-29 12:30-12:00', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(2);
+        expect(actual?.getGregorianCalendarDay()).toBe(29);
+        expect(actual?.getHour()).toBe(12);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-720);
+    });
+
+    it('should reject a positive offset beyond fourteen hours', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:30+14:01', 'YYYY-MM-DD HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should reject a negative offset beyond twelve hours', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:30-12:01', 'YYYY-MM-DD HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should reject a one digit time zone hour', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:30+8', 'YYYY-MM-DD HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should reject a time zone with a colon but no minutes', () => {
+        expect(parseDateTimeFromString('2024-02-29 14:30+08:', 'YYYY-MM-DD HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should match the weekday before applying the timezone offset', () => {
+        const actual = parseDateTimeFromString('Mon 2024-01-01 03:59 +12:00', 'ddd YYYY-MM-DD HH:mm Z', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(59);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(720);
+    });
+
+    it('should reject the UTC weekday when the local weekday differs', () => {
+        expect(parseDateTimeFromString('Sun 2024-01-01 03:59 +12:00', 'ddd YYYY-MM-DD HH:mm Z', options)).toBeUndefined();
+    });
+
+    it('should reject an invalid leap day with an explicit offset', () => {
+        expect(parseDateTimeFromString('2023-02-29+12:00', 'YYYY-MM-DDZ', options)).toBeUndefined();
+    });
+
+    it('should reject a minute overflow with an explicit offset', () => {
+        expect(parseDateTimeFromString('12:60+08:00', 'HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should reject nonzero minutes at hour 24 with an explicit offset', () => {
+        expect(parseDateTimeFromString('24:01+08:00', 'HH:mmZ', options)).toBeUndefined();
+    });
+
+    it('should apply a positive timezone at the start of 1200', () => {
+        const actual = parseDateTimeFromString('1200-01-01 00:00:00+01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('1200-01-01');
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(60);
+        expect(actual?.getUnixTime()).toBe(-24298880400);
+    });
+
+    it('should apply a negative timezone at the start of 1200', () => {
+        const actual = parseDateTimeFromString('1200-01-01 00:00:00-01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('1200-01-01');
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-60);
+        expect(actual?.getUnixTime()).toBe(-24298873200);
+    });
+
+    it('should apply a positive timezone at the start of 1970', () => {
+        const actual = parseDateTimeFromString('1970-01-01 00:00:00+01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getUnixTime()).toBe(-3600);
+    });
+
+    it('should apply a negative timezone at the start of 1970', () => {
+        const actual = parseDateTimeFromString('1970-01-01 00:00:00-01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getUnixTime()).toBe(3600);
+    });
+
+    it('should apply a positive timezone at the start of 2000', () => {
+        const actual = parseDateTimeFromString('2000-01-01 00:00:00+01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getUnixTime()).toBe(946681200);
+    });
+
+    it('should apply a negative timezone at the start of 2000', () => {
+        const actual = parseDateTimeFromString('2000-01-01 00:00:00-01:00', 'YYYY-MM-DD HH:mm:ssZ', options);
+
+        expect(actual?.getUnixTime()).toBe(946688400);
+    });
+
+    it('should roll midnight into the next year with an explicit offset', () => {
+        const actual = parseDateTimeFromString('2024-12-31 24:00-03:30', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2025-01-01');
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-210);
+    });
+
+    it('should preserve the explicit offset time during a daylight saving gap in the default timezone', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 02:30+08:00', 'YYYY-MM-DD HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-10');
+        expect(actual?.getHour()).toBe(2);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(480);
+    });
+
+    it('should default a time to today in the UTC default timezone', () => {
+        const actual = parseDateTimeFromString('14:30:05', 'HH:mm:ss', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(5);
+        expect(actual?.getGregorianCalendarDay()).toBe(15);
+        expect(actual?.getHour()).toBe(14);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(5);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should default a time to today in the Moment default timezone', () => {
+        vi.setSystemTime(new Date('2024-01-01T23:30:00Z'));
+        moment.tz.setDefault('Asia/Shanghai');
+        const actual = parseDateTimeFromString('01:00', 'HH:mm', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(2);
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(480);
+    });
+
+    it('should default a UTC time to the current date in the default timezone', () => {
+        vi.setSystemTime(new Date('2024-01-01T23:30:00Z'));
+        moment.tz.setDefault('Asia/Shanghai');
+        const actual = parseDateTimeFromString('01:00Z', 'HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(2);
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+    });
+
+    it('should default a UTC time to the previous date in the default timezone', () => {
+        vi.setSystemTime(new Date('2024-01-01T00:30:00Z'));
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('01:00Z', 'HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2023-12-31');
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(0);
+        expect(actual?.getUnixTime()).toBe(1703984400);
+    });
+
+    it('should default to the current date in the default timezone with a positive explicit offset', () => {
+        vi.setSystemTime(new Date('2024-01-01T23:30:45Z'));
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('01:00+12:00', 'HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-01');
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(720);
+    });
+
+    it('should default to the current date in the default timezone with a negative explicit offset', () => {
+        vi.setSystemTime(new Date('2024-01-01T00:30:45Z'));
+        moment.tz.setDefault('Asia/Shanghai');
+        const actual = parseDateTimeFromString('23:00-12:00', 'HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-01');
+        expect(actual?.getHour()).toBe(23);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-720);
+    });
+
+    it('should roll a timezone time at hour 24 from the current date in the default timezone', () => {
+        vi.setSystemTime(new Date('2024-01-01T23:30:45Z'));
+        const actual = parseDateTimeFromString('24:00+12:00', 'HH:mmZ', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-01-02');
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(720);
+    });
+
+    it('should preserve the last second before a daylight saving gap', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 01:59:59', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(59);
+        expect(actual?.getSecond()).toBe(59);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-300);
+    });
+
+    it('should advance the first second of a daylight saving gap', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 02:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should advance a nonexistent time past a daylight saving gap', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 02:30', 'YYYY-MM-DD HH:mm', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(10);
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should advance the last second of a daylight saving gap', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 02:59:59', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(59);
+        expect(actual?.getSecond()).toBe(59);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should preserve the first second after a daylight saving gap', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-03-10 03:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(3);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should move a nonexistent time backward when configured', () => {
+        const originalMoveInvalidForward = moment.tz.moveInvalidForward;
+        moment.tz.moveInvalidForward = false;
+        moment.tz.setDefault('America/New_York');
+
+        try {
+            const actual = parseDateTimeFromString('2024-03-10 02:30', 'YYYY-MM-DD HH:mm', options);
+
+            expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-10');
+            expect(actual?.getHour()).toBe(1);
+            expect(actual?.getMinute()).toBe(30);
+            expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-300);
+        } finally {
+            moment.tz.moveInvalidForward = originalMoveInvalidForward;
+        }
+    });
+
+    it('should preserve the last second before a repeated daylight saving hour', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-11-03 00:59:59', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(59);
+        expect(actual?.getSecond()).toBe(59);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should use the earlier offset at the start of a repeated daylight saving hour', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-11-03 01:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should use the earlier offset when parsing a repeated daylight saving time', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-11-03 01:30', 'YYYY-MM-DD HH:mm', options);
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(11);
+        expect(actual?.getGregorianCalendarDay()).toBe(3);
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should use the earlier offset at the end of a repeated daylight saving hour', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-11-03 01:59:59', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(1);
+        expect(actual?.getMinute()).toBe(59);
+        expect(actual?.getSecond()).toBe(59);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-240);
+    });
+
+    it('should preserve the first second after a repeated daylight saving hour', () => {
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('2024-11-03 02:00:00', 'YYYY-MM-DD HH:mm:ss', options);
+
+        expect(actual?.getHour()).toBe(2);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-300);
+    });
+
+    it('should use the later offset for a repeated daylight saving time when configured', () => {
+        const originalMoveAmbiguousForward = moment.tz.moveAmbiguousForward;
+        moment.tz.moveAmbiguousForward = true;
+        moment.tz.setDefault('America/New_York');
+
+        try {
+            const actual = parseDateTimeFromString('2024-11-03 01:30', 'YYYY-MM-DD HH:mm', options);
+
+            expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-11-03');
+            expect(actual?.getHour()).toBe(1);
+            expect(actual?.getMinute()).toBe(30);
+            expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-300);
+        } finally {
+            moment.tz.moveAmbiguousForward = originalMoveAmbiguousForward;
+        }
+    });
+
+    it('should advance a skipped date in Apia to the following Saturday', () => {
+        moment.tz.setDefault('Pacific/Apia');
+        const actual = parseDateTimeFromString('2011-12-30 12:00', 'YYYY-MM-DD HH:mm', options);
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2011-12-31');
+        expect(actual?.getHour()).toBe(12);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getWeekDay()).toBe(WeekDay.Saturday);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(840);
+    });
+
+    it('should default a Buddhist year to January first', () => {
+        const actual = parseDateTimeFromString('2567', 'YYYY', { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should parse a two digit Buddhist year in the current century', () => {
+        const actual = parseDateTimeFromString('67', 'YY', { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(1);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should use the local Buddhist century for a short year with an explicit offset', () => {
+        vi.setSystemTime(new Date(2057, 0, 1, 0, 30));
+        const actual = parseDateTimeFromString('00 +08:00', 'YY Z', { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2057-01-01');
+    });
+
+    it('should roll over midnight on a Buddhist leap day', () => {
+        const actual = parseDateTimeFromString('2567-02-29 24:00', 'YYYY-MM-DD HH:mm', { ...options, calendarType: CalendarType.Buddhist });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(1);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should reject a Buddhist month without a year', () => {
+        expect(parseDateTimeFromString('02', 'MM', { ...options, calendarType: CalendarType.Buddhist })).toBeUndefined();
+    });
+
+    it('should use the Moment default date for a time without Persian date fields', () => {
+        vi.setSystemTime(new Date('2024-01-01T02:00:00Z'));
+        moment.tz.setDefault('America/New_York');
+        const actual = parseDateTimeFromString('10:30', 'HH:mm', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2023-12-31');
+        expect(actual?.getHour()).toBe(10);
+        expect(actual?.getMinute()).toBe(30);
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(-300);
+    });
+
+    it('should default a Persian year to its first day', () => {
+        const actual = parseDateTimeFromString('1403', 'YYYY', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(20);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should parse a two digit Persian year in the current century', () => {
+        const actual = parseDateTimeFromString('03', 'YY', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(20);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should use the local Persian century for a short year with an explicit offset', () => {
+        vi.setSystemTime(new Date(2021, 2, 21, 0, 30));
+        const actual = parseDateTimeFromString('00 +08:00', 'YY Z', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2021-03-21');
+    });
+
+    it('should parse a Persian abbreviated month name', () => {
+        const actual = parseDateTimeFromString('1 فرو 1403', 'D MMM YYYY', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-20');
+    });
+
+    it('should roll over midnight at the Persian year boundary', () => {
+        const actual = parseDateTimeFromString('1402-12-29 24:00', 'YYYY-MM-DD HH:mm', { ...options, calendarType: CalendarType.Persian });
+
+        expect(actual?.getGregorianCalendarYear()).toBe(2024);
+        expect(actual?.getGregorianCalendarMonth()).toBe(3);
+        expect(actual?.getGregorianCalendarDay()).toBe(20);
+        expect(actual?.getHour()).toBe(0);
+        expect(actual?.getMinute()).toBe(0);
+        expect(actual?.getSecond()).toBe(0);
+    });
+
+    it('should reject a Persian month without a year', () => {
+        expect(parseDateTimeFromString('01', 'MM', { ...options, calendarType: CalendarType.Persian })).toBeUndefined();
+    });
+
+    it('should reject a Persian month without a year even with an explicit offset', () => {
+        expect(parseDateTimeFromString('01 +12:00', 'MM Z', { ...options, calendarType: CalendarType.Persian })).toBeUndefined();
+    });
+
+    it('should reject a Persian day without a month', () => {
+        expect(parseDateTimeFromString('01', 'DD', { ...options, calendarType: CalendarType.Persian })).toBeUndefined();
+    });
+
+    it('should reject the unsupported Chinese calendar', () => {
+        expect(parseDateTimeFromString('2024-02-29', 'YYYY-MM-DD', { ...options, calendarType: CalendarType.Chinese })).toBeUndefined();
+    });
+
+    it('should round trip long month and weekday names with twelve hour time and a timezone', () => {
+        const date = parseDateTimeFromUnixTime(toUnixTime('2024-02-29 14:30:05', 'UTC'));
+        const format = 'dddd, D MMMM YYYY hh:mm:ss A Z';
+        const formatted = date.format(format, options);
+        const actual = parseDateTimeFromString(formatted, format, options);
+
+        expect(formatted).toBe('Thursday, 29 February 2024 02:30:05 PM +00:00');
+        expect(actual?.getUnixTime()).toBe(date.getUnixTime());
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(date.getTimezoneUtcOffsetMinutes());
+    });
+
+    it('should round trip short month and weekday names with twenty four hour time and a timezone', () => {
+        const date = parseDateTimeFromUnixTime(toUnixTime('2024-02-29 14:30:05', 'UTC'));
+        const format = 'ddd, DD MMM YYYY HH:mm:ss Z';
+        const formatted = date.format(format, options);
+        const actual = parseDateTimeFromString(formatted, format, options);
+
+        expect(formatted).toBe('Thu, 29 Feb 2024 14:30:05 +00:00');
+        expect(actual?.getUnixTime()).toBe(date.getUnixTime());
+        expect(actual?.getTimezoneUtcOffsetMinutes()).toBe(date.getTimezoneUtcOffsetMinutes());
+    });
+
+    it('should round trip a configured Chinese morning with date and time literals', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const localizedOptions = { ...options, localeData: localeData };
+        const date = parseDateTimeFromUnixTime(toUnixTime('2024-02-29 00:05:06', 'UTC'));
+        const format = 'YYYY年M月D日 A h时m分s秒';
+        const formatted = date.format(format, localizedOptions);
+        const actual = parseDateTimeFromString(formatted, format, localizedOptions);
+
+        expect(formatted).toBe('2024年2月29日 上午 12时5分6秒');
+        expect(actual?.getUnixTime()).toBe(date.getUnixTime());
+    });
+
+    it('should round trip a configured Chinese afternoon with date and time literals', () => {
+        const localeData = Object.create(options.localeData);
+        localeData.meridiem = (hour: number) => hour < 12 ? '上午' : '下午';
+        const localizedOptions = { ...options, localeData: localeData };
+        const date = parseDateTimeFromUnixTime(toUnixTime('2024-02-29 12:05:06', 'UTC'));
+        const format = 'YYYY年M月D日 A h时m分s秒';
+        const formatted = date.format(format, localizedOptions);
+        const actual = parseDateTimeFromString(formatted, format, localizedOptions);
+
+        expect(formatted).toBe('2024年2月29日 下午 12时5分6秒');
+        expect(actual?.getUnixTime()).toBe(date.getUnixTime());
+    });
+
 });
 
 describe('DateTime.getDayDifference', () => {
@@ -656,7 +3302,7 @@ describe('getShiftedDateRange', () => {
             });
         });
 
-        it('should shift a full year starting in the middle of a month by two years', () => {
+        it('should shift a mid-month full year by two years in both directions', () => {
             const minTime = toUnixTime('2024-03-15 00:00:00', timezone);
             const maxTime = toUnixTime('2025-03-14 23:59:59', timezone);
 
@@ -686,7 +3332,7 @@ describe('getShiftedDateRange', () => {
             });
         });
 
-        it('should shift one full year which does not start at the beginning of a month', () => {
+        it('should shift a mid-month full year by one year in both directions', () => {
             const minTime = toUnixTime('2024-03-15 00:00:00', timezone);
             const maxTime = toUnixTime('2025-03-14 23:59:59', timezone);
 
@@ -1518,13 +4164,20 @@ describe('getShiftedDateRange', () => {
 
 describe('getAllBillingCyclesStartAndEndUnixTimes', () => {
     const timezone = 'Europe/Berlin';
+    const options: DateTimeFormatOptions = {
+        numeralSystem: NumeralSystem.WesternArabicNumerals,
+        calendarType: CalendarType.Gregorian,
+        localeData: moment.localeData('en'),
+        chineseCalendarLocaleData: chineseCalendarLocaleData,
+        persianCalendarLocaleData: persianCalendarLocaleData
+    };
 
     function getCycles(startTime: string, endTime: string, statementDate: number): string[][] {
         return getAllBillingCyclesStartAndEndUnixTimes(toUnixTime(startTime, timezone), toUnixTime(endTime, timezone), statementDate)
             .map(cycle => [
                 `${cycle.year}-${cycle.month0base + 1}`,
-                moment.unix(cycle.minUnixTime).tz(timezone).format('YYYY-MM-DD HH:mm:ss'),
-                moment.unix(cycle.maxUnixTime).tz(timezone).format('YYYY-MM-DD HH:mm:ss')
+                parseDateTimeFromUnixTime(cycle.minUnixTime).setTimezoneByIANATimeZoneName(timezone).format('YYYY-MM-DD HH:mm:ss', options),
+                parseDateTimeFromUnixTime(cycle.maxUnixTime).setTimezoneByIANATimeZoneName(timezone).format('YYYY-MM-DD HH:mm:ss', options)
             ]);
     }
 
@@ -1557,7 +4210,12 @@ describe('getAllBillingCyclesStartAndEndUnixTimes', () => {
         expect(cycles.length).toBe(13);
 
         for (let i = 0; i < cycles.length; i++) {
-            expect(moment.unix(cycles[i]!.maxUnixTime).tz(timezone).format('DD HH:mm:ss')).toBe('28 23:59:59');
+            const date = parseDateTimeFromUnixTime(cycles[i]!.maxUnixTime).setTimezoneByIANATimeZoneName(timezone);
+
+            expect(date.getGregorianCalendarDay()).toBe(28);
+            expect(date.getHour()).toBe(23);
+            expect(date.getMinute()).toBe(59);
+            expect(date.getSecond()).toBe(59);
 
             if (i > 0) {
                 expect(cycles[i]!.minUnixTime).toBe(cycles[i - 1]!.maxUnixTime + 1);

@@ -31,7 +31,7 @@ import { useOverviewStore } from '@/stores/overview.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
 
 import type { BigDecimal } from '@/core/numeral.ts';
-import { DateRange, KnownDateTimeFormat } from '@/core/datetime.ts';
+import { DateRange } from '@/core/datetime.ts';
 import {
     type CalendarChartSourceDataItem,
     ChartValueType,
@@ -41,7 +41,6 @@ import { TransactionType } from '@/core/transaction.ts';
 
 import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
 import {
-    parseDateTimeFromKnownDateTimeFormat,
     getUnixTimeBeforeUnixTime,
     getUnixTimeAfterUnixTime
 } from '@/lib/datetime.ts';
@@ -63,7 +62,7 @@ const props = defineProps<{
 
 const router = useRouter();
 
-const { tt } = useI18n();
+const { tt, parseDateTimeFromDefaultDate } = useI18n();
 
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
@@ -80,7 +79,7 @@ const items = computed<CalendarChartSourceDataItem[]>(() => {
     const result: CalendarChartSourceDataItem[] = [];
 
     for (const dailyItem of overviewStore.transactionDailyAmountsData) {
-        const dateTime = parseDateTimeFromKnownDateTimeFormat(dailyItem.date, KnownDateTimeFormat.DefaultDate);
+        const dateTime = parseDateTimeFromDefaultDate(dailyItem.date);
 
         if (!dateTime || dateTime.getUnixTime() < startTime.value) {
             continue;
@@ -116,7 +115,7 @@ const items = computed<CalendarChartSourceDataItem[]>(() => {
 });
 
 function clickDate(date: string): void {
-    const dateTime = parseDateTimeFromKnownDateTimeFormat(date, KnownDateTimeFormat.DefaultDate);
+    const dateTime = parseDateTimeFromDefaultDate(date);
 
     if (!dateTime) {
         return;

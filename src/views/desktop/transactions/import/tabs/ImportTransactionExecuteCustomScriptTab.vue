@@ -60,9 +60,7 @@ import {
 } from '@/lib/common.ts';
 import {
     getTimezoneOffsetMinutes,
-    getBrowserTimezoneName,
-    parseDateTimeFromKnownDateTimeFormat,
-    parseDateTimeFromString
+    getBrowserTimezoneName
 } from '@/lib/datetime.ts';
 import {
     openTextFileContent,
@@ -102,6 +100,8 @@ const props = defineProps<{
 
 const {
     tt,
+    parseDateTimeFromDefaultDateTime,
+    parseDateTimeFromCustomFormat,
     formatDateTimeToGregorianDefaultDateTime,
     formatNumberToLocalizedNumerals,
     getLocalizedImportTransactionCustomSampleScript
@@ -353,7 +353,7 @@ function onMessage(event: MessageEvent<SandboxResponse>): void {
 
             if (isString(item['time'])) {
                 time = String(item['time']);
-                const dateTime = parseDateTimeFromKnownDateTimeFormat(time, KnownDateTimeFormat.DefaultDateTime);
+                const dateTime = parseDateTimeFromDefaultDateTime(time);
 
                 if (dateTime && KnownDateTimeFormat.DefaultDateTime.isValid(time)) {
                     unixTime = dateTime.getUnixTime();
@@ -361,7 +361,7 @@ function onMessage(event: MessageEvent<SandboxResponse>): void {
             } else if (isObject(item['time']) && isDefined((item['time'] as Record<string, unknown>)['dateTime']) && isDefined((item['time'] as Record<string, unknown>)['format'])) {
                 const originalDateTime = String((item['time'] as Record<string, unknown>)['dateTime']);
                 const format = String((item['time'] as Record<string, unknown>)['format']);
-                const dateTime = parseDateTimeFromString(originalDateTime, format);
+                const dateTime = parseDateTimeFromCustomFormat(originalDateTime, format);
 
                 if (dateTime) {
                     time = formatDateTimeToGregorianDefaultDateTime(dateTime);

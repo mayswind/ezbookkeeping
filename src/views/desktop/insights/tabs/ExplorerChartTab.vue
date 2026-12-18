@@ -322,7 +322,7 @@ import type { InsightsExplorer } from '@/models/explorer.ts';
 
 import { isDefined, isString, isNumber, findNameByValue } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
-import { getCurrentDateTime, parseDateTimeFromString } from '@/lib/datetime.ts';
+import { getCurrentDateTime } from '@/lib/datetime.ts';
 import { sortStatisticsItems } from '@/lib/statistics.ts';
 
 type AxisChartType = InstanceType<typeof AxisChart>;
@@ -380,6 +380,7 @@ const {
     getWeekdayLongName,
     getQuarterName,
     getCurrencyName,
+    parseDateTimeFromCustomFormat,
     formatDateTimeToShortDateTime,
     formatDateTimeToShortDate,
     formatDateTimeToShortTime,
@@ -584,14 +585,14 @@ const axisChartCategoryIndexYoYMap = computed<Record<number, number>>(() => {
         const dimension = currentExploration.value.categoryDimension;
 
         if (dimension === TransactionExplorerDataDimension.DateTimeByYearMonthDay.value) {
-            const dateTime = parseDateTimeFromString(name, dimessionType);
+            const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
 
             if (dateTime) {
                 dateKeyToIndex[dateTime.getGregorianCalendarYearDashMonthDashDay()] = categoryIndex;
                 dateKeyToPreviousYearDateKey[dateTime.getGregorianCalendarYearDashMonthDashDay()] = dateTime.add(-1, 'years').getGregorianCalendarYearDashMonthDashDay();
             }
         } else if (dimension === TransactionExplorerDataDimension.DateTimeByYearMonth.value) {
-            const dateTime = parseDateTimeFromString(name, dimessionType);
+            const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
 
             if (dateTime) {
                 dateKeyToIndex[dateTime.getGregorianCalendarYearDashMonth()] = categoryIndex;
@@ -778,23 +779,23 @@ function getCategoriedDataDisplayName(info: CategoriedInfo | SeriesInfo): string
 
     // convert the name to formatted date time if needed
     if (dimession === TransactionExplorerDataDimension.DateTime) {
-        const dateTime = parseDateTimeFromString(name, dimessionType);
+        const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
         displayName = dateTime ? formatDateTimeToShortDateTime(dateTime) : tt('Unknown');
     } else if (dimession === TransactionExplorerDataDimension.DateTimeByYearMonthDay) {
-        const dateTime = parseDateTimeFromString(name, dimessionType);
+        const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
         displayName = dateTime ? formatDateTimeToShortDate(dateTime) : tt('Unknown');
     } else if (dimession === TransactionExplorerDataDimension.DateTimeByYearMonth) {
-        const dateTime = parseDateTimeFromString(name, dimessionType);
+        const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
         displayName = dateTime ? formatDateTimeToGregorianLikeShortYearMonth(dateTime) : tt('Unknown');
     } else if (dimession === TransactionExplorerDataDimension.DateTimeByYearQuarter) {
         const parts = name.split('-');
         const year = parts.length === 2 ? parts[0] : '';
         const quarter = parts.length === 2 ? parseInt(parts[1] as string) : 0;
         const quarterLastMonth = quarter * 3;
-        const dateTime = year && quarterLastMonth ? parseDateTimeFromString(`${year}-${quarterLastMonth.toString(10).padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)}`, TransactionExplorerDimensionType.YearMonth) : undefined;
+        const dateTime = year && quarterLastMonth ? parseDateTimeFromCustomFormat(`${year}-${quarterLastMonth.toString(10).padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)}`, TransactionExplorerDimensionType.YearMonth) : undefined;
         displayName = dateTime ? formatDateTimeToGregorianLikeYearQuarter(dateTime) : tt('Unknown');
     } else if (dimession === TransactionExplorerDataDimension.DateTimeByYear) {
-        const dateTime = parseDateTimeFromString(name, dimessionType);
+        const dateTime = parseDateTimeFromCustomFormat(name, dimessionType);
         displayName = dateTime ? formatDateTimeToGregorianLikeShortYear(dateTime) : tt('Unknown');
     } else if (dimession === TransactionExplorerDataDimension.DateTimeByFiscalYear) {
         displayName = formatGregorianYearToGregorianLikeFiscalYear(parseInt(name));

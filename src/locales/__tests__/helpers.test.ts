@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createI18n, useI18n as useVueI18n } from 'vue-i18n';
 
 import { useI18n } from '@/locales/helpers.ts';
 
 import { NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
-import { DateRange } from '@/core/datetime.ts';
+import { DateRange, KnownDateTimeFormat } from '@/core/datetime.ts';
 import { CalendarType } from '@/core/calendar.ts';
 
 import ar from '@/locales/ar.json';
@@ -18,7 +18,10 @@ import uk from '@/locales/uk.json';
 import zhHans from '@/locales/zh_Hans.json';
 
 vi.mock('vue-i18n', { spy: true });
-vi.mock('@/lib/settings.ts', () => ({ getAllLanguageMessagesCache: () => [] }));
+vi.mock('@/lib/settings.ts', () => ({
+    getAllLanguageMessagesCache: () => [],
+    getLanguageMessagesFromCacheEntries: () => undefined
+}));
 vi.mock('@/lib/services.ts', () => ({ default: {} }));
 vi.mock('@/stores/setting.ts', () => ({ useSettingsStore: () => ({}) }));
 vi.mock('@/stores/exchangeRates.ts', () => ({ useExchangeRatesStore: () => ({}) }));
@@ -244,5 +247,99 @@ describe('month names', () => {
             'فرو', 'ارد', 'خرد', 'تیر', 'مرد', 'شهر',
             'مهر', 'آبا', 'آذر', 'دی', 'بهم', 'اسف'
         ]);
+    });
+});
+
+describe('date time parsing', () => {
+    afterEach(() => {
+        const { formatter } = createFormatter('en');
+        formatter.setTimeZone('');
+    });
+
+    it('should use the application timezone for a default date time', () => {
+        const { formatter } = createFormatter('en');
+        formatter.setTimeZone('Asia/Shanghai');
+        const date = formatter.parseDateTimeFromDefaultDateTime('2024-01-01 08:00:00');
+
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(480);
+        expect(date?.getUnixTime()).toBe(1704067200);
+    });
+
+    it('should prefer an explicit offset over the application timezone', () => {
+        const { formatter } = createFormatter('en');
+        formatter.setTimeZone('Asia/Shanghai');
+        const date = formatter.parseDateTimeFromCustomFormat('2024-01-01 01:00+01:00', 'YYYY-MM-DD HH:mmZ');
+
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(60);
+        expect(date?.getUnixTime()).toBe(1704067200);
+    });
+
+    it('should use the updated application timezone for a time without an offset', () => {
+        const { formatter } = createFormatter('en');
+        formatter.setTimeZone('UTC');
+        formatter.setTimeZone('Asia/Shanghai');
+        const date = formatter.parseDateTimeFromCustomFormat('01:00', 'HH:mm');
+
+        expect(date?.getHour()).toBe(1);
+        expect(date?.getTimezoneUtcOffsetMinutes()).toBe(480);
+    });
+
+    it('should default known formats to the Gregorian calendar', () => {
+        const { formatter } = createFormatter('en');
+        const date = formatter.parseDateTimeFromKnownDateTimeFormat('2567-03-01', KnownDateTimeFormat.DefaultDate);
+
+        expect(date?.getGregorianCalendarYearDashMonthDashDay()).toBe('2567-03-01');
+    });
+
+    it('should use the requested calendar for known formats', () => {
+        const { formatter } = createFormatter('en');
+        const date = formatter.parseDateTimeFromKnownDateTimeFormat('2567-02-29', KnownDateTimeFormat.DefaultDate, CalendarType.Buddhist);
+
+        expect(date?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should parse a default date without requiring a format argument', () => {
+        const { formatter } = createFormatter('en');
+
+        expect(formatter.parseDateTimeFromDefaultDate('2024-02-29')?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should parse a default date time without requiring a format argument', () => {
+        const { formatter } = createFormatter('en');
+        const date = formatter.parseDateTimeFromDefaultDateTime('2024-02-29 14:30:05');
+
+        expect(date?.getHour()).toBe(14);
+        expect(date?.getMinute()).toBe(30);
+        expect(date?.getSecond()).toBe(5);
+    });
+
+    it('should parse a Persian default date with an explicit calendar', () => {
+        const { formatter } = createFormatter('en');
+
+        expect(formatter.parseDateTimeFromDefaultDate('1403-01-01', CalendarType.Persian)?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-20');
+    });
+
+    it('should default a localized long date time to the Gregorian calendar', () => {
+        const { formatter } = createFormatter('zh-Hans');
+
+        expect(formatter.parseDateTimeFromLongDateTime('2024年2月29日 14:30:05')?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should parse a localized long date time with the requested calendar', () => {
+        const { formatter } = createFormatter('zh-Hans');
+
+        expect(formatter.parseDateTimeFromLongDateTime('2567年2月29日 14:30:05', CalendarType.Buddhist)?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-02-29');
+    });
+
+    it('should parse a localized short date time with the requested calendar', () => {
+        const { formatter } = createFormatter('zh-Hans');
+
+        expect(formatter.parseDateTimeFromShortDateTime('1403-1-1 14:30', CalendarType.Persian)?.getGregorianCalendarYearDashMonthDashDay()).toBe('2024-03-20');
+    });
+
+    it('should reject padding that differs from the localized short date format', () => {
+        const { formatter } = createFormatter('zh-Hans');
+
+        expect(formatter.parseDateTimeFromShortDateTime('1403-01-01 14:30', CalendarType.Persian)).toBeUndefined();
     });
 });

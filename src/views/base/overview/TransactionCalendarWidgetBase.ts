@@ -1,11 +1,13 @@
 import { ref, computed } from 'vue';
 
+import { useI18n } from '@/locales/helpers.ts';
+
 import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
 import type { TransactionTotalAmount } from '@/stores/transaction.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
 
-import { DateRange, KnownDateTimeFormat } from '@/core/datetime.ts';
+import { DateRange } from '@/core/datetime.ts';
 import type { TextualYearMonthDay } from '@/core/datetime.ts';
 import { TransactionType, TransactionAmountType } from '@/core/transaction.ts';
 
@@ -14,7 +16,6 @@ import {
     getSameDateTimeWithBrowserTimezone,
     getCurrentDateTime,
     parseDateTimeFromUnixTime,
-    parseDateTimeFromKnownDateTimeFormat,
     getUnixTimeBeforeUnixTime,
     getUnixTimeAfterUnixTime,
     getValidMonthDayOrCurrentDayShortDate
@@ -27,6 +28,8 @@ export interface CommonTransactionCalendarWidgetProps {
 }
 
 export function useTransactionCalendarWidgetBase(props: CommonTransactionCalendarWidgetProps) {
+    const { parseDateTimeFromDefaultDate } = useI18n();
+
     const settingsStore = useSettingsStore();
     const userStore = useUserStore();
     const overviewStore = useOverviewStore();
@@ -46,7 +49,7 @@ export function useTransactionCalendarWidgetBase(props: CommonTransactionCalenda
     const transactionCalendarMaxDate = computed<Date>(() => getLocalDatetimeFromUnixTime(getSameDateTimeWithBrowserTimezone(parseDateTimeFromUnixTime(overviewStore.transactionDataRange.thisMonth.endTime)).getUnixTime()));
 
     function getTransactionListUrl(date: TextualYearMonthDay): string {
-        const dateTime = parseDateTimeFromKnownDateTimeFormat(date, KnownDateTimeFormat.DefaultDate);
+        const dateTime = parseDateTimeFromDefaultDate(date);
 
         if (!dateTime) {
             return '';

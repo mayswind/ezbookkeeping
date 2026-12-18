@@ -116,6 +116,7 @@ import {
     KnownDateTimeFormat
 } from '@/core/datetime.ts';
 import {
+    CalendarType,
     DateDisplayType
 } from '@/core/calendar.ts';
 import { ThemeType } from '@/core/theme.ts';
@@ -132,7 +133,6 @@ import {
     getLocalDatetimeFromUnixTime,
     getSameDateTimeWithBrowserTimezone,
     parseDateTimeFromUnixTimeWithTimezoneOffset,
-    parseDateTimeFromKnownDateTimeFormat,
     getAMOrPM,
     getCombinedDateTimeWithYear,
     getCombinedDateTimeWithMonth,
@@ -175,6 +175,7 @@ const {
     getShortDateFormatOrder,
     parseDateTimeFromLongDateTime,
     parseDateTimeFromShortDateTime,
+    parseDateTimeFromKnownDateTimeFormat,
     formatDateTimeToLongDateTimeParts,
     formatDateTimeToLongDateTime
 } = useI18n();
@@ -500,13 +501,17 @@ function onPaste(event: ClipboardEvent): void {
         return;
     }
 
-    text = text.trim();
+    text = numeralSystem.value.replaceLocalizedDigitsToWesternArabicDigits(text).trim();
 
     const formats = KnownDateTimeFormat.detect(text, longDateFormatOrder.value, shortDateFormatOrder.value);
     let dt: DateTime | undefined = undefined;
 
     if (formats && (formats.length === 1 || (formats.length > 1 && formats[0]!.type === longDateFormatOrder.value && formats[0]!.type === shortDateFormatOrder.value))) {
-        dt = parseDateTimeFromKnownDateTimeFormat(text, formats[0] as KnownDateTimeFormat);
+        dt = parseDateTimeFromKnownDateTimeFormat(text, formats[0] as KnownDateTimeFormat, dateDisplayType.value.calendarType);
+
+        if (!dt && dateDisplayType.value.calendarType !== CalendarType.Gregorian) {
+            dt = parseDateTimeFromKnownDateTimeFormat(text, formats[0] as KnownDateTimeFormat, CalendarType.Gregorian);
+        }
 
         if (dt) {
             dateTime.value = getLocalDatetimeFromUnixTime(getSameDateTimeWithBrowserTimezone(dt).getUnixTime());
@@ -514,14 +519,22 @@ function onPaste(event: ClipboardEvent): void {
         }
     }
 
-    dt = parseDateTimeFromLongDateTime(text);
+    dt = parseDateTimeFromLongDateTime(text, dateDisplayType.value.calendarType);
+
+    if (!dt && dateDisplayType.value.calendarType !== CalendarType.Gregorian) {
+        dt = parseDateTimeFromLongDateTime(text, CalendarType.Gregorian);
+    }
 
     if (dt) {
         dateTime.value = getLocalDatetimeFromUnixTime(getSameDateTimeWithBrowserTimezone(dt).getUnixTime());
         return;
     }
 
-    dt = parseDateTimeFromShortDateTime(text);
+    dt = parseDateTimeFromShortDateTime(text, dateDisplayType.value.calendarType);
+
+    if (!dt && dateDisplayType.value.calendarType !== CalendarType.Gregorian) {
+        dt = parseDateTimeFromShortDateTime(text, CalendarType.Gregorian);
+    }
 
     if (dt) {
         dateTime.value = getLocalDatetimeFromUnixTime(getSameDateTimeWithBrowserTimezone(dt).getUnixTime());

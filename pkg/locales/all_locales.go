@@ -66,6 +66,9 @@ var AllLanguages = map[string]*LocaleInfo{
 	"sl": {
 		Content: sl,
 	},
+	"sv": {
+		Content: sv,
+	},
 	"ta": {
 		Content: ta,
 	},

@@ -148,6 +148,13 @@ export const ALL_LANGUAGES: Record<string, LanguageInfo> = {
         textDirection: TextDirection.LTR,
         loadContent: () => import('./sl.json').then(module => module.default)
     },
+    'sv': {
+        name: 'Swedish',
+        displayName: 'Svenska',
+        alternativeLanguageTag: 'sv-SE',
+        textDirection: TextDirection.LTR,
+        loadContent: () => import('./sv.json').then(module => module.default)
+    },
     'ta': {
         name: 'Tamil',
         displayName: 'தமிழ்',

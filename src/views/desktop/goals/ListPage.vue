@@ -61,8 +61,8 @@
                                         <v-icon :icon="getGoalIcon(item.goal.type)" size="20"/>
                                     </div>
                                     <div class="goal-card-name">
-                                        <h2 class="text-title-medium font-weight-bold text-truncate">{{ item.goal.name }}</h2>
-                                        <p class="text-body-small text-medium-emphasis text-truncate">{{ getGoalSubtitle(item.goal, item.account) }}</p>
+                                        <h2 class="text-title-medium font-weight-bold goal-card-clamp" :title="item.goal.name">{{ item.goal.name }}</h2>
+                                        <p class="text-body-small text-medium-emphasis goal-card-clamp" :title="getGoalSubtitle(item.goal, item.account)">{{ getGoalSubtitle(item.goal, item.account) }}</p>
                                     </div>
                                 </div>
                                 <div class="d-flex align-center ga-1 flex-shrink-0">
@@ -510,6 +510,20 @@ reloadGoals(false);
 .goal-card-title,
 .goal-card-name {
     min-width: 0;
+}
+
+.goal-card-title,
+.goal-card-name {
+    flex: 1 1 auto;
+}
+
+.goal-card-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 .goal-card-icon {

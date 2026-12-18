@@ -59,36 +59,44 @@ function clampToTarget(value: number): number {
     return props.target >= props.current ? Math.min(value, props.target) : value;
 }
 
+const compactNumberFormat = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+
+function formatAxisAmount(value: number): string {
+    return `${props.currency} ${compactNumberFormat.format(value)}`;
+}
+
+// drops the flat run of zero months before the goal's data starts
+function trimLeadingZeros(points: GoalForecastChartPoint[]): GoalForecastChartPoint[] {
+    const firstNonZero = points.findIndex(point => point.value !== 0);
+    return firstNonZero < 0 ? [] : points.slice(firstNonZero);
+}
+
 const chartOptions = computed<object>(() => {
     const colors = theme.current.value.colors;
     const textColor = colors['on-surface'] as string;
     const primaryColor = colors['primary'] as string;
 
-    const minX = props.history.length ? Math.floor(Math.min(...props.history.map(point => point.x), 0)) : 0;
-    let maxX = Math.max(6, props.targetDateX ?? 0, props.forecastX ?? 0);
+    const history = trimLeadingZeros(props.history);
+    const firstX = history.length ? Math.floor(Math.min(...history.map(point => point.x), 0)) : 0;
+    const focusX = Math.max(6, props.targetDateX ?? 0, props.forecastX ?? 0);
+    const maxX = Math.min(Math.ceil(focusX * 1.2 + 2), MAX_FUTURE_MONTHS);
 
-    if (props.band && props.band.low > 0 && props.current < props.target) {
-        maxX = Math.max(maxX, (props.target - props.current) / props.band.low);
-    }
-
-    maxX = Math.min(Math.ceil(maxX + 2), MAX_FUTURE_MONTHS);
-
-    const xRange = maxX - minX;
+    const xRange = maxX - firstX;
     const xInterval = xRange <= 18 ? 3 : (xRange <= 40 ? 6 : 12);
+    const minX = -Math.ceil(-firstX / xInterval) * xInterval; // keeps today on a tick
 
     const series: object[] = [];
-    const allValues: number[] = [props.target, props.current, ...props.history.map(point => point.value)];
+    const allValues: number[] = [props.target, props.current, ...history.map(point => point.value)];
 
     if (props.band && props.current < props.target) {
         const baseData: number[][] = [];
         const rangeData: number[][] = [];
 
         for (let x = 0; x <= maxX; x++) {
-            const low = clampToTarget(props.current + props.band.low * x);
-            const high = clampToTarget(props.current + props.band.high * x);
+            const low = props.current + props.band.low * x;
+            const high = props.current + props.band.high * x;
             baseData.push([x, Math.min(low, high)]);
             rangeData.push([x, Math.abs(high - low)]);
-            allValues.push(low, high);
         }
 
         series.push({
@@ -111,26 +119,42 @@ const chartOptions = computed<object>(() => {
             symbol: 'none',
             silent: true,
             lineStyle: { opacity: 0 },
-            areaStyle: { color: primaryColor, opacity: 0.18 },
+            itemStyle: { color: primaryColor, opacity: 0.35 },
+            areaStyle: { color: primaryColor, opacity: 0.14 },
             tooltip: { show: false }
+        });
+    }
+
+    const markLines: object[] = [{
+        yAxis: props.target,
+        lineStyle: { color: textColor, width: 1, type: 'solid', opacity: 0.7 },
+        label: {
+            position: 'insideStartTop',
+            color: textColor,
+            fontWeight: 600,
+            formatter: () => `Goal ${formatGoalAmount(props.target, props.currency)}`
+        }
+    }];
+
+    if (props.targetDateX !== null && props.targetDateX !== undefined && props.targetDateX <= maxX) {
+        markLines.push({
+            xAxis: props.targetDateX,
+            lineStyle: { color: textColor, width: 1, type: [3, 3], opacity: 0.45 },
+            label: {
+                position: 'insideStartTop',
+                color: textColor,
+                opacity: 0.75,
+                formatter: () => 'Target date'
+            }
         });
     }
 
     series.push({
         id: 'target',
-        name: 'Goal',
         type: 'line',
-        data: [[minX, props.target], [maxX, props.target]],
-        symbol: 'none',
+        data: [],
         silent: true,
-        lineStyle: { color: textColor, width: 1, opacity: 0.8 },
-        itemStyle: { color: textColor },
-        endLabel: {
-            show: true,
-            color: textColor,
-            fontWeight: 600,
-            formatter: () => `Goal ${formatGoalAmount(props.target, props.currency)}`
-        },
+        markLine: { silent: true, symbol: 'none', data: markLines },
         tooltip: { show: false }
     });
 
@@ -143,20 +167,6 @@ const chartOptions = computed<object>(() => {
             symbol: 'none',
             lineStyle: { color: textColor, width: 2, type: [4, 4], opacity: 0.45 },
             itemStyle: { color: textColor }
-        });
-    }
-
-    if (props.targetDateX !== null && props.targetDateX !== undefined && props.targetDateX <= maxX) {
-        series.push({
-            id: 'targetDate',
-            type: 'scatter',
-            data: [[props.targetDateX, props.target]],
-            symbol: 'rect',
-            symbolSize: [2, 14],
-            silent: true,
-            itemStyle: { color: textColor, opacity: 0.6 },
-            label: { show: true, position: 'bottom', color: textColor, opacity: 0.7, formatter: () => 'Target date' },
-            tooltip: { show: false }
         });
     }
 
@@ -213,7 +223,7 @@ const chartOptions = computed<object>(() => {
         id: 'actual',
         name: props.valueName,
         type: 'line',
-        data: [...props.history.map(point => [point.x, point.value]), [0, props.current]],
+        data: [...history.map(point => [point.x, point.value]), [0, props.current]],
         symbol: 'none',
         lineStyle: { color: primaryColor, width: 2.5 },
         itemStyle: { color: primaryColor },
@@ -234,11 +244,11 @@ const chartOptions = computed<object>(() => {
 
     return {
         animation: false,
-        grid: { left: 8, right: 120, top: 48, bottom: 8, containLabel: true },
+        grid: { left: 8, right: 24, top: 64, bottom: 8, containLabel: true },
         legend: {
             top: 0,
             left: 0,
-            data: series.filter(item => (item as { name?: string }).name && (item as { id: string }).id !== 'target').map(item => (item as { name: string }).name),
+            data: series.filter(item => (item as { name?: string }).name).map(item => (item as { name: string }).name),
             textStyle: { color: textColor }
         },
         tooltip: {
@@ -267,15 +277,17 @@ const chartOptions = computed<object>(() => {
             min: minX,
             max: maxX,
             interval: xInterval,
-            axisLabel: { color: textColor, showMinLabel: false, showMaxLabel: false, formatter: (value: number) => getMonthLabel(value, true) },
+            axisLabel: { color: textColor, showMinLabel: true, showMaxLabel: false, formatter: (value: number) => getMonthLabel(value, true) },
             axisLine: { lineStyle: { color: textColor, opacity: 0.3 } },
             splitLine: { show: false }
         },
         yAxis: {
             type: 'value',
             min: minValue < 0 ? undefined : 0,
-            max: (value: { max: number }) => Math.max(value.max, maxValue) * 1.08,
-            axisLabel: { color: textColor, formatter: (value: number) => formatGoalAmount(value, props.currency) },
+            max: maxValue * 1.12,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { color: textColor, formatter: (value: number) => formatAxisAmount(value) },
             splitLine: { lineStyle: { color: textColor, opacity: 0.08 } }
         },
         series: series

@@ -99,6 +99,7 @@ type User struct {
 	Salt                  string `xorm:"VARCHAR(10) NOT NULL"`
 	CustomAvatarType      string `xorm:"VARCHAR(10)"`
 	DefaultAccountId      int64
+	LastUsedAccountId     int64 `xorm:"NOT NULL DEFAULT 0"`
 	UseLastReconciledTime bool
 	TransactionEditScope  TransactionEditScope       `xorm:"TINYINT NOT NULL"`
 	Language              string                     `xorm:"VARCHAR(10)"`
@@ -298,7 +299,7 @@ func (u *User) ToUserBasicInfo(avatarProvider core.UserAvatarProviderType, avata
 		fiscalYearStart = core.FISCAL_YEAR_START_DEFAULT
 	}
 
-	return &UserBasicInfo{
+	info := &UserBasicInfo{
 		Username:              u.Username,
 		Email:                 u.Email,
 		Nickname:              u.Nickname,
@@ -328,6 +329,12 @@ func (u *User) ToUserBasicInfo(avatarProvider core.UserAvatarProviderType, avata
 		IncomeAmountColor:     u.IncomeAmountColor,
 		EmailVerified:         u.EmailVerified,
 	}
+
+	if u.DefaultAccountId == DefaultAccountLastUsed {
+		info.LastUsedAccountId = u.LastUsedAccountId
+	}
+
+	return info
 }
 
 // ToUserProfileResponse returns a user profile view-object according to database model

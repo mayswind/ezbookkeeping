@@ -49,25 +49,6 @@ func (s *TransactionService) GetTotalTransactionCountByUid(c core.Context, uid i
 	return count, err
 }
 
-// GetLastUsedAccountId returns the source account of the last user-created transaction.
-// Use creation order so that entering a backdated transaction also changes the default.
-func (s *TransactionService) GetLastUsedAccountId(c core.Context, uid int64) (int64, error) {
-	if uid <= 0 {
-		return 0, errs.ErrUserIdInvalid
-	}
-
-	transaction := &models.Transaction{}
-	has, err := s.UserDataDB(uid).NewSession(c).Cols("account_id").
-		Where("uid=? AND deleted=? AND scheduled_created=?", uid, false, false).
-		In("type", models.TRANSACTION_DB_TYPE_INCOME, models.TRANSACTION_DB_TYPE_EXPENSE, models.TRANSACTION_DB_TYPE_TRANSFER_OUT).
-		OrderBy("created_unix_time desc, transaction_id desc").Limit(1).Get(transaction)
-	if err != nil || !has {
-		return 0, err
-	}
-
-	return transaction.AccountId, nil
-}
-
 // GetAllTransactions returns all transactions
 func (s *TransactionService) GetAllTransactions(c core.Context, uid int64, pageCount int32, noDuplicated bool) ([]*models.Transaction, error) {
 	maxTransactionTime := utils.GetMaxTransactionTimeFromUnixTime(time.Now().Unix())
@@ -581,7 +562,7 @@ func (s *TransactionService) GetTransactionCount(c core.Context, uid int64, maxT
 }
 
 // CreateTransaction saves a new transaction to database
-func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64) error {
+func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64, rememberAccount bool) error {
 	if transaction.Uid <= 0 {
 		return errs.ErrUserIdInvalid
 	}
@@ -648,12 +629,18 @@ func (s *TransactionService) CreateTransaction(c core.Context, transaction *mode
 	userDataDb := s.UserDataDB(transaction.Uid)
 
 	return userDataDb.DoTransaction(c, func(sess datastore.DatabaseSession) error {
-		return s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel)
+		err := s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel)
+
+		if err != nil || !rememberAccount {
+			return err
+		}
+
+		return s.rememberLastUsedAccount(sess, transaction)
 	})
 }
 
 // BatchCreateTransactions saves new transactions to database
-func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, transactions []*models.Transaction, allTagIds map[int][]int64, processHandler core.TaskProcessUpdateHandler) error {
+func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, transactions []*models.Transaction, allTagIds map[int][]int64, rememberAccount bool, processHandler core.TaskProcessUpdateHandler) error {
 	now := time.Now().Unix()
 	currentProcess := float64(0)
 	processUpdateStep := int(math.Max(100.0, float64(len(transactions)/100.0)))
@@ -776,8 +763,25 @@ func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, 
 			}
 		}
 
+		if rememberAccount && len(transactions) > 0 {
+			return s.rememberLastUsedAccount(sess, transactions[len(transactions)-1])
+		}
+
 		return nil
 	})
+}
+
+// Store the source account in the same database transaction as the new entry.
+func (s *TransactionService) rememberLastUsedAccount(sess datastore.DatabaseSession, transaction *models.Transaction) error {
+	if transaction.ScheduledCreated || transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
+		return nil
+	}
+
+	_, err := sess.ID(transaction.Uid).Cols("last_used_account_id").
+		Where("deleted=? AND default_account_id=? AND last_used_account_id<>?", false, models.DefaultAccountLastUsed, transaction.AccountId).
+		Update(&models.User{LastUsedAccountId: transaction.AccountId})
+
+	return err
 }
 
 // CreateScheduledTransactions saves all scheduled transactions that should be created now
@@ -841,7 +845,7 @@ func (s *TransactionService) CreateScheduledTransactions(c core.Context, current
 			continue
 		}
 
-		err := s.CreateTransaction(c, transaction, tagIds, nil)
+		err := s.CreateTransaction(c, transaction, tagIds, nil, false)
 
 		if err == nil {
 			successCount++

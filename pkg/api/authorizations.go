@@ -41,7 +41,6 @@ var (
 			duplicateChecker: duplicatechecker.Container,
 		},
 		ApiWithUserInfo: ApiWithUserInfo{
-			transactions: services.Transactions,
 			ApiUsingConfig: ApiUsingConfig{
 				container: settings.Container,
 			},

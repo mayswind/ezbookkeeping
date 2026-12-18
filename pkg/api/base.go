@@ -257,7 +257,6 @@ func (a *ApiUsingAvatarProvider) GetAvatarUrl(c *core.WebContext, user *models.U
 type ApiWithUserInfo struct {
 	ApiUsingConfig
 	ApiUsingAvatarProvider
-	transactions *services.TransactionService
 }
 
 // GetUserBasicInfo returns the view-object of user basic info according to the user model
@@ -268,14 +267,5 @@ func (a *ApiWithUserInfo) GetUserBasicInfo(c *core.WebContext, user *models.User
 		return nil, err
 	}
 
-	info := user.ToUserBasicInfo(a.CurrentConfig().AvatarProvider, avatarUrl)
-
-	if user.DefaultAccountId == models.DefaultAccountLastUsed {
-		info.LastUsedAccountId, err = a.transactions.GetLastUsedAccountId(c, user.Uid)
-		if err != nil {
-			log.Warnf(c, "[base.GetUserBasicInfo] failed to get last used account for user \"uid:%d\", because %s", user.Uid, err.Error())
-		}
-	}
-
-	return info, nil
+	return user.ToUserBasicInfo(a.CurrentConfig().AvatarProvider, avatarUrl), nil
 }

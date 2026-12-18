@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 
 import { useAccountsStore } from '@/stores/account.ts';
+import { useTokensStore } from '@/stores/token.ts';
 import { useTransactionsStore } from '@/stores/transaction.ts';
 import { useUserStore } from '@/stores/user.ts';
 import { AccountCategory } from '@/core/account.ts';
@@ -65,12 +66,13 @@ describe('default transaction account', () => {
             add.mockResolvedValueOnce({ data: { success: true, result: transaction } } as never);
             await save(transaction);
             expect(newExpense().sourceAccountId).toBe(id);
-        }
 
-        setActivePinia(createPinia());
-        loadAccounts();
-        expect(newExpense().sourceAccountId).toBe('2');
-        expect(useUserStore().currentUserBasicInfo?.defaultAccountId).toBe(LAST_USED_ACCOUNT_ID);
+            setActivePinia(createPinia());
+            loadAccounts();
+            expect(useUserStore().currentUserBasicInfo?.defaultAccountId).toBe(LAST_USED_ACCOUNT_ID);
+            expect(useUserStore().currentUserBasicInfo?.lastUsedAccountId).toBe(id);
+            expect(newExpense().sourceAccountId).toBe(id);
+        }
     });
 
     it('does not remember canceled, failed or edited entries', async () => {
@@ -81,6 +83,32 @@ describe('default transaction account', () => {
         expect(newExpense().sourceAccountId).toBe('2');
         vi.spyOn(services, 'modifyTransaction').mockResolvedValue({ data: { success: true, result: transaction } } as never);
         await save(transaction, true);
+        expect(newExpense().sourceAccountId).toBe('2');
+    });
+
+    it('keeps the saved account after editing, deleting and refreshing the session', async () => {
+        useUserStore().storeUserBasicInfo({ ...EMPTY_USER_BASIC_INFO, defaultAccountId: LAST_USED_ACCOUNT_ID, lastUsedAccountId: '1' });
+        const transaction = newExpense('2');
+        transaction.id = '123';
+        vi.spyOn(services, 'addTransaction').mockResolvedValue({ data: { success: true, result: transaction } } as never);
+        await save(transaction);
+        transaction.sourceAccountId = '1';
+        vi.spyOn(services, 'modifyTransaction').mockResolvedValue({ data: { success: true, result: transaction } } as never);
+        await save(transaction, true);
+        expect(newExpense().sourceAccountId).toBe('2');
+
+        vi.spyOn(services, 'deleteTransaction').mockResolvedValue({ data: { success: true, result: true } } as never);
+        await useTransactionsStore().deleteTransaction({ transaction, defaultCurrency: 'ARS' });
+        expect(newExpense().sourceAccountId).toBe('2');
+
+        localStorage.clear();
+        setActivePinia(createPinia());
+        loadAccounts();
+        expect(newExpense().sourceAccountId).toBe('1');
+        const user = { ...EMPTY_USER_BASIC_INFO, defaultAccountId: LAST_USED_ACCOUNT_ID, lastUsedAccountId: '2' };
+        vi.spyOn(services, 'refreshToken').mockResolvedValue({ data: { success: true, result: { user } } } as never);
+        await useTokensStore().refreshTokenAndRevokeOldToken();
+        expect(useUserStore().currentUserBasicInfo?.lastUsedAccountId).toBe('2');
         expect(newExpense().sourceAccountId).toBe('2');
     });
 

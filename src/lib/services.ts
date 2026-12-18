@@ -51,6 +51,14 @@ import type {
     CategoryBudgetSaveRequest
 } from '@/models/transaction_category_budget.ts';
 import type {
+    GoalInfoResponse,
+    GoalCreateRequest,
+    GoalModifyRequest,
+    GoalDeleteRequest,
+    GoalPlanInfoResponse,
+    GoalPlanSaveRequest
+} from '@/models/goal.ts';
+import type {
     BankMessageAutomationSettingRequest,
     BankMessageAutomationSettingResponse,
     BankMessageOutboxItem,
@@ -468,6 +476,24 @@ export default {
     },
     saveCategoryBudgets: (req: CategoryBudgetSaveRequest): ApiResponsePromise<CategoryBudgetInfoResponse[]> => {
         return axios.post<ApiResponse<CategoryBudgetInfoResponse[]>>('v1/transaction/categories/budgets/save.json', req);
+    },
+    getAllGoals: (): ApiResponsePromise<GoalInfoResponse[]> => {
+        return axios.get<ApiResponse<GoalInfoResponse[]>>('v1/goals/list.json');
+    },
+    addGoal: (req: GoalCreateRequest): ApiResponsePromise<GoalInfoResponse> => {
+        return axios.post<ApiResponse<GoalInfoResponse>>('v1/goals/add.json', req);
+    },
+    modifyGoal: (req: GoalModifyRequest): ApiResponsePromise<GoalInfoResponse> => {
+        return axios.post<ApiResponse<GoalInfoResponse>>('v1/goals/modify.json', req);
+    },
+    deleteGoal: (req: GoalDeleteRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/goals/delete.json', req);
+    },
+    getGoalPlan: (): ApiResponsePromise<GoalPlanInfoResponse> => {
+        return axios.get<ApiResponse<GoalPlanInfoResponse>>('v1/goals/plan/get.json');
+    },
+    saveGoalPlan: (req: GoalPlanSaveRequest): ApiResponsePromise<GoalPlanInfoResponse> => {
+        return axios.post<ApiResponse<GoalPlanInfoResponse>>('v1/goals/plan/save.json', req);
     },
     getBankMessageSettings: (): ApiResponsePromise<BankMessageAutomationSettingResponse> => {
         return axios.get<ApiResponse<BankMessageAutomationSettingResponse>>('v1/bank-messages/settings.json');

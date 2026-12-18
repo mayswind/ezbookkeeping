@@ -20,6 +20,10 @@ import StatisticsTransactionPage from '@/views/mobile/statistics/TransactionPage
 import StatisticsSettingsPage from '@/views/mobile/statistics/SettingsPage.vue';
 import StatisticsBudgetPage from '@/views/mobile/statistics/BudgetPage.vue';
 
+import GoalListPage from '@/views/mobile/goals/ListPage.vue';
+import GoalEditPage from '@/views/mobile/goals/EditPage.vue';
+import GoalDetailPage from '@/views/mobile/goals/DetailPage.vue';
+
 import TextSizeSettingsPage from '@/views/mobile/settings/TextSizeSettingsPage.vue';
 import PageSettingsPage from '@/views/mobile/settings/PageSettingsPage.vue';
 import OverviewLayoutEditorPage from '@/views/mobile/overview/LayoutEditorPage.vue';
@@ -219,6 +223,26 @@ const routes: Router.RouteParameters[] = [
     {
         path: '/statistic/budget',
         async: asyncResolve(StatisticsBudgetPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/goals',
+        async: asyncResolve(GoalListPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/goals/add',
+        async: asyncResolve(GoalEditPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/goals/edit',
+        async: asyncResolve(GoalEditPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/goals/detail',
+        async: asyncResolve(GoalDetailPage),
         beforeEnter: [checkLogin]
     },
     {

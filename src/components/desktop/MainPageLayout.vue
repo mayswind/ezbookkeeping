@@ -74,6 +74,16 @@
                                     </v-btn>
                                 </router-link>
 
+                                <router-link to="/goals">
+                                    <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text" :icon="true"
+                                           aria-label="Goals"
+                                           :active="isTopNavigationActive('/goals')"
+                                           :color="isTopNavigationActive('/goals') ? 'primary' : 'default'">
+                                        <v-icon :icon="mdiBullseyeArrow" size="24" />
+                                        <v-tooltip activator="parent">Goals</v-tooltip>
+                                    </v-btn>
+                                </router-link>
+
                                 <router-link to="/insights/explorer">
                                     <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text" :icon="true"
                                            :aria-label="tt('Insights Explorer')"
@@ -224,6 +234,7 @@ import {
     mdiCompassOutline,
     mdiPiggyBank,
     mdiPiggyBankOutline,
+    mdiBullseyeArrow,
     mdiPlus,
     mdiCellphone,
     mdiThemeLightDark,

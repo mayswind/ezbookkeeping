@@ -59,6 +59,10 @@
                     <small>Budgets</small>
                 </f7-list-item>
                 <f7-list-item link="/statistic/budget" no-chevron popover-close title="Budget vs. Actual"></f7-list-item>
+                <f7-list-item group-title>
+                    <small>Goals</small>
+                </f7-list-item>
+                <f7-list-item link="/goals" no-chevron popover-close title="Goals"></f7-list-item>
             </f7-list>
         </f7-popover>
 

@@ -18,6 +18,8 @@ import TransactionListPage from '@/views/desktop/transactions/ListPage.vue';
 import StatisticsTransactionPage from '@/views/desktop/statistics/TransactionPage.vue';
 import StatisticsBudgetPage from '@/views/desktop/statistics/BudgetPage.vue';
 
+import GoalListPage from '@/views/desktop/goals/ListPage.vue';
+
 import InsightsExplorerPage from '@/views/desktop/insights/ExplorerPage.vue';
 
 import AccountListPage from '@/views/desktop/accounts/ListPage.vue';
@@ -153,6 +155,11 @@ const router = createRouter({
         {
             path: '/statistics/budget',
             component: StatisticsBudgetPage,
+            beforeEnter: checkLogin
+        },
+        {
+            path: '/goals',
+            component: GoalListPage,
             beforeEnter: checkLogin
         },
         {

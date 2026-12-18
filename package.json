@@ -20,6 +20,13 @@
   },
   "dependencies": {
     "@mdi/js": "7.4.47",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-list": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/markdown": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
+    "@tiptap/vue-3": "3.35.2",
     "@vuepic/vue-datepicker": "14.0.0",
     "axios": "1.19.0",
     "cbor-js": "0.1.0",

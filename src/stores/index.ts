@@ -6,6 +6,7 @@ import { useUserStore } from './user.ts';
 import { useAccountsStore } from './account.ts';
 import { useTransactionCategoriesStore } from './transactionCategory.ts';
 import { useTransactionCategoryBudgetsStore } from './transactionCategoryBudget.ts';
+import { useGoalsStore } from './goal.ts';
 import { useTransactionCategoryMerchantsStore } from './transactionCategoryMerchant.ts';
 import { useTransactionTagsStore } from './transactionTag.ts';
 import { useTransactionTemplatesStore } from './transactionTemplate.ts';
@@ -50,6 +51,7 @@ export const useRootStore = defineStore('root', () => {
     const accountsStore = useAccountsStore();
     const transactionCategoriesStore = useTransactionCategoriesStore();
     const transactionCategoryBudgetsStore = useTransactionCategoryBudgetsStore();
+    const goalsStore = useGoalsStore();
     const transactionCategoryMerchantsStore = useTransactionCategoryMerchantsStore();
     const transactionTagsStore = useTransactionTagsStore();
     const transactionTemplatesStore = useTransactionTemplatesStore();
@@ -77,6 +79,7 @@ export const useRootStore = defineStore('root', () => {
         transactionTagsStore.resetTransactionTags();
         transactionCategoriesStore.resetTransactionCategories();
         transactionCategoryBudgetsStore.resetCategoryBudgets();
+        goalsStore.resetGoals();
         transactionCategoryMerchantsStore.resetCategoryMerchants();
         transactionTemplatesStore.resetTransactionTemplates();
         accountsStore.resetAccounts();
@@ -637,6 +640,7 @@ export const useRootStore = defineStore('root', () => {
                     statisticsStore.updateTransactionStatisticsInvalidState(true);
                 }
 
+                goalsStore.resetGoals();
                 userCustomIconsStore.resetCustomIcons();
                 clearCustomIconCache();
 

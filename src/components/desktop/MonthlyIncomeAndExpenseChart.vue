@@ -41,6 +41,7 @@ import { type TransactionMonthlyIncomeAndExpenseData } from '@/models/transactio
 
 import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
 import { parseDateTimeFromUnixTime } from '@/lib/datetime.ts';
+import { getChartBackgroundColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 import { getExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 
 export interface MonthlyIncomeAndExpenseCardClickEvent {
@@ -148,8 +149,8 @@ const chartOptions = computed<object>(() => {
                 type: 'cross',
                 label: {
                     show: showAmountInHomePage.value,
-                    backgroundColor: props.isDarkMode ? '#333' : '#fff',
-                    color: props.isDarkMode ? '#eee' : '#333'
+                    backgroundColor: getChartBackgroundColor(props.isDarkMode),
+                    color: getChartLabelTextColor(props.isDarkMode)
                 }
             } : {
                 type: 'shadow',
@@ -157,10 +158,10 @@ const chartOptions = computed<object>(() => {
                     color: props.isDarkMode ? 'rgba(210, 210, 210, 0.05)' : 'rgba(120, 120, 120, 0.05)'
                 }
             },
-            backgroundColor: props.isDarkMode ? '#333' : '#fff',
-            borderColor: props.isDarkMode ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(props.isDarkMode),
+            borderColor: getChartBackgroundColor(props.isDarkMode),
             textStyle: {
-                color: props.isDarkMode ? '#eee' : '#333'
+                color: getChartTooltipTextColor(props.isDarkMode)
             },
             formatter: (params: CallbackDataParams[]) => {
                 let incomeAmount: string | null = null;
@@ -208,7 +209,7 @@ const chartOptions = computed<object>(() => {
             itemWidth: 14,
             itemHeight: 14,
             textStyle: {
-                color: props.isDarkMode ? '#eee' : '#333'
+                color: getChartLabelTextColor(props.isDarkMode)
             },
             icon: 'circle',
             data: [
@@ -238,6 +239,7 @@ const chartOptions = computed<object>(() => {
                 },
                 axisLabel: {
                     show: !props.hideXAxisLabels,
+                    color: getChartLabelTextColor(props.isDarkMode),
                     padding: [ (props.chartType === TrendChartType.Column.type && showIncomeAndExpense.value ? 10 : 0), 0, 0, 0 ]
                 }
             }

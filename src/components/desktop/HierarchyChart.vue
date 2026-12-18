@@ -22,7 +22,7 @@ import { type AxisChartSourceDataItem, ChartValueType } from '@/core/chart.ts';
 
 import { isArray, isString, isNumber } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, parseBigDecimal, isBigDecimal } from '@/lib/numeral.ts';
-import { getDisplayColor } from '@/lib/color.ts';
+import { getDisplayColor, getChartBackgroundColor, getChartTooltipTextColor } from '@/lib/color.ts';
 
 export type HierarchyChartDisplayType = 'treemap' | 'sunburst';
 
@@ -212,10 +212,10 @@ const chartOptions = computed<object>(() => {
 
     return {
         tooltip: {
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams) => {
                 if (!props.showValue || !params.name) {

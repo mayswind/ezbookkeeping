@@ -27,6 +27,7 @@ import { AccountBalanceTrendChartType, ChartDateAggregationType } from '@/core/s
 
 import { isArray } from '@/lib/common.ts';
 import { BIG_DECIMAL_POSITIVE_INFINITY, BIG_DECIMAL_NEGATIVE_INFINITY, parseBigDecimal } from '@/lib/numeral.ts';
+import { getChartBackgroundColor, getChartBorderColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 import { getExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 
 interface DesktopAccountBalanceTrendsChartProps extends CommonAccountBalanceTrendsChartProps {
@@ -219,14 +220,14 @@ const chartOptions = computed<object>(() => {
             axisPointer: {
                 type: 'cross',
                 label: {
-                    backgroundColor: isDarkMode.value ? '#333' : '#fff',
-                    color: isDarkMode.value ? '#eee' : '#333'
+                    backgroundColor: getChartBackgroundColor(isDarkMode.value),
+                    color: getChartLabelTextColor(isDarkMode.value)
                 },
             },
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBorderColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams[]) => {
                 const dataIndex = params[0]!.dataIndex;
@@ -305,7 +306,7 @@ const chartOptions = computed<object>(() => {
                     tooltip += '</tr>';
 
                     if (separatorLineIndex !== undefined && index === separatorLineIndex - 1) {
-                        tooltip += `<tr><td colspan="${totalColumnCount}" style="border-bottom: ${(isDarkMode.value ? '#eee' : '#333')} dashed 1px"></td></tr>`;
+                        tooltip += `<tr><td colspan="${totalColumnCount}" style="border-bottom: ${(getChartTooltipTextColor(isDarkMode.value))} dashed 1px"></td></tr>`;
                     }
                 }
 
@@ -325,7 +326,7 @@ const chartOptions = computed<object>(() => {
                 data: allDisplayDateRanges.value,
                 inverse: textDirection.value === TextDirection.RTL,
                 axisLabel: {
-                    color: isDarkMode.value ? '#888' : '#666'
+                    color: getChartLabelTextColor(isDarkMode.value)
                 }
             }
         ],
@@ -333,7 +334,7 @@ const chartOptions = computed<object>(() => {
             {
                 type: 'value',
                 axisLabel: {
-                    color: isDarkMode.value ? '#888' : '#666',
+                    color: getChartLabelTextColor(isDarkMode.value),
                     formatter: (value: number) => {
                         return formatAmountToLocalizedNumeralsWithCurrency(parseBigDecimal(value), props.account.currency);
                     }
@@ -347,7 +348,7 @@ const chartOptions = computed<object>(() => {
                 },
                 splitLine: {
                     lineStyle: {
-                        color: isDarkMode.value ? '#4f4f4f' : '#e1e6f2',
+                        color: getChartBorderColor(isDarkMode.value),
                     }
                 }
             }

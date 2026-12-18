@@ -21,7 +21,7 @@ import { useUserStore } from '@/stores/user.ts';
 
 import { TextDirection } from '@/core/text.ts';
 import type { BigDecimal } from '@/core/numeral.ts';
-import { type CalendarGridData, type WeekDayValue, KnownDateTimeFormat } from '@/core/datetime.ts';
+import { type CalendarGridData, type WeekDayValue } from '@/core/datetime.ts';
 import { ThemeType } from '@/core/theme.ts';
 import { ChartValueType, type CalendarChartSourceDataItem } from '@/core/chart.ts';
 
@@ -29,19 +29,27 @@ import {
     getObjectOwnFieldCount,
     mapObjectToArray
 } from '@/lib/common.ts';
+
 import {
     BIG_DECIMAL_ZERO,
     BIG_DECIMAL_POSITIVE_INFINITY,
     parseBigDecimal,
     isBigDecimal
 } from '@/lib/numeral.ts';
+
 import {
-    parseDateTimeFromKnownDateTimeFormat,
     getYearMonthDayDateTime,
     getYearFirstUnixTime,
     getYearLastUnixTime,
     generateCalendarGridData
 } from '@/lib/datetime.ts';
+
+import {
+    getChartBackgroundColor,
+    getChartBorderColor,
+    getChartLabelTextColor,
+    getChartTooltipTextColor
+} from '@/lib/color.ts';
 
 interface HeatMapData {
     allOriginalDataMap: Record<string, BigDecimal>;
@@ -80,8 +88,9 @@ const {
     getCurrentLanguageTextDirection,
     getAllShortMonthNames,
     getAllMinWeekdayNames,
-    formatDateTimeToLongDate,
     getCalendarDisplayLongYearFromDateTime,
+    parseDateTimeFromDefaultDate,
+    formatDateTimeToLongDate,
     formatChartValueToLocalizedNumerals
 } = useI18n();
 
@@ -131,7 +140,7 @@ const heatMapData = computed<HeatMapData>(() => {
 
     for (const item of props.items) {
         const id = getItemName(item.id);
-        const dateTime = parseDateTimeFromKnownDateTimeFormat(id, KnownDateTimeFormat.DefaultDate);
+        const dateTime = parseDateTimeFromDefaultDate(id);
 
         if (dateTime && isBigDecimal(item.value) && !item.hidden) {
             if (item.value.greaterThan(maxValue)) {
@@ -175,10 +184,10 @@ const chartOptions = computed<object>(() => {
 
     return {
         tooltip: {
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams) => {
                 if (!props.showValue) {
@@ -186,7 +195,7 @@ const chartOptions = computed<object>(() => {
                 }
 
                 const dataItem = params.data as [number, number, number, string];
-                const dateTime = dataItem && dataItem[3] ? parseDateTimeFromKnownDateTimeFormat(dataItem[3], KnownDateTimeFormat.DefaultDate) : '';
+                const dateTime = dataItem && dataItem[3] ? parseDateTimeFromDefaultDate(dataItem[3]) : '';
                 const name = props.valueTypeName;
                 const value: BigDecimal | undefined = dataItem && dataItem[3] ? heatMapData.value.allOriginalDataMap[dataItem[3]] : undefined;
                 const displayValue: string = value ? formatChartValueToLocalizedNumerals(value, props.valueType, props.defaultCurrency) : '';
@@ -225,7 +234,7 @@ const chartOptions = computed<object>(() => {
                     color: isDarkMode.value ? [ '#1a1a1a', '#c67e48' ] : [ '#faf8f4', '#c67e48' ]
                 },
                 textStyle: {
-                    color: isDarkMode.value ? '#888' : '#666'
+                    color: getChartLabelTextColor(isDarkMode.value)
                 },
                 formatter: (value: number) => {
                     if (!props.showValue) {
@@ -280,7 +289,7 @@ const chartOptions = computed<object>(() => {
                 axisLabel: {
                     interval: 0,
                     margin: 10,
-                    color: isDarkMode.value ? '#888' : '#666'
+                    color: getChartLabelTextColor(isDarkMode.value)
                 }
             };
         }),
@@ -335,7 +344,7 @@ function renderCalendarItem(params: CustomSeriesRenderItemParams, api: CustomSer
         style: {
             fill: api.visual('color'),
             ...(isBackground ? {
-                stroke: isDarkMode.value ? '#4f4f4f' : '#e1e6f2',
+                stroke: getChartBorderColor(isDarkMode.value),
                 lineWidth: 1
             } : {})
         },
@@ -365,7 +374,7 @@ function renderCalendarItem(params: CustomSeriesRenderItemParams, api: CustomSer
         rotation: Math.PI / 2,
         style: {
             text: item.displayYear,
-            fill: isDarkMode.value ? '#888' : '#666',
+            fill: getChartLabelTextColor(isDarkMode.value),
             font: api.font({ fontSize: 20, fontWeight: 'bolder', fontFamily: 'sans-serif' }),
             align: 'center',
             verticalAlign: textDirection.value === TextDirection.RTL ? 'top' : 'bottom'
@@ -385,7 +394,7 @@ function renderCalendarItem(params: CustomSeriesRenderItemParams, api: CustomSer
             y: top - 10,
             style: {
                 text: monthNames.value[month - 1],
-                fill: isDarkMode.value ? '#888' : '#666',
+                fill: getChartLabelTextColor(isDarkMode.value),
                 font: api.font({ fontSize: 12 }),
                 align: 'center',
                 verticalAlign: 'bottom'
@@ -411,7 +420,7 @@ function clickItem(e: ECElementEvent): void {
     }
 
     const date = dataItem[3];
-    const dateTime = parseDateTimeFromKnownDateTimeFormat(date, KnownDateTimeFormat.DefaultDate);
+    const dateTime = parseDateTimeFromDefaultDate(date);
     const displayDate = dateTime ? formatDateTimeToLongDate(dateTime) : '';
     const value: BigDecimal = heatMapData.value.allOriginalDataMap[date] ?? BIG_DECIMAL_ZERO;
     emit('click', date, displayDate, value);

@@ -21,7 +21,7 @@ import { type AxisChartSourceDataItem, ChartValueType } from '@/core/chart.ts';
 
 import { BIG_DECIMAL_ZERO, isBigDecimal } from '@/lib/numeral.ts';
 import { max } from '@/lib/math.ts';
-import { getDisplayColor } from '@/lib/color.ts';
+import { getDisplayColor, getChartBackgroundColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 
 interface RadarChartData {
     indicators: RadarChartDataItem[];
@@ -93,7 +93,7 @@ const radarData = computed<RadarChartData>(() => {
             indicators.push({
                 name: name,
                 max: maxValue.toDoubleNumber(),
-                color: isDarkMode.value ? '#ccc' : '#333'
+                color: getChartLabelTextColor(isDarkMode.value)
             });
         }
 
@@ -151,7 +151,7 @@ const radarData = computed<RadarChartData>(() => {
             indicators.push({
                 name: '',
                 max: 0,
-                color: isDarkMode.value ? '#ccc' : '#333'
+                color: getChartLabelTextColor(isDarkMode.value)
             });
         }
     }
@@ -167,10 +167,10 @@ const chartOptions = computed<object>(() => {
     return {
         tooltip: {
             trigger: 'item',
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams) => {
                 return radarData.value.allSeries[params.dataIndex ?? 0]?.tooltip ?? '';
@@ -183,7 +183,7 @@ const chartOptions = computed<object>(() => {
             top: 0,
             data: radarData.value.allSeries.map(item => item.id),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartLabelTextColor(isDarkMode.value)
             },
             formatter: (id: string) => radarData.value.seriesIdMap[id]?.name ?? id
         },

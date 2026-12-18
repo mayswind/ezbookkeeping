@@ -27,6 +27,7 @@ import { ThemeType } from '@/core/theme.ts';
 
 import { isString, isNumber } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO } from '@/lib/numeral.ts';
+import { getChartBackgroundColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 import { getExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 
 enum SankeyChartDepth {
@@ -243,10 +244,10 @@ const chartOptions = computed<object>(() => {
     return {
         tooltip: {
             trigger: 'item',
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams) => {
                 if (params.dataType === 'node') {
@@ -309,6 +310,7 @@ const chartOptions = computed<object>(() => {
                 roam: true,
                 layoutIterations: 0,
                 label: {
+                    color: isDarkMode.value ? getChartLabelTextColor(isDarkMode.value) : undefined,
                     formatter: (params: CallbackDataParams) => {
                         const dataItem = params.data as SankeyChartNodeItem;
                         return dataItem.displayName;

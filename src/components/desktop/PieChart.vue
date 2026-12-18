@@ -20,6 +20,7 @@ import { ThemeType } from '@/core/theme.ts';
 
 import { getObjectOwnFieldCount } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
+import { getChartBackgroundColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 
 type PieChartStyleType = 'pie' | 'donut' | 'nightingaleRose';
 
@@ -124,10 +125,10 @@ const chartOptions = computed<object>(() => {
     return {
         tooltip: {
             trigger: 'item',
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams) => {
                 const dataItem = params.data as DesktopPieChartDataItem;
@@ -166,7 +167,7 @@ const chartOptions = computed<object>(() => {
             data: validItems.value.map(item => item.name),
             selected: selectedLegends.value,
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartLabelTextColor(isDarkMode.value)
             },
             formatter: (id: string) => allItemsMap.value[id]?.name ?? id
         },
@@ -186,7 +187,7 @@ const chartOptions = computed<object>(() => {
                     }
                 },
                 label: {
-                    color: isDarkMode.value ? '#eee' : '#333',
+                    color: getChartLabelTextColor(isDarkMode.value),
                     formatter: (params: CallbackDataParams) => {
                         const dataItem = params.data as DesktopPieChartDataItem;
                         return dataItem ? dataItem.displayName : '';

@@ -53,6 +53,22 @@ export function getAccountDisplayColor(color?: ColorValue): ColorStyleValue {
     }
 }
 
+export function getChartBackgroundColor(isDarkMode: boolean): ColorStyleValue {
+    return isDarkMode ? '#333' : '#fff';
+}
+
+export function getChartBorderColor(isDarkMode: boolean): ColorStyleValue {
+    return isDarkMode ? '#4f4f4f' : '#e1e6f2';
+}
+
+export function getChartLabelTextColor(isDarkMode: boolean): ColorStyleValue {
+    return isDarkMode ? '#dadada' : '#454545';
+}
+
+export function getChartTooltipTextColor(isDarkMode: boolean): ColorStyleValue {
+    return isDarkMode ? '#eee' : '#333';
+}
+
 export function getContrastTextColor(backgroundColor: ColorValue): ColorValue {
     const normalizedColor = backgroundColor.replace(/^#/, '');
 

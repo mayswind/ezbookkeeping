@@ -28,6 +28,7 @@ import { isArray, isNumber } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, BIG_DECIMAL_NEGATIVE_INFINITY, BIG_DECIMAL_POSITIVE_INFINITY, parseBigDecimal } from '@/lib/numeral.ts';
 import { getDisplayColor } from '@/lib/color.ts';
 import { sortStatisticsItems } from '@/lib/statistics.ts';
+import { getChartBackgroundColor, getChartBorderColor, getChartLabelTextColor, getChartTooltipTextColor } from '@/lib/color.ts';
 
 export type AxisChartDisplayType = 'line' | 'area' | 'column' | 'bubble';
 
@@ -283,14 +284,14 @@ const chartOptions = computed<object>(() => {
             axisPointer: {
                 type: 'cross',
                 label: {
-                    backgroundColor: isDarkMode.value ? '#333' : '#fff',
-                    color: isDarkMode.value ? '#eee' : '#333'
-                },
+                    backgroundColor: getChartBackgroundColor(isDarkMode.value),
+                    color: getChartLabelTextColor(isDarkMode.value)
+                }
             },
-            backgroundColor: isDarkMode.value ? '#333' : '#fff',
-            borderColor: isDarkMode.value ? '#333' : '#fff',
+            backgroundColor: getChartBackgroundColor(isDarkMode.value),
+            borderColor: getChartBackgroundColor(isDarkMode.value),
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartTooltipTextColor(isDarkMode.value)
             },
             formatter: (params: CallbackDataParams[]) => {
                 let tooltip = '';
@@ -390,7 +391,7 @@ const chartOptions = computed<object>(() => {
                     const displayTotalAmount = getDisplayValue(totalAmount);
                     let totalColumnCount = 2;
 
-                    let totalTooltip = `<tr><td><span class="chart-pointer" style="background-color: ${isDarkMode.value ? '#eee' : '#333'}"></span>`
+                    let totalTooltip = `<tr><td><span class="chart-pointer" style="background-color: ${getChartTooltipTextColor(isDarkMode.value)}"></span>`
                         + `<span>${props.totalNameInTooltip}</span></td><td><span class="ms-5" style="float: inline-end">${displayTotalAmount}</span></td>`;
 
                     if (props.tooltipExtraColumnNames) {
@@ -406,7 +407,7 @@ const chartOptions = computed<object>(() => {
                     }
 
                     totalTooltip += '</tr>';
-                    totalTooltip += `<tr><td colspan="${totalColumnCount}" ${actualDisplayItemCount > 0 ? 'style="border-bottom: ' + (isDarkMode.value ? '#eee' : '#333') + ' dashed 1px"' : ''}></td></tr>`;
+                    totalTooltip += `<tr><td colspan="${totalColumnCount}" ${actualDisplayItemCount > 0 ? 'style="border-bottom: ' + (getChartTooltipTextColor(isDarkMode.value)) + ' dashed 1px"' : ''}></td></tr>`;
                     tooltip = totalTooltip + tooltip;
                 }
 
@@ -438,7 +439,7 @@ const chartOptions = computed<object>(() => {
             data: axisChartData.value.allSeries.map(item => item.name),
             selected: selectedLegends.value,
             textStyle: {
-                color: isDarkMode.value ? '#eee' : '#333'
+                color: getChartLabelTextColor(isDarkMode.value)
             },
             formatter: (id: string) => allItemsMap.value[id] ? getItemName(allItemsMap.value[id].name) : id
         },
@@ -462,7 +463,7 @@ const chartOptions = computed<object>(() => {
                 },
                 axisLabel: {
                     show: !props.hideXAxisLabels,
-                    color: isDarkMode.value ? '#888' : '#666'
+                    color: getChartLabelTextColor(isDarkMode.value)
                 }
             }
         ],
@@ -473,7 +474,7 @@ const chartOptions = computed<object>(() => {
                 max: props.oneHundredPercentStacked ? 100 : undefined,
                 axisLabel: {
                     show: !props.hideYAxisLabels && (props.showValue !== false || props.valueType !== ChartValueType.Amount),
-                    color: isDarkMode.value ? '#888' : '#666',
+                    color: getChartLabelTextColor(isDarkMode.value),
                     formatter: (value: number) => {
                         return getDisplayValue(parseBigDecimal(value));
                     }
@@ -489,7 +490,7 @@ const chartOptions = computed<object>(() => {
                 splitLine: {
                     show: !props.hideHorizontalGridLines,
                     lineStyle: {
-                        color: isDarkMode.value ? '#4f4f4f' : '#e1e6f2',
+                        color: getChartBorderColor(isDarkMode.value)
                     }
                 }
             }

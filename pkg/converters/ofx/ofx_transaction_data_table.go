@@ -237,50 +237,65 @@ func (t *ofxTransactionDataRowIterator) parseTransaction(ctx core.Context, user 
 }
 
 func (t *ofxTransactionDataRowIterator) parseTransactionTimeAndTimeZone(ctx core.Context, datetime string) (string, string, error) {
-	if len(datetime) < 8 {
-		return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
-	}
-
-	var err error
-	var year, month, day string
-	hour := "00"
-	minute := "00"
-	second := "00"
+	dateTimePart := datetime
 	tzOffset := ofxDefaultTimezoneOffset
-
-	if len(datetime) >= 8 { // YYYYMMDD
-		if !utils.IsStringOnlyContainsDigits(datetime[0:8]) {
-			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse time \"%s\", because contains non-digit character", datetime)
-			return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
-		}
-
-		year = datetime[0:4]
-		month = datetime[4:6]
-		day = datetime[6:8]
-	}
-
-	if len(datetime) >= 14 { // YYYYMMDDHHMMSS
-		if !utils.IsStringOnlyContainsDigits(datetime[8:14]) {
-			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse time \"%s\", because contains non-digit character", datetime)
-			return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
-		}
-
-		hour = datetime[8:10]
-		minute = datetime[10:12]
-		second = datetime[12:14]
-	}
 
 	squareBracketStartIndex := strings.Index(datetime, "[")
 
-	if squareBracketStartIndex > 0 { // YYYYMMDDHHMMSS.XXX [gmt offset[:tz name]]
+	if squareBracketStartIndex > 0 { // YYYYMMDD[HHMM[SS[.XXX]]][gmt offset[:tz name]]
+		if !strings.HasSuffix(datetime, "]") || squareBracketStartIndex+1 >= len(datetime)-1 {
+			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse timezone offset in \"%s\", because brackets are invalid", datetime)
+			return "", "", errs.NewImportError(errs.ErrTransactionTimeZoneInvalid, t.CurrentRowId(), datetime)
+		}
+
 		timezoneInfo := datetime[squareBracketStartIndex+1 : len(datetime)-1]
 		timezoneItems := strings.Split(timezoneInfo, ":")
+		var err error
 		tzOffset, err = utils.FormatTimezoneOffsetFromHoursOffset(timezoneItems[0])
 
 		if err != nil {
 			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse timezone offset \"%s\", because %s", timezoneInfo, err.Error())
 			return "", "", errs.NewImportError(errs.ErrTransactionTimeZoneInvalid, t.CurrentRowId(), datetime)
 		}
+
+		dateTimePart = strings.TrimRight(datetime[:squareBracketStartIndex], " ")
+	}
+
+	if dotIndex := strings.Index(dateTimePart, "."); dotIndex >= 0 {
+		fracPart := dateTimePart[dotIndex+1:]
+
+		if len(fracPart) < 1 || !utils.IsStringOnlyContainsDigits(fracPart) {
+			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse time \"%s\", because fractional seconds are invalid", datetime)
+			return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
+		}
+
+		dateTimePart = dateTimePart[:dotIndex]
+
+		if len(dateTimePart) != 14 {
+			log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse time \"%s\", because fractional seconds require YYYYMMDDHHMMSS", datetime)
+			return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
+		}
+	}
+
+	if (len(dateTimePart) != 8 && len(dateTimePart) != 12 && len(dateTimePart) != 14) || !utils.IsStringOnlyContainsDigits(dateTimePart) {
+		log.Errorf(ctx, "[ofx_transaction_table.parseTransactionTimeAndTimeZone] cannot parse time \"%s\", because format is invalid", datetime)
+		return "", "", errs.NewImportError(errs.ErrTransactionTimeInvalid, t.CurrentRowId(), datetime)
+	}
+
+	year := dateTimePart[0:4]
+	month := dateTimePart[4:6]
+	day := dateTimePart[6:8]
+	hour := "00"
+	minute := "00"
+	second := "00"
+
+	if len(dateTimePart) >= 12 {
+		hour = dateTimePart[8:10]
+		minute = dateTimePart[10:12]
+	}
+
+	if len(dateTimePart) == 14 {
+		second = dateTimePart[12:14]
 	}
 
 	return fmt.Sprintf("%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second), tzOffset, nil

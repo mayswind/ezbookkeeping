@@ -293,6 +293,16 @@ func TestOFXTransactionDataFileParseImportedData_ParseValidTransactionTime(t *te
 			"            <DTPOSTED>20240902030405.000[0]</DTPOSTED>\n"+
 			"            <TRNAMT>123.45</TRNAMT>\n"+
 			"          </STMTTRN>\n"+
+			"          <STMTTRN>\n"+
+			"            <TRNTYPE>DEP</TRNTYPE>\n"+
+			"            <DTPOSTED>20240901[-5:EST]</DTPOSTED>\n"+
+			"            <TRNAMT>123.45</TRNAMT>\n"+
+			"          </STMTTRN>\n"+
+			"          <STMTTRN>\n"+
+			"            <TRNTYPE>DEP</TRNTYPE>\n"+
+			"            <DTPOSTED>202409011234[-3:ART]</DTPOSTED>\n"+
+			"            <TRNAMT>123.45</TRNAMT>\n"+
+			"          </STMTTRN>\n"+
 			"        </BANKTRANLIST>\n"+
 			"      </STMTRS>\n"+
 			"    </STMTTRNRS>\n"+
@@ -301,14 +311,16 @@ func TestOFXTransactionDataFileParseImportedData_ParseValidTransactionTime(t *te
 
 	assert.Nil(t, err)
 
-	assert.Equal(t, 6, len(allNewTransactions))
+	assert.Equal(t, 8, len(allNewTransactions))
 
 	assert.Equal(t, int64(1725148800), utils.GetUnixTimeFromTransactionTime(allNewTransactions[0].TransactionTime))
-	assert.Equal(t, int64(1725194096), utils.GetUnixTimeFromTransactionTime(allNewTransactions[1].TransactionTime))
+	assert.Equal(t, int64(1725166800), utils.GetUnixTimeFromTransactionTime(allNewTransactions[1].TransactionTime))
 	assert.Equal(t, int64(1725194096), utils.GetUnixTimeFromTransactionTime(allNewTransactions[2].TransactionTime))
-	assert.Equal(t, int64(1725206399), utils.GetUnixTimeFromTransactionTime(allNewTransactions[3].TransactionTime))
-	assert.Equal(t, int64(1725206399), utils.GetUnixTimeFromTransactionTime(allNewTransactions[4].TransactionTime))
-	assert.Equal(t, int64(1725246245), utils.GetUnixTimeFromTransactionTime(allNewTransactions[5].TransactionTime))
+	assert.Equal(t, int64(1725194096), utils.GetUnixTimeFromTransactionTime(allNewTransactions[3].TransactionTime))
+	assert.Equal(t, int64(1725204840), utils.GetUnixTimeFromTransactionTime(allNewTransactions[4].TransactionTime))
+	assert.Equal(t, int64(1725206399), utils.GetUnixTimeFromTransactionTime(allNewTransactions[5].TransactionTime))
+	assert.Equal(t, int64(1725206399), utils.GetUnixTimeFromTransactionTime(allNewTransactions[6].TransactionTime))
+	assert.Equal(t, int64(1725246245), utils.GetUnixTimeFromTransactionTime(allNewTransactions[7].TransactionTime))
 }
 
 func TestOFXTransactionDataFileParseImportedData_ParseInvalidTransactionTime(t *testing.T) {
@@ -407,6 +419,36 @@ func TestOFXTransactionDataFileParseImportedData_ParseInvalidTransactionTime(t *
 			"  </BANKMSGSRSV1>\n"+
 			"</OFX>"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
 	assert.EqualError(t, err, errs.ErrTransactionTimeInvalid.Message)
+
+	for _, malformedTz := range []string{
+		"20240901[",
+		"20240901123456[",
+		"20240901123456[-05",
+		"20240901123456[-5:EST]extra",
+		"20240901[]",
+	} {
+		_, _, _, _, _, _, err = importer.ParseImportedData(context, user, []byte(
+			"<OFX>\n"+
+				"  <BANKMSGSRSV1>\n"+
+				"    <STMTTRNRS>\n"+
+				"      <STMTRS>\n"+
+				"        <CURDEF>CNY</CURDEF>\n"+
+				"        <BANKACCTFROM>\n"+
+				"          <ACCTID>123</ACCTID>\n"+
+				"        </BANKACCTFROM>\n"+
+				"        <BANKTRANLIST>\n"+
+				"          <STMTTRN>\n"+
+				"            <TRNTYPE>DEP</TRNTYPE>\n"+
+				"            <DTPOSTED>"+malformedTz+"</DTPOSTED>\n"+
+				"            <TRNAMT>123.45</TRNAMT>\n"+
+				"          </STMTTRN>\n"+
+				"        </BANKTRANLIST>\n"+
+				"      </STMTRS>\n"+
+				"    </STMTTRNRS>\n"+
+				"  </BANKMSGSRSV1>\n"+
+				"</OFX>"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+		assert.EqualError(t, err, errs.ErrTransactionTimeZoneInvalid.Message, malformedTz)
+	}
 }
 
 func TestOFXTransactionDataFileParseImportedData_ParseAmount_CommaAsDecimalPoint(t *testing.T) {

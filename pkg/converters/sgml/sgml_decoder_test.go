@@ -411,3 +411,54 @@ func TestDecoderDecode_WithSyntaxErrorBeforeRootElement(t *testing.T) {
 
 	assert.NotNil(t, err)
 }
+
+func TestDecoderDecode_PointerDepthAndInvalidTargets(t *testing.T) {
+	input := "<Root>\n<Text1>Foo\n<Text2>Bar\n</Root>\n"
+
+	// Single pointer target (*TestSimpleStruct)
+	single := &TestSimpleStruct{}
+	err := NewDecoder(strings.NewReader(input)).Decode(single)
+	assert.Nil(t, err)
+	assert.Equal(t, "Foo", single.Text1)
+	assert.Equal(t, "Bar", single.Text2)
+
+	// Nil inner pointer (**TestSimpleStruct where inner is nil)
+	var nilInner *TestSimpleStruct
+	err = NewDecoder(strings.NewReader(input)).Decode(&nilInner)
+	assert.Nil(t, err)
+	if assert.NotNil(t, nilInner) {
+		assert.Equal(t, "Foo", nilInner.Text1)
+		assert.Equal(t, "Bar", nilInner.Text2)
+	}
+
+	// Triple pointer target (***TestSimpleStruct) must not infinite-loop
+	p1 := &TestSimpleStruct{}
+	p2 := &p1
+	err = NewDecoder(strings.NewReader(input)).Decode(&p2)
+	assert.Nil(t, err)
+	assert.Equal(t, "Foo", p1.Text1)
+	assert.Equal(t, "Bar", p1.Text2)
+
+	// Invalid targets return an error instead of panicking
+	assert.EqualError(t, NewDecoder(strings.NewReader(input)).Decode(nil), errs.ErrInvalidSGMLFile.Message)
+	assert.EqualError(t, NewDecoder(strings.NewReader(input)).Decode(TestSimpleStruct{}), errs.ErrInvalidSGMLFile.Message)
+	var nilPtr *TestSimpleStruct
+	assert.EqualError(t, NewDecoder(strings.NewReader(input)).Decode(nilPtr), errs.ErrInvalidSGMLFile.Message)
+	n := 42
+	assert.EqualError(t, NewDecoder(strings.NewReader(input)).Decode(&n), errs.ErrInvalidSGMLFile.Message)
+}
+
+func TestDecoderDecode_EmptyFieldNotOverwrittenByFollowingUnknownElement(t *testing.T) {
+	sgmlDecoder := NewDecoder(strings.NewReader(
+		"<Root>" +
+			"<Text1><Unknown>leaked</Unknown>" +
+			"<Text2></Text2>trailing" +
+			"</Root>"))
+
+	testStruct := &TestSimpleStruct{}
+	err := sgmlDecoder.Decode(&testStruct)
+
+	assert.Nil(t, err)
+	assert.Equal(t, "", testStruct.Text1)
+	assert.Equal(t, "", testStruct.Text2)
+}

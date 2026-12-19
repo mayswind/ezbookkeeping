@@ -45,14 +45,34 @@ var sgmlTypeInfoMap sync.Map // map[reflect.Type]*typeInfo
 
 // Decode unmarshal the specified struct instance and returns whether error occurs
 func (d *Decoder) Decode(v any) error {
-	value := reflect.ValueOf(v).Elem()
-	finalValue := value
-	finalType := value.Type()
+	if v == nil {
+		return errs.ErrInvalidSGMLFile
+	}
+
+	rootValue := reflect.ValueOf(v)
+
+	if rootValue.Kind() != reflect.Pointer || rootValue.IsNil() {
+		return errs.ErrInvalidSGMLFile
+	}
+
+	finalValue := rootValue.Elem()
 
 	for finalValue.Kind() == reflect.Pointer {
-		finalValue = value.Elem()
-		finalType = finalValue.Type()
+		if finalValue.IsNil() {
+			if !finalValue.CanSet() {
+				return errs.ErrInvalidSGMLFile
+			}
+			finalValue.Set(reflect.New(finalValue.Type().Elem()))
+		}
+
+		finalValue = finalValue.Elem()
 	}
+
+	if finalValue.Kind() != reflect.Struct {
+		return errs.ErrInvalidSGMLFile
+	}
+
+	finalType := finalValue.Type()
 
 	rootNameField, exists := finalType.FieldByName(sgmlNameFieldName)
 
@@ -84,7 +104,7 @@ func (d *Decoder) Decode(v any) error {
 		switch token := token.(type) {
 		case xml.StartElement:
 			if token.Name.Local == rootElementName {
-				return d.unmarshal(value.Elem(), rootElementName)
+				return d.unmarshal(finalValue, rootElementName)
 			}
 		}
 	}
@@ -122,6 +142,7 @@ func (d *Decoder) unmarshal(element reflect.Value, elementName string) error {
 
 		switch token := token.(type) {
 		case xml.StartElement:
+			currentSGMLFieldName = ""
 			if fieldInfo, exists := typeInfo.supportedFields[token.Name.Local]; exists {
 				if fieldInfo.sgmlFieldType == sgmlStructField || fieldInfo.sgmlFieldType == sgmlStructSliceField {
 					field := element.FieldByName(fieldInfo.structFieldName)
@@ -166,6 +187,7 @@ func (d *Decoder) unmarshal(element reflect.Value, elementName string) error {
 				}
 			}
 		case xml.EndElement:
+			currentSGMLFieldName = ""
 			if fieldInfo, exists := typeInfo.supportedFields[token.Name.Local]; exists {
 				if fieldInfo.sgmlFieldType == sgmlTextualField {
 					delete(textualFieldWithoutEndElementNames, token.Name.Local)

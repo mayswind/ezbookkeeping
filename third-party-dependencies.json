@@ -332,20 +332,6 @@
         "licenseUrl": "https://github.com/MikeMcl/decimal.js/blob/v10.6.0/LICENCE.md"
     },
     {
-        "name": "Moment.js",
-        "copyright": "Copyright (c) JS Foundation and other contributors",
-        "url": "https://momentjs.com",
-        "license": "MIT License",
-        "licenseUrl": "https://github.com/moment/moment/blob/2.31.0/LICENSE"
-    },
-    {
-        "name": "Moment Timezone",
-        "copyright": "Copyright (c) JS Foundation and other contributors",
-        "url": "https://momentjs.com",
-        "license": "MIT License",
-        "licenseUrl": "https://github.com/moment/moment-timezone/blob/0.6.6/LICENSE"
-    },
-    {
         "name": "Leaflet",
         "copyright": "Copyright (c) 2010-2023, Volodymyr Agafonkin, Copyright (c) 2010-2011, CloudMade, All rights reserved.",
         "url": "https://leafletjs.com/",

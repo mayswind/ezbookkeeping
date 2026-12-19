@@ -1,7 +1,3 @@
-import moment from 'moment-timezone';
-import { type unitOfTime } from 'moment/moment';
-import 'moment-timezone/moment-timezone-utils';
-
 import { type JalaaliDate, toJalaali, toGregorian, isValidJalaaliDate, jalaaliMonthLength } from 'jalaali-js';
 
 import {
@@ -64,6 +60,7 @@ import {
     isObject,
     isString,
     isNumber,
+    isInteger,
     ofObject,
     getObjectOwnFieldCount
 } from './common.ts';
@@ -96,11 +93,7 @@ interface ParsedDateTimeValues {
     timezoneOffsetMinutes?: number;
 }
 
-type DateTimeTokenFormatFunction = (d: MomentDateTime, options: DateTimeFormatOptions) => DateTimeFormatResult;
-
-function getFixedTimezoneName(utcOffset: number): string {
-    return `Fixed/Timezone${utcOffset}`;
-}
+type DateTimeTokenFormatFunction = (d: NativeDateTime, options: DateTimeFormatOptions) => DateTimeFormatResult;
 
 function gregorianYearToBuddhistYear(gregorianYear: number): number {
     return gregorianYear + 543;
@@ -110,91 +103,96 @@ function buddhistYearToGregorianYear(buddhistYear: number): number {
     return buddhistYear - 543;
 }
 
-function ensureFixedTimezone(utcOffset: number): string {
-    const timezoneName = getFixedTimezoneName(utcOffset);
+class NativeDateTime implements DateTime {
+    static defaultTimezoneName: string = '';
+    private static readonly cachedTimezoneFormatters: Record<string, Intl.DateTimeFormat> = {};
 
-    if (!moment.tz.zone(timezoneName)) {
-        moment.tz.add(moment.tz.pack({
-            name: timezoneName,
-            abbrs: [`FIX${utcOffset}`],
-            offsets: [-utcOffset],
-            untils: [0]
-        }));
-    }
-
-    return timezoneName;
-}
-
-(function initFixedTimezone(): void {
-    for (let utcOffset = WESTERNMOST_TIMEZONE_UTC_OFFSET; utcOffset <= EASTERNMOST_TIMEZONE_UTC_OFFSET; utcOffset += 15) {
-        ensureFixedTimezone(utcOffset);
-    }
-})();
-
-class MomentDateTime implements DateTime {
     private static readonly tokenFormatFuncs: Record<string, DateTimeTokenFormatFunction> = {
-        'YY': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarYear(options), hasNumeral: true, minNumeralLength: 2, maxLength: 2 }),
-        'YYYY': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarYear(options), hasNumeral: true, minNumeralLength: 4 }),
-        'M': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonth(options), hasNumeral: true }),
-        'MM': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonth(options), hasNumeral: true, minNumeralLength: 2 }),
-        'MMM': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonthDisplayShortName(options) }),
-        'MMMM': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonthDisplayName(options) }),
-        'D': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarDay(options), hasNumeral: true }),
-        'DD': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarDay(options), hasNumeral: true, minNumeralLength: 2 }),
-        'dd': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayMinName(options) }),
-        'ddd': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayShortName(options) }),
-        'dddd': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayName(options) }),
-        'H': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getHour() }),
-        'HH': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getHour(), minNumeralLength: 2 }),
-        'h': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: getHourIn12HourFormat(d.getHour()) }),
-        'hh': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: getHourIn12HourFormat(d.getHour()), minNumeralLength: 2 }),
-        'm': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getMinute() }),
-        'mm': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getMinute(), minNumeralLength: 2 }),
-        's': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getSecond() }),
-        'ss': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: d.getSecond(), minNumeralLength: 2 }),
-        'A': (d: MomentDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getDisplayAMPM(options) }),
-        'Z': (d: MomentDateTime) => ofObject<DateTimeFormatResult>({ value: getUtcOffsetByUtcOffsetMinutes(d.getTimezoneUtcOffsetMinutes()), hasNumeral: true }),
+        'YY': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarYear(options), hasNumeral: true, minNumeralLength: 2, maxLength: 2 }),
+        'YYYY': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarYear(options), hasNumeral: true, minNumeralLength: 4 }),
+        'M': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonth(options), hasNumeral: true }),
+        'MM': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonth(options), hasNumeral: true, minNumeralLength: 2 }),
+        'MMM': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonthDisplayShortName(options) }),
+        'MMMM': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarMonthDisplayName(options) }),
+        'D': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarDay(options), hasNumeral: true }),
+        'DD': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getLocalizedCalendarDay(options), hasNumeral: true, minNumeralLength: 2 }),
+        'dd': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayMinName(options) }),
+        'ddd': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayShortName(options) }),
+        'dddd': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getWeekDayDisplayName(options) }),
+        'H': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getHour() }),
+        'HH': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getHour(), minNumeralLength: 2 }),
+        'h': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: getHourIn12HourFormat(d.getHour()) }),
+        'hh': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: getHourIn12HourFormat(d.getHour()), minNumeralLength: 2 }),
+        'm': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getMinute() }),
+        'mm': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getMinute(), minNumeralLength: 2 }),
+        's': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getSecond() }),
+        'ss': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: d.getSecond(), minNumeralLength: 2 }),
+        'A': (d: NativeDateTime, options: DateTimeFormatOptions) => ofObject<DateTimeFormatResult>({ value: d.getDisplayAMPM(options) }),
+        'Z': (d: NativeDateTime) => ofObject<DateTimeFormatResult>({ value: getUtcOffsetByUtcOffsetMinutes(d.getTimezoneUtcOffsetMinutes()), hasNumeral: true }),
     };
 
-    private readonly instance: moment.Moment;
+    private readonly millisecondUnixTime: number;
+    private readonly wallDate: Date;
+    private readonly timezoneName: string | undefined;
+    private readonly timezoneOffset: number | undefined;
     private chineseDateInfo?: ChineseYearMonthDayInfo | undefined = undefined;
     private persianDateInfo?: JalaaliDate | undefined = undefined;
 
-    private constructor(instance: moment.Moment) {
-        this.instance = instance;
+    private constructor(millisecondUnixTime: number, timezoneNameOrOffset?: string | number) {
+        const date = new Date(millisecondUnixTime);
+        this.millisecondUnixTime = date.valueOf();
+
+        if (isString(timezoneNameOrOffset) && timezoneNameOrOffset) {
+            this.timezoneName = timezoneNameOrOffset;
+            this.timezoneOffset = NativeDateTime.getTimezoneOffset(date, timezoneNameOrOffset);
+        } else if (isInteger(timezoneNameOrOffset)) {
+            this.timezoneName = undefined;
+            this.timezoneOffset = timezoneNameOrOffset;
+        } else {
+            this.timezoneName = undefined;
+            this.timezoneOffset = undefined;
+        }
+
+        if (isDefined(this.timezoneOffset)) {
+            this.wallDate = new Date(this.millisecondUnixTime + this.timezoneOffset * 60000);
+        } else {
+            this.wallDate = new Date(0);
+            this.wallDate.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+            this.wallDate.setUTCHours(date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+        }
     }
 
     public getUnixTime(): number {
-        return this.instance.unix();
+        return Math.floor(this.millisecondUnixTime / 1000);
     }
 
     public getLocalizedCalendarYear(options: DateTimeFormatOptions): string {
         if (options && options.calendarType === CalendarType.Buddhist) {
-            return gregorianYearToBuddhistYear(this.instance.year()).toString();
+            return gregorianYearToBuddhistYear(this.wallDate.getUTCFullYear()).toString();
         } else if (options && options.calendarType === CalendarType.Chinese) {
             return this.getChineseDateInfo(options.chineseCalendarLocaleData)?.displayYear ?? '';
         } else if (options && options.calendarType === CalendarType.Persian) {
             return this.getPersianDateInfo().jy.toString();
         }
 
-        return this.instance.year().toString();
+        return this.wallDate.getUTCFullYear().toString();
     }
 
     public getGregorianCalendarYear(): number {
-        return this.instance.year();
+        return this.wallDate.getUTCFullYear();
     }
 
     public getGregorianCalendarQuarter(): number {
-        return this.instance.quarter();
+        return Math.floor((this.getGregorianCalendarMonth() - 1) / 3) + 1;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public getLocalizedCalendarQuarter(options: DateTimeFormatOptions): number {
-        return this.instance.quarter();
+        return Math.floor((this.getGregorianCalendarMonth() - 1) / 3) + 1;
     }
 
     public getGregorianCalendarMonth(): number {
-        return this.instance.month() + 1;
+        return this.wallDate.getUTCMonth() + 1;
     }
 
     public getGregorianCalendarMonthDisplayName(options: DateTimeFormatOptions): string {
@@ -202,7 +200,7 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        const names = options.localeData.months();
+        const names = options.localeData.months;
         return names[this.getGregorianCalendarMonth() - 1] || '';
     }
 
@@ -211,7 +209,7 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        const names = options.localeData.monthsShort();
+        const names = options.localeData.monthsShort;
         return names[this.getGregorianCalendarMonth() - 1] || '';
     }
 
@@ -222,7 +220,7 @@ class MomentDateTime implements DateTime {
             return this.getPersianDateInfo().jm.toString();
         }
 
-        return (this.instance.month() + 1).toString();
+        return (this.wallDate.getUTCMonth() + 1).toString();
     }
 
     public getLocalizedCalendarMonthDisplayName(options: DateTimeFormatOptions): string {
@@ -236,8 +234,8 @@ class MomentDateTime implements DateTime {
             return options.persianCalendarLocaleData.monthNames[this.getPersianDateInfo().jm - 1] ?? '';
         }
 
-        const names = options.localeData.months();
-        return names[this.instance.month()] || '';
+        const names = options.localeData.months;
+        return names[this.wallDate.getUTCMonth()] || '';
     }
 
     public getLocalizedCalendarMonthDisplayShortName(options: DateTimeFormatOptions): string {
@@ -251,12 +249,12 @@ class MomentDateTime implements DateTime {
             return options.persianCalendarLocaleData.monthShortNames[this.getPersianDateInfo().jm - 1] ?? '';
         }
 
-        const names = options.localeData.monthsShort();
-        return names[this.instance.month()] || '';
+        const names = options.localeData.monthsShort;
+        return names[this.wallDate.getUTCMonth()] || '';
     }
 
     public getGregorianCalendarDay(): number {
-        return this.instance.date();
+        return this.wallDate.getUTCDate();
     }
 
     public getLocalizedCalendarDay(options: DateTimeFormatOptions): string {
@@ -266,7 +264,7 @@ class MomentDateTime implements DateTime {
             return this.getPersianDateInfo().jd.toString();
         }
 
-        return this.instance.date().toString();
+        return this.wallDate.getUTCDate().toString();
     }
 
     public isLocalizedCalendarFirstDayOfMonth(options: DateTimeFormatOptions): boolean {
@@ -276,23 +274,41 @@ class MomentDateTime implements DateTime {
             return this.getPersianDateInfo().jd === 1;
         }
 
-        return this.instance.date() === 1;
+        return this.wallDate.getUTCDate() === 1;
     }
 
     public getGregorianCalendarYearDashMonthDashDay(): TextualYearMonthDay {
-        return (this.instance.year() + '-' + (this.instance.month() + 1).toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero) + '-' + this.instance.date().toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)) as TextualYearMonthDay;
+        return (this.wallDate.getUTCFullYear() + '-' + (this.wallDate.getUTCMonth() + 1).toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero) + '-' + this.wallDate.getUTCDate().toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)) as TextualYearMonthDay;
     }
 
     public getGregorianCalendarYearDashMonth(): TextualYearMonth {
-        return (this.instance.year() + '-' + (this.instance.month() + 1).toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)) as TextualYearMonth;
+        return (this.wallDate.getUTCFullYear() + '-' + (this.wallDate.getUTCMonth() + 1).toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero)) as TextualYearMonth;
     }
 
     public getMaxDayOfGregorianCalendarMonth(): number {
-        return this.instance.clone().endOf('month').date();
+        const wallDate = new Date(this.wallDate.valueOf());
+        wallDate.setUTCMonth(wallDate.getUTCMonth() + 1, 0);
+        return wallDate.getUTCDate();
+    }
+
+    public getFirstDateTimeOfGregorianCalendarMonth(): DateTime {
+        return this.set({ dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 });
+    }
+
+    public getLastDateTimeOfGregorianCalendarMonth(): DateTime {
+        return this.set({ dayOfMonth: this.getMaxDayOfGregorianCalendarMonth(), hour: 23, minute: 59, second: 59, millisecond: 999 });
+    }
+
+    public getFirstDateTimeOfGregorianCalendarDay(): DateTime {
+        return this.set({ hour: 0, minute: 0, second: 0, millisecond: 0 });
+    }
+
+    public getLastDateTimeOfGregorianCalendarDay(): DateTime {
+        return this.set({ hour: 23, minute: 59, second: 59, millisecond: 999 });
     }
 
     public getWeekDay(): WeekDay {
-        return WeekDay.valueOf(this.instance.day()) as WeekDay;
+        return WeekDay.valueOf(this.wallDate.getUTCDay()) as WeekDay;
     }
 
     public getWeekDayDisplayName(options: DateTimeFormatOptions): string {
@@ -300,8 +316,8 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        const names = options.localeData.weekdays();
-        return names[this.instance.day()] || '';
+        const names = options.localeData.weekdays;
+        return names[this.wallDate.getUTCDay()] || '';
     }
 
     public getWeekDayDisplayShortName(options: DateTimeFormatOptions): string {
@@ -309,8 +325,8 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        const names = options.localeData.weekdaysShort();
-        return names[this.instance.day()] || '';
+        const names = options.localeData.weekdaysShort;
+        return names[this.wallDate.getUTCDay()] || '';
     }
 
     public getWeekDayDisplayMinName(options: DateTimeFormatOptions): string {
@@ -318,20 +334,20 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        const names = options.localeData.weekdaysMin();
-        return names[this.instance.day()] || '';
+        const names = options.localeData.weekdaysMin;
+        return names[this.wallDate.getUTCDay()] || '';
     }
 
     public getHour(): number {
-        return this.instance.hour();
+        return this.wallDate.getUTCHours();
     }
 
     public getMinute(): number {
-        return this.instance.minute();
+        return this.wallDate.getUTCMinutes();
     }
 
     public getSecond(): number {
-        return this.instance.second();
+        return this.wallDate.getUTCSeconds();
     }
 
     public getDisplayAMPM(options: DateTimeFormatOptions): string {
@@ -339,59 +355,134 @@ class MomentDateTime implements DateTime {
             return '';
         }
 
-        return options.localeData.meridiem(this.getHour(), this.getMinute(), false);
+        return options.localeData.meridiem[isPM(this.getHour()) ? 1 : 0];
     }
 
     public getTimezoneUtcOffsetMinutes(): number {
-        return this.instance.utcOffset();
+        return isDefined(this.timezoneOffset) ? this.timezoneOffset : (this.wallDate.valueOf() - this.millisecondUnixTime) / 60000;
     }
 
-    public setTimezoneByUtcOffsetMinutes(ufcOffset: number): DateTime {
-        return MomentDateTime.of(this.instance.clone().tz(getFixedTimezoneName(ufcOffset)));
+    public setTimezoneByUtcOffsetMinutes(utcOffset: number): DateTime {
+        return new NativeDateTime(this.millisecondUnixTime, utcOffset);
     }
 
     public setTimezoneByIANATimeZoneName(timezoneName: string): DateTime {
-        return MomentDateTime.of(this.instance.clone().tz(timezoneName));
+        try {
+            return new NativeDateTime(this.millisecondUnixTime, timezoneName);
+        } catch (ex) {
+            if (!(ex instanceof RangeError)) {
+                throw ex;
+            }
+
+            logger.error(`cannot set timezone "${timezoneName}", because timezone is invalid`);
+            return this.clone();
+        }
     }
 
     public add(amount: number, unit: DateTimeUnit): DateTime {
-        return MomentDateTime.of(this.instance.clone().add(amount, unit));
+        if (!isInteger(amount)) {
+            logger.warn(`cannot add ${amount} ${unit} to date time, because amount is not an integer`);
+            throw new Error('amount must be an integer');
+        }
+
+        if (amount === 0) {
+            return this.clone();
+        }
+
+        if (unit === 'hours' || unit === 'minutes' || unit === 'seconds') {
+            const scale = unit === 'hours' ? 3600000 : unit === 'minutes' ? 60000 : 1000;
+            return this.cloneWithMillisecondUnixTime(this.millisecondUnixTime + amount * scale);
+        }
+
+        const wallDate = new Date(this.wallDate.valueOf());
+
+        if (unit === 'days') {
+            wallDate.setUTCDate(wallDate.getUTCDate() + amount);
+        } else if (unit === 'months' || unit === 'years') {
+            const months = amount * (unit === 'years' ? 12 : 1);
+            const day = wallDate.getUTCDate();
+            wallDate.setUTCMonth(wallDate.getUTCMonth() + months, 1);
+
+            const lastDay = new Date(wallDate.valueOf());
+            lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
+            wallDate.setUTCDate(Math.min(day, lastDay.getUTCDate()));
+        }
+
+        return this.cloneWithMillisecondUnixTime(NativeDateTime.getMillisecondUnixTimeFromWallDate(wallDate, this.timezoneName ?? this.timezoneOffset, this.getTimezoneUtcOffsetMinutes()));
     }
 
     public subtract(amount: number, unit: DateTimeUnit): DateTime {
-        return MomentDateTime.of(this.instance.clone().subtract(amount, unit));
-    }
-
-    public getDayDifference(dateTime: DateTime): number {
-        const startDate = this.instance.clone().startOf('day');
-        const endDate = this.instance.clone().add(dateTime.getUnixTime() - this.getUnixTime(), 'seconds').startOf('day');
-        return endDate.diff(startDate, 'days');
+        return this.add(-amount, unit);
     }
 
     public set(value: DateTimeSetObject): DateTime {
-        return MomentDateTime.of(this.instance.clone().set({
-            year: value.year,
-            month: isDefined(value.month) ? value.month - 1 : undefined,
-            date: value.dayOfMonth,
-            hour: value.hour,
-            minute: value.minute,
-            second: value.second,
-            millisecond: value.millisecond
-        }));
+        if (getObjectOwnFieldCount(value) === 0) {
+            return this.clone();
+        }
+
+        const wallDate = new Date(this.wallDate.valueOf());
+
+        if (isInteger(value.year)) {
+            const month = wallDate.getUTCMonth();
+            const day = wallDate.getUTCDate();
+            wallDate.setUTCFullYear(value.year, month, 1);
+
+            const lastDay = new Date(wallDate.valueOf());
+            lastDay.setUTCMonth(month + 1, 0);
+            wallDate.setUTCDate(Math.min(day, lastDay.getUTCDate()));
+        }
+
+        if (isInteger(value.month)) {
+            const day = wallDate.getUTCDate();
+            wallDate.setUTCMonth(value.month - 1, 1);
+
+            const lastDay = new Date(wallDate.valueOf());
+            lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
+            wallDate.setUTCDate(Math.min(day, lastDay.getUTCDate()));
+        }
+
+        if (isInteger(value.dayOfMonth)) {
+            wallDate.setUTCDate(value.dayOfMonth);
+        }
+
+        if (isInteger(value.hour)) {
+            wallDate.setUTCHours(value.hour);
+        }
+
+        if (isInteger(value.minute)) {
+            wallDate.setUTCMinutes(value.minute);
+        }
+
+        if (isInteger(value.second)) {
+            wallDate.setUTCSeconds(value.second);
+        }
+
+        if (isInteger(value.millisecond)) {
+            wallDate.setUTCMilliseconds(value.millisecond);
+        }
+
+        return this.cloneWithMillisecondUnixTime(NativeDateTime.getMillisecondUnixTimeFromWallDate(wallDate, this.timezoneName ?? this.timezoneOffset, this.getTimezoneUtcOffsetMinutes()));
+    }
+
+    public getDayDifference(dateTime: DateTime): number {
+        const startDate = this.getFirstDateTimeOfGregorianCalendarDay();
+        const endDate = this.add(dateTime.getUnixTime() - this.getUnixTime(), 'seconds').getFirstDateTimeOfGregorianCalendarDay();
+        const offsetDifference = (endDate.getTimezoneUtcOffsetMinutes() - startDate.getTimezoneUtcOffsetMinutes()) * 60;
+        return Math.trunc((endDate.getUnixTime() - startDate.getUnixTime() + offsetDifference) / 86400);
     }
 
     public toGregorianCalendarYearMonthDay(): YearMonthDay {
         return {
-            year: this.instance.year(),
-            month: this.instance.month() + 1,
-            day: this.instance.date()
+            year: this.wallDate.getUTCFullYear(),
+            month: this.wallDate.getUTCMonth() + 1,
+            day: this.wallDate.getUTCDate()
         };
     }
 
     public toGregorianCalendarYear0BasedMonth(): Year0BasedMonth {
         return {
-            year: this.instance.year(),
-            month0base: this.instance.month()
+            year: this.wallDate.getUTCFullYear(),
+            month0base: this.wallDate.getUTCMonth()
         };
     }
 
@@ -429,35 +520,35 @@ class MomentDateTime implements DateTime {
     }
 
     public static parse(text: string, format: string, options: DateTimeFormatOptions): DateTime | undefined {
-        const values = MomentDateTime.parseTokens(text, format, options);
+        const values = NativeDateTime.parseTokens(text, format, options);
 
         if (!values) {
             return undefined;
         }
 
-        if ((isDefined(values.month) && !isDefined(values.year))
-            || (isDefined(values.day) && !isDefined(values.month))
-            || (isDefined(values.weekday) && !isDefined(values.day))
-            || (isDefined(values.minute) && !isDefined(values.hour))
-            || (isDefined(values.second) && !isDefined(values.minute))) {
+        if ((isInteger(values.month) && !isInteger(values.year))
+            || (isInteger(values.day) && !isInteger(values.month))
+            || (isInteger(values.weekday) && !isInteger(values.day))
+            || (isInteger(values.minute) && !isInteger(values.hour))
+            || (isInteger(values.second) && !isInteger(values.minute))) {
             logger.warn(`cannot parse date time "${text}" with format "${format}", because missing dependent date time fields`);
             return undefined;
         }
 
         let { year, month, day, hour } = values;
 
-        if (values.has12HourToken && isDefined(hour) && (hour < 1 || hour > 12)) {
+        if (values.has12HourToken && isInteger(hour) && (hour < 1 || hour > 12)) {
             logger.warn(`cannot parse date time "${text}" with format "${format}", because 12-hour value "${hour}" is out of range`);
             return undefined;
         }
 
-        if (values.meridiem && !isDefined(year) && !isDefined(hour)) {
+        if (values.meridiem && !isInteger(year) && !isInteger(hour)) {
             logger.warn(`cannot parse date time "${text}" with format "${format}", because meridiem requires an hour`);
             return undefined;
         }
 
-        if (values.meridiem && isDefined(hour)) {
-            const pmText = options.numeralSystem.replaceLocalizedDigitsToWesternArabicDigits(options.localeData.meridiem(12, 0, false));
+        if (values.meridiem && isInteger(hour)) {
+            const pmText = options.numeralSystem.replaceLocalizedDigitsToWesternArabicDigits(options.localeData.meridiem[1]);
             const isPM = values.meridiem.toLowerCase() === pmText.toLowerCase();
 
             if (isPM && hour < 12) {
@@ -468,11 +559,11 @@ class MomentDateTime implements DateTime {
         }
 
         if (options.calendarType === CalendarType.Gregorian) {
-            if (values.isShortYear && isDefined(year)) {
+            if (values.isShortYear && isInteger(year)) {
                 year += year > 68 ? 1900 : 2000;
             }
         } else if (options.calendarType === CalendarType.Buddhist) {
-            if (isDefined(year)) {
+            if (isInteger(year)) {
                 if (values.isShortYear) {
                     const currentYear = gregorianYearToBuddhistYear(new Date().getFullYear());
                     year += Math.floor(currentYear / 100) * 100;
@@ -481,7 +572,7 @@ class MomentDateTime implements DateTime {
                 year = buddhistYearToGregorianYear(year);
             }
         } else if (options.calendarType === CalendarType.Persian) {
-            if (isDefined(year)) {
+            if (isInteger(year)) {
                 if (values.isShortYear) {
                     const currentYear = toJalaali(new Date()).jy;
                     year += Math.floor(currentYear / 100) * 100;
@@ -505,69 +596,62 @@ class MomentDateTime implements DateTime {
             return undefined;
         }
 
-        const dateTime = moment({
-            year: year,
-            month: isDefined(month) ? month - 1 : undefined,
-            date: day,
-            hour: hour,
-            minute: values.minute,
-            second: values.second
-        });
+        const currentDateTime = new NativeDateTime(Date.now(), NativeDateTime.defaultTimezoneName);
+        const parsedYear = year ?? currentDateTime.getGregorianCalendarYear();
+        const parsedMonth = month ?? (isInteger(year) ? 1 : currentDateTime.getGregorianCalendarMonth());
+        const parsedDay = day ?? (isInteger(year) ? 1 : currentDateTime.getGregorianCalendarDay());
+        const parsedHour = hour ?? 0;
+        const minute = values.minute ?? 0;
+        const second = values.second ?? 0;
+        const wallDate = new Date(0);
+        wallDate.setUTCFullYear(parsedYear, parsedMonth - 1, parsedDay);
+        wallDate.setUTCHours(0, 0, 0, 0);
 
-        if (!dateTime.isValid()) {
+        if (wallDate.getUTCFullYear() !== parsedYear ||
+            wallDate.getUTCMonth() !== parsedMonth - 1 ||
+            wallDate.getUTCDate() !== parsedDay ||
+            parsedHour < 0 || parsedHour > 24 || (parsedHour === 24 && (minute !== 0 || second !== 0)) ||
+            minute < 0 || minute > 59 ||
+            second < 0 || second > 59) {
             logger.warn(`cannot parse date time "${text}" with format "${format}", because date time is invalid`);
             return undefined;
         }
 
-        if (isDefined(values.timezoneOffsetMinutes)) {
-            const timezoneName = ensureFixedTimezone(values.timezoneOffsetMinutes);
+        wallDate.setUTCHours(parsedHour, minute, second, 0);
 
-            if (isDefined(year)) {
-                dateTime.tz(timezoneName).set({
-                    year: year,
-                    month: isDefined(month) ? month - 1 : 0,
-                    date: day ?? 1
-                });
-            } else {
-                const currentDateTime = MomentDateTime.now();
+        const baseDateTime = isInteger(values.timezoneOffsetMinutes) ? new NativeDateTime(0, values.timezoneOffsetMinutes) : currentDateTime;
+        const dateTime = baseDateTime.cloneWithMillisecondUnixTime(NativeDateTime.getMillisecondUnixTimeFromWallDate(wallDate, baseDateTime.timezoneName ?? baseDateTime.timezoneOffset));
 
-                dateTime.tz(timezoneName).set({
-                    year: currentDateTime.getGregorianCalendarYear(),
-                    month: currentDateTime.getGregorianCalendarMonth() - 1,
-                    date: currentDateTime.getGregorianCalendarDay()
-                });
-            }
-
-            dateTime.set({
-                hour: hour ?? 0,
-                minute: values.minute ?? 0,
-                second: values.second ?? 0,
-                millisecond: 0
-            });
-        }
-
-        if (isDefined(values.weekday) && values.weekday !== dateTime.day()) {
+        if (isInteger(values.weekday) && values.weekday !== dateTime.getWeekDay().type) {
             logger.warn(`cannot parse date time "${text}" with format "${format}", because weekday does not match the date`);
             return undefined;
         }
 
-        return MomentDateTime.of(dateTime);
-    }
-
-    public static of(instance: moment.Moment): DateTime {
-        return new MomentDateTime(instance);
+        return dateTime;
     }
 
     public static ofUnixTime(unixTime: number): DateTime {
-        return new MomentDateTime(moment.unix(unixTime));
+        return new NativeDateTime(unixTime * 1000, NativeDateTime.defaultTimezoneName);
     }
 
     public static ofFullDateTime(year: number, month: number, day: number, hour: number, minute: number, second: number, millisecond: number): DateTime {
-        return new MomentDateTime(moment().set({ year: year, month: month - 1, date: day, hour: hour, minute: minute, second: second, millisecond: millisecond }));
+        return NativeDateTime.now().set({ year: year, month: month, dayOfMonth: day, hour: hour, minute: minute, second: second, millisecond: millisecond });
     }
 
     public static now(): DateTime {
-        return new MomentDateTime(moment());
+        return new NativeDateTime(Date.now(), NativeDateTime.defaultTimezoneName);
+    }
+
+    private clone(): NativeDateTime {
+        return this.cloneWithMillisecondUnixTime(this.millisecondUnixTime);
+    }
+
+    private cloneWithMillisecondUnixTime(millisecondUnixTime: number): NativeDateTime {
+        if (isString(this.timezoneName) && this.timezoneName) {
+            return new NativeDateTime(millisecondUnixTime, this.timezoneName);
+        } else {
+            return new NativeDateTime(millisecondUnixTime, this.timezoneOffset);
+        }
     }
 
     private doFormat(format: string, options: DateTimeFormatOptions, matchedFunc: (token: string, formattedValue: string) => void, unmatchedFunc: (token: string) => void): void {
@@ -577,7 +661,7 @@ class MomentDateTime implements DateTime {
             let matched = false;
             for (let len = 4; len > 0; len--) {
                 const token = format.substring(i, i + len);
-                const formatFunc = MomentDateTime.tokenFormatFuncs[token];
+                const formatFunc = NativeDateTime.tokenFormatFuncs[token];
 
                 if (isFunction(formatFunc)) {
                     const formattedResult: DateTimeFormatResult = formatFunc(this, options);
@@ -617,10 +701,11 @@ class MomentDateTime implements DateTime {
 
     private getChineseDateInfo(localeData: ChineseCalendarLocaleData): ChineseYearMonthDayInfo | undefined {
         if (!this.chineseDateInfo) {
+            const wallDate = this.wallDate;
             this.chineseDateInfo = getChineseYearMonthDayInfo({
-                year: this.instance.year(),
-                month: this.instance.month() + 1,
-                day: this.instance.date()
+                year: wallDate.getUTCFullYear(),
+                month: wallDate.getUTCMonth() + 1,
+                day: wallDate.getUTCDate()
             }, localeData);
         }
 
@@ -629,34 +714,141 @@ class MomentDateTime implements DateTime {
 
     private getPersianDateInfo(): JalaaliDate {
         if (!this.persianDateInfo) {
-            this.persianDateInfo = toJalaali(this.instance.year(), this.instance.month() + 1, this.instance.date());
+            const wallDate = this.wallDate;
+            this.persianDateInfo = toJalaali(wallDate.getUTCFullYear(), wallDate.getUTCMonth() + 1, wallDate.getUTCDate());
         }
 
         return this.persianDateInfo;
     }
 
-    static isGregorianCalendarYearFirstTime(dateTime: MomentDateTime): boolean {
-        const currentUnixTime = dateTime.instance.clone().set({ millisecond: 0 }).unix();
-        const expectedUnxTime = dateTime.instance.clone().set({ millisecond: 0 }).startOf('year').unix();
-        return currentUnixTime === expectedUnxTime;
+    static isGregorianCalendarYearFirstTime(dateTime: NativeDateTime): boolean {
+        const firstDateTime = dateTime.set({ month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 });
+        return dateTime.getUnixTime() === firstDateTime.getUnixTime();
     }
 
-    static isGregorianCalendarYearLastTime(dateTime: MomentDateTime): boolean {
-        const currentUnixTime = dateTime.instance.clone().set({ millisecond: 999 }).unix();
-        const expectedUnxTime = dateTime.instance.clone().set({ millisecond: 999 }).endOf('year').unix();
-        return currentUnixTime === expectedUnxTime;
+    static isGregorianCalendarYearLastTime(dateTime: NativeDateTime): boolean {
+        const lastDateTime = dateTime.set({ month: 12, dayOfMonth: 31, hour: 23, minute: 59, second: 59, millisecond: 999 });
+        return dateTime.getUnixTime() === lastDateTime.getUnixTime();
     }
 
-    static isGregorianCalendarMonthFirstTime(dateTime: MomentDateTime): boolean {
-        const currentUnixTime = dateTime.instance.clone().set({ millisecond: 0 }).unix();
-        const expectedUnxTime = dateTime.instance.clone().set({ millisecond: 0 }).startOf('month').unix();
-        return currentUnixTime === expectedUnxTime;
+    static isGregorianCalendarMonthFirstTime(dateTime: NativeDateTime): boolean {
+        return dateTime.getUnixTime() === dateTime.getFirstDateTimeOfGregorianCalendarMonth().getUnixTime();
     }
 
-    static isGregorianCalendarMonthLastTime(dateTime: MomentDateTime): boolean {
-        const currentUnixTime = dateTime.instance.clone().set({ millisecond: 999 }).unix();
-        const expectedUnxTime = dateTime.instance.clone().set({ millisecond: 999 }).endOf('month').unix();
-        return currentUnixTime === expectedUnxTime;
+    static isGregorianCalendarMonthLastTime(dateTime: NativeDateTime): boolean {
+        return dateTime.getUnixTime() === dateTime.getLastDateTimeOfGregorianCalendarMonth().getUnixTime();
+    }
+
+    private static getMillisecondUnixTimeFromWallDate(wallDate: Date, timezoneNameOrOffset?: string | number, preferredOffset?: number): number {
+        const timezoneName = isString(timezoneNameOrOffset) ? timezoneNameOrOffset : undefined;
+        const timezoneOffset = isInteger(timezoneNameOrOffset) ? timezoneNameOrOffset : undefined;
+
+        if (!timezoneName) {
+            if (isInteger(timezoneOffset)) {
+                return wallDate.valueOf() - timezoneOffset * 60000;
+            }
+
+            const date = new Date(0);
+            date.setFullYear(wallDate.getUTCFullYear(), wallDate.getUTCMonth(), wallDate.getUTCDate());
+            date.setHours(wallDate.getUTCHours(), wallDate.getUTCMinutes(), wallDate.getUTCSeconds(), wallDate.getUTCMilliseconds());
+            return date.valueOf();
+        }
+
+        if (!isInteger(wallDate.valueOf())) {
+            return Number.NaN;
+        }
+
+        // Check both sides of timezone transitions, including skipped calendar dates.
+        const offsets = new Set<number>();
+        const wallTime = wallDate.valueOf();
+        offsets.add(NativeDateTime.getTimezoneOffset(new Date(wallTime - 172800000), timezoneName));
+        offsets.add(NativeDateTime.getTimezoneOffset(new Date(wallTime), timezoneName));
+        offsets.add(NativeDateTime.getTimezoneOffset(new Date(wallTime + 172800000), timezoneName));
+
+        let firstCandidate: number | undefined;
+        let forwardCandidate: number | undefined;
+        let forwardDifference = Infinity;
+
+        for (const offset of offsets) {
+            const candidate = wallTime - offset * 60000;
+            const actualOffset = NativeDateTime.getTimezoneOffset(new Date(candidate), timezoneName);
+            const difference = candidate + actualOffset * 60000 - wallTime;
+
+            if (difference === 0) {
+                if (offset === preferredOffset) {
+                    return candidate;
+                }
+
+                firstCandidate = isDefined(firstCandidate) ? Math.min(firstCandidate, candidate) : candidate;
+            } else if (difference > 0 && difference < forwardDifference) {
+                forwardCandidate = candidate;
+                forwardDifference = difference;
+            }
+        }
+
+        return firstCandidate ?? forwardCandidate ?? Number.NaN;
+    }
+
+    private static getTimezoneOffset(date: Date, timezoneName: string): number {
+        if (!isInteger(date.valueOf())) {
+            return Number.NaN;
+        }
+
+        let formatter = NativeDateTime.cachedTimezoneFormatters[timezoneName];
+
+        if (!formatter || !Object.prototype.hasOwnProperty.call(NativeDateTime.cachedTimezoneFormatters, timezoneName)) {
+            formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: timezoneName,
+                calendar: 'gregory',
+                numberingSystem: 'latn',
+                era: 'short',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hourCycle: 'h23'
+            });
+
+            NativeDateTime.cachedTimezoneFormatters[timezoneName] = formatter;
+        }
+
+        let era: string = '';
+        let year: number = 0;
+        let month: number = 0;
+        let day: number = 0;
+        let hour: number = 0;
+        let minute: number = 0;
+        let second: number = 0;
+
+        for (const part of formatter.formatToParts(date)) {
+            if (part.type === 'era') {
+                era = part.value;
+            } else if (part.type === 'year') {
+                year = parseInt(part.value);
+            } else if (part.type === 'month') {
+                month = parseInt(part.value);
+            } else if (part.type === 'day') {
+                day = parseInt(part.value);
+            } else if (part.type === 'hour') {
+                hour = parseInt(part.value);
+            } else if (part.type === 'minute') {
+                minute = parseInt(part.value);
+            } else if (part.type === 'second') {
+                second = parseInt(part.value);
+            }
+        }
+
+        if (era === 'BC') {
+            year = 1 - year;
+        }
+
+        const wallDate = new Date(0);
+        wallDate.setUTCFullYear(year, month - 1, day);
+        wallDate.setUTCHours(hour, minute, second, date.getUTCMilliseconds());
+
+        return (wallDate.valueOf() - date.valueOf()) / 60000;
     }
 
     private static parseTokens(text: string, format: string, options: DateTimeFormatOptions): ParsedDateTimeValues | undefined {
@@ -666,34 +858,16 @@ class MomentDateTime implements DateTime {
         let textIndex = 0;
 
         while (formatIndex < format.length) {
-            if (format[formatIndex] === '[') {
-                const nextOpeningIndex = format.indexOf('[', formatIndex + 1);
-                const literalEndIndex = format.lastIndexOf(']', nextOpeningIndex >= 0 ? nextOpeningIndex - 1 : format.length - 1);
-
-                if (literalEndIndex > formatIndex) {
-                    const literalText = format.substring(formatIndex + 1, literalEndIndex + 1).replace(']', '');
-                    const inputText = normalizedText.substring(textIndex, textIndex + literalText.length);
-
-                    if (!literalText || inputText !== literalText) {
-                        return undefined;
-                    }
-
-                    textIndex += literalText.length;
-                    formatIndex = literalEndIndex + 1;
-                    continue;
-                }
-            }
-
             let matched = false;
 
             for (let length = 4; length > 0; length--) {
                 const token = format.substring(formatIndex, formatIndex + length);
 
-                if (!isFunction(MomentDateTime.tokenFormatFuncs[token])) {
+                if (!isFunction(NativeDateTime.tokenFormatFuncs[token])) {
                     continue;
                 }
 
-                const tokenText = MomentDateTime.parseTokenText(normalizedText, textIndex, token, options, values);
+                const tokenText = NativeDateTime.parseTokenText(normalizedText, textIndex, token, options, values);
 
                 if (!isString(tokenText)) {
                     return undefined;
@@ -724,7 +898,7 @@ class MomentDateTime implements DateTime {
 
     private static parseTokenText(text: string, textIndex: number, token: string, options: DateTimeFormatOptions, values: ParsedDateTimeValues): string | undefined {
         if (token === 'Z') {
-            const timezoneText = MomentDateTime.parseTimezoneText(text, textIndex);
+            const timezoneText = NativeDateTime.parseTimezoneText(text, textIndex);
 
             if (!timezoneText) {
                 return undefined;
@@ -743,22 +917,19 @@ class MomentDateTime implements DateTime {
         let names: string[] = [];
 
         if (token === 'MMMM') {
-            names = options.calendarType === CalendarType.Persian ? options.persianCalendarLocaleData.monthNames : options.localeData.months();
+            names = options.calendarType === CalendarType.Persian ? options.persianCalendarLocaleData.monthNames : options.localeData.months;
         } else if (token === 'MMM') {
-            names = options.calendarType === CalendarType.Persian ? options.persianCalendarLocaleData.monthShortNames : options.localeData.monthsShort();
+            names = options.calendarType === CalendarType.Persian ? options.persianCalendarLocaleData.monthShortNames : options.localeData.monthsShort;
         } else if (token === 'dddd') {
-            names = options.localeData.weekdays();
+            names = options.localeData.weekdays;
         } else if (token === 'ddd') {
-            names = options.localeData.weekdaysShort();
+            names = options.localeData.weekdaysShort;
         } else if (token === 'dd') {
-            names = options.localeData.weekdaysMin();
+            names = options.localeData.weekdaysMin;
         } else if (token === 'A') {
-            names = [
-                options.localeData.meridiem(0, 0, false),
-                options.localeData.meridiem(12, 0, false)
-            ];
+            names = options.localeData.meridiem;
         } else {
-            return MomentDateTime.parseNumericToken(text, textIndex, token, values);
+            return NativeDateTime.parseNumericToken(text, textIndex, token, values);
         }
 
         let matchedText: string | undefined = undefined;
@@ -799,7 +970,7 @@ class MomentDateTime implements DateTime {
             return undefined;
         }
 
-        const digits = MomentDateTime.parseDigitText(text, textIndex, token.length, startsWithZero ? 1 : maxLength);
+        const digits = NativeDateTime.parseDigitText(text, textIndex, token.length, startsWithZero ? 1 : maxLength);
 
         if (!digits) {
             logger.warn(`cannot parse date time text "${text}", because cannot parse digits for token "${token}" at text index ${textIndex}`);
@@ -843,7 +1014,7 @@ class MomentDateTime implements DateTime {
             return undefined;
         }
 
-        const hours = MomentDateTime.parseDigitText(text, textIndex + 1, 2, 2);
+        const hours = NativeDateTime.parseDigitText(text, textIndex + 1, 2, 2);
 
         if (!hours) {
             logger.warn(`cannot parse date time text "${text}", because cannot parse timezone hours at text index ${textIndex + 1}`);
@@ -856,7 +1027,7 @@ class MomentDateTime implements DateTime {
             minuteIndex++;
         }
 
-        const minutes = MomentDateTime.parseDigitText(text, minuteIndex, 2, 2);
+        const minutes = NativeDateTime.parseDigitText(text, minuteIndex, 2, 2);
 
         if (!minutes) {
             if (minuteIndex === textIndex + 3) {
@@ -890,8 +1061,25 @@ class MomentDateTime implements DateTime {
     }
 }
 
+export function setDefaultTimezone(timezoneName: string = ''): void {
+    if (timezoneName) {
+        try {
+            new Intl.DateTimeFormat('en-US', { timeZone: timezoneName });
+        } catch (ex) {
+            if (!(ex instanceof RangeError)) {
+                throw ex;
+            }
+
+            logger.error(`cannot set default timezone "${timezoneName}", because timezone is invalid`);
+            timezoneName = '';
+        }
+    }
+
+    NativeDateTime.defaultTimezoneName = timezoneName;
+}
+
 export function getAllowedGregorianYearRange(): [number, number] {
-    return [2000, moment().year() + 5];
+    return [2000, new Date().getFullYear() + 5];
 }
 
 export function isAllowedYear(year: number, calendarType: CalendarType): boolean {
@@ -953,11 +1141,11 @@ export function isYear1BasedMonthValid(year: number, month1base: number): boolea
 }
 
 export function getYear0BasedMonthObjectFromUnixTime(unixTime: number): Year0BasedMonth {
-    const datetime = moment.unix(unixTime);
+    const datetime = NativeDateTime.ofUnixTime(unixTime);
 
     return {
-        year: datetime.year(),
-        month0base: datetime.month()
+        year: datetime.getGregorianCalendarYear(),
+        month0base: datetime.getGregorianCalendarMonth() - 1
     };
 }
 
@@ -1036,22 +1224,22 @@ export function isPM(hour: number): boolean {
 }
 
 export function isUnixTimeYearMonthDayEquals(unixTime1: number, unixTime2: number): boolean {
-    const date1 = moment.unix(unixTime1);
-    const date2 = moment.unix(unixTime2);
+    const date1 = NativeDateTime.ofUnixTime(unixTime1);
+    const date2 = NativeDateTime.ofUnixTime(unixTime2);
 
-    return date1.year() === date2.year() && date1.month() === date2.month() && date1.date() === date2.date();
+    return date1.getGregorianCalendarYear() === date2.getGregorianCalendarYear() && date1.getGregorianCalendarMonth() === date2.getGregorianCalendarMonth() && date1.getGregorianCalendarDay() === date2.getGregorianCalendarDay();
 }
 
 export function isUnixTimeYearMonthDayHourEquals(unixTime1: number, unixTime2: number): boolean {
-    const date1 = moment.unix(unixTime1);
-    const date2 = moment.unix(unixTime2);
+    const date1 = NativeDateTime.ofUnixTime(unixTime1);
+    const date2 = NativeDateTime.ofUnixTime(unixTime2);
 
-    return date1.year() === date2.year() && date1.month() === date2.month() && date1.date() === date2.date() && date1.hour() === date2.hour();
+    return date1.getGregorianCalendarYear() === date2.getGregorianCalendarYear() && date1.getGregorianCalendarMonth() === date2.getGregorianCalendarMonth() && date1.getGregorianCalendarDay() === date2.getGregorianCalendarDay() && date1.getHour() === date2.getHour();
 }
 
 export function getUtcOffsetByUtcOffsetMinutes(utcOffsetMinutes: number): string {
     const offsetHours = Math.trunc(Math.abs(utcOffsetMinutes) / 60);
-    const offsetMinutes = Math.abs(utcOffsetMinutes) - offsetHours * 60;
+    const offsetMinutes = Math.trunc(Math.abs(utcOffsetMinutes)) - offsetHours * 60;
 
     const finalOffsetHours = offsetHours.toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero);
     const finalOffsetMinutes = offsetMinutes.toString().padStart(2, NumeralSystem.WesternArabicNumerals.digitZero);
@@ -1112,10 +1300,12 @@ export function getTimezoneOffset(unixTime: number, timezone?: string): string {
 }
 
 export function getTimezoneOffsetMinutes(unixTime: number, timezone?: string): number {
+    const dateTime = NativeDateTime.ofUnixTime(unixTime);
+
     if (timezone) {
-        return moment.unix(unixTime).tz(timezone).utcOffset();
+        return dateTime.setTimezoneByIANATimeZoneName(timezone).getTimezoneUtcOffsetMinutes();
     } else {
-        return moment.unix(unixTime).utcOffset();
+        return dateTime.getTimezoneUtcOffsetMinutes();
     }
 }
 
@@ -1141,7 +1331,7 @@ export function getUnixTimeFromLocalDatetime(datetime: Date): number {
 }
 
 export function getSameDateTimeWithCurrentTimezone(dateTime: DateTime): DateTime {
-    return MomentDateTime.now().set({
+    return NativeDateTime.now().set({
         year: dateTime.getGregorianCalendarYear(),
         month: dateTime.getGregorianCalendarMonth(),
         dayOfMonth: dateTime.getGregorianCalendarDay(),
@@ -1153,7 +1343,7 @@ export function getSameDateTimeWithCurrentTimezone(dateTime: DateTime): DateTime
 }
 
 export function getSameDateTimeWithBrowserTimezone(dateTime: DateTime): DateTime {
-    return MomentDateTime.now().setTimezoneByIANATimeZoneName(getBrowserTimezoneName()).set({
+    return NativeDateTime.now().setTimezoneByIANATimeZoneName(getBrowserTimezoneName()).set({
         year: dateTime.getGregorianCalendarYear(),
         month: dateTime.getGregorianCalendarMonth(),
         dayOfMonth: dateTime.getGregorianCalendarDay(),
@@ -1165,7 +1355,7 @@ export function getSameDateTimeWithBrowserTimezone(dateTime: DateTime): DateTime
 }
 
 export function getSameDateTimeWithTimezoneOffset(dateTime: DateTime, utcOffset: number): DateTime {
-    return MomentDateTime.now().setTimezoneByUtcOffsetMinutes(utcOffset).set({
+    return NativeDateTime.now().setTimezoneByUtcOffsetMinutes(utcOffset).set({
         year: dateTime.getGregorianCalendarYear(),
         month: dateTime.getGregorianCalendarMonth(),
         dayOfMonth: dateTime.getGregorianCalendarDay(),
@@ -1177,35 +1367,35 @@ export function getSameDateTimeWithTimezoneOffset(dateTime: DateTime, utcOffset:
 }
 
 export function getCurrentDateTime(): DateTime {
-    return MomentDateTime.now();
+    return NativeDateTime.now();
 }
 
 export function getCurrentUnixTime(): number {
-    return moment().unix();
+    return NativeDateTime.now().getUnixTime();
 }
 
 export function getYearMonthDayDateTime(year: number, month: number, day: number): DateTime {
-    return MomentDateTime.ofFullDateTime(year, month, day, 0, 0, 0, 0);
+    return NativeDateTime.ofFullDateTime(year, month, day, 0, 0, 0, 0);
 }
 
 export function parseDateTimeFromUnixTime(unixTime: number): DateTime {
-    return MomentDateTime.ofUnixTime(unixTime);
+    return NativeDateTime.ofUnixTime(unixTime);
 }
 
 export function parseDateTimeFromUnixTimeWithBrowserTimezone(unixTime: number): DateTime {
-    return MomentDateTime.ofUnixTime(unixTime).setTimezoneByIANATimeZoneName(getBrowserTimezoneName());
+    return NativeDateTime.ofUnixTime(unixTime).setTimezoneByIANATimeZoneName(getBrowserTimezoneName());
 }
 
 export function parseDateTimeFromUnixTimeWithTimezoneOffset(unixTime: number, utcOffset: number): DateTime {
-    return MomentDateTime.ofUnixTime(unixTime).setTimezoneByUtcOffsetMinutes(utcOffset);
+    return NativeDateTime.ofUnixTime(unixTime).setTimezoneByUtcOffsetMinutes(utcOffset);
 }
 
 export function parseDateTimeFromKnownDateTimeFormat(dateTime: string, format: KnownDateTimeFormat, options: DateTimeFormatOptions): DateTime | undefined {
-    return MomentDateTime.parse(dateTime, format.format, options);
+    return NativeDateTime.parse(dateTime, format.format, options);
 }
 
 export function parseDateTimeFromString(dateTime: string, format: string, options: DateTimeFormatOptions): DateTime | undefined {
-    return MomentDateTime.parse(dateTime, format, options);
+    return NativeDateTime.parse(dateTime, format, options);
 }
 
 export function formatDateTime(dateTime: DateTime, format: string, options: DateTimeFormatOptions): string {
@@ -1221,15 +1411,19 @@ export function formatUnixTime(unixTime: number, format: string, options: DateTi
 }
 
 export function formatCurrentTime(format: string, options: DateTimeFormatOptions): string {
-    return MomentDateTime.now().format(format, options);
+    return NativeDateTime.now().format(format, options);
 }
 
 export function formatGregorianCalendarYearDashMonthDashDay(date: TextualYearMonthDay, format: string, options: DateTimeFormatOptions): string {
-    return MomentDateTime.of(moment(date, 'YYYY-MM-DD')).format(format, options);
+    return NativeDateTime.parse(date, KnownDateTimeFormat.DefaultDate.format, {
+        ...options,
+        calendarType: CalendarType.Gregorian
+    })?.format(format, options) ?? '';
 }
 
 export function formatGregorianCalendarMonthDashDay(monthDay: TextualMonthDay, format: string, options: DateTimeFormatOptions): string {
-    return MomentDateTime.of(moment(monthDay, 'MM-DD')).format(format, options);
+    const year = NativeDateTime.now().getGregorianCalendarYear();
+    return formatGregorianCalendarYearDashMonthDashDay(`${year}-${monthDay}`, format, options);
 }
 
 export function getLocalDateFromYearDashMonthDashDay(date: TextualYearMonthDay): Date | null {
@@ -1285,24 +1479,24 @@ export function getGregorianCalendarYearAndMonthFromUnixTime(unixTime: number): 
 }
 
 export function getGregorianCalendarYearMonthDays(yearMonth: Year1BasedMonth): number {
-    return moment().set({ year: yearMonth.year, month: yearMonth.month1base - 1 }).daysInMonth();
+    return NativeDateTime.now().set({ year: yearMonth.year, month: yearMonth.month1base }).getMaxDayOfGregorianCalendarMonth();
 }
 
 export function getAMOrPM(hour: number): string {
     return isPM(hour) ? MeridiemIndicator.PM.name : MeridiemIndicator.AM.name;
 }
 
-export function getUnixTimeBeforeUnixTime(unixTime: number, amount: number, unit: unitOfTime.DurationConstructor): number {
-    return moment.unix(unixTime).subtract(amount, unit).unix();
+export function getUnixTimeBeforeUnixTime(unixTime: number, amount: number, unit: DateTimeUnit): number {
+    return NativeDateTime.ofUnixTime(unixTime).subtract(amount, unit).getUnixTime();
 }
 
-export function getUnixTimeAfterUnixTime(unixTime: number, amount: number, unit: unitOfTime.DurationConstructor): number {
-    return moment.unix(unixTime).add(amount, unit).unix();
+export function getUnixTimeAfterUnixTime(unixTime: number, amount: number, unit: DateTimeUnit): number {
+    return NativeDateTime.ofUnixTime(unixTime).add(amount, unit).getUnixTime();
 }
 
 export function getDayDifference(yearMonthDay1: YearMonthDay, yearMonthDay2: YearMonthDay): number {
-    const date1 = MomentDateTime.ofFullDateTime(yearMonthDay1.year, yearMonthDay1.month, yearMonthDay1.day, 0, 0, 0, 0);
-    const date2 = MomentDateTime.ofFullDateTime(yearMonthDay2.year, yearMonthDay2.month, yearMonthDay2.day, 0, 0, 0, 0);
+    const date1 = NativeDateTime.ofFullDateTime(yearMonthDay1.year, yearMonthDay1.month, yearMonthDay1.day, 0, 0, 0, 0);
+    const date2 = NativeDateTime.ofFullDateTime(yearMonthDay2.year, yearMonthDay2.month, yearMonthDay2.day, 0, 0, 0, 0);
     return date1.getDayDifference(date2);
 }
 
@@ -1317,67 +1511,66 @@ export function getTimeDifferenceHoursAndMinutes(timeDifferenceInMinutes: number
 }
 
 export function getTodayFirstUnixTime(): number {
-    return moment().set({ hour: 0, minute: 0, second: 0, millisecond: 0 }).unix();
+    return NativeDateTime.now().getFirstDateTimeOfGregorianCalendarDay().getUnixTime();
 }
 
 export function getTodayLastUnixTime(): number {
-    return moment.unix(getTodayFirstUnixTime()).add(1, 'days').subtract(1, 'seconds').unix();
+    return NativeDateTime.now().getLastDateTimeOfGregorianCalendarDay().getUnixTime();
 }
 
 export function getThisWeekFirstUnixTime(firstDayOfWeek: WeekDayValue): number {
-    const today = moment.unix(getTodayFirstUnixTime());
+    const today = NativeDateTime.ofUnixTime(getTodayFirstUnixTime());
 
     if (!isNumber(firstDayOfWeek)) {
         firstDayOfWeek = 0;
     }
 
-    let dayOfWeek = today.day() - firstDayOfWeek;
+    let dayOfWeek = today.getWeekDay().type - firstDayOfWeek;
 
     if (dayOfWeek < 0) {
         dayOfWeek += 7;
     }
 
-    return today.subtract(dayOfWeek, 'days').unix();
+    return today.subtract(dayOfWeek, 'days').getUnixTime();
 }
 
 export function getThisWeekLastUnixTime(firstDayOfWeek: WeekDayValue): number {
-    return moment.unix(getThisWeekFirstUnixTime(firstDayOfWeek)).add(7, 'days').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getThisWeekFirstUnixTime(firstDayOfWeek)).add(7, 'days').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getThisMonthFirstUnixTime(): number {
-    const today = moment.unix(getTodayFirstUnixTime());
-    return today.subtract(today.date() - 1, 'days').unix();
+    return NativeDateTime.now().getFirstDateTimeOfGregorianCalendarMonth().getUnixTime();
 }
 
 export function getThisMonthLastUnixTime(): number {
-    return moment.unix(getThisMonthFirstUnixTime()).add(1, 'months').subtract(1, 'seconds').unix();
+    return NativeDateTime.now().getLastDateTimeOfGregorianCalendarMonth().getUnixTime();
 }
 
 export function getThisMonthSpecifiedDayFirstUnixTime(date: number): number {
-    return moment().set({ date: date, hour: 0, minute: 0, second: 0, millisecond: 0 }).unix();
+    return NativeDateTime.now().set({ dayOfMonth: date, hour: 0, minute: 0, second: 0, millisecond: 0 }).getUnixTime();
 }
 
 export function getThisMonthSpecifiedDayLastUnixTime(date: number): number {
-    return moment.unix(getThisMonthSpecifiedDayFirstUnixTime(date)).add(1, 'days').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getThisMonthSpecifiedDayFirstUnixTime(date)).add(1, 'days').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getThisYearFirstUnixTime(): number {
-    const today = moment.unix(getTodayFirstUnixTime());
-    return today.subtract(today.dayOfYear() - 1, 'days').unix();
+    const today = NativeDateTime.ofUnixTime(getTodayFirstUnixTime());
+    return today.set({ month: 1, dayOfMonth: 1 }).getUnixTime();
 }
 
 export function getThisYearLastUnixTime(): number {
-    return moment.unix(getThisYearFirstUnixTime()).add(1, 'years').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getThisYearFirstUnixTime()).add(1, 'years').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getYearFirstDateTimeBySpecifiedDateTime(unixTime: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
-    return MomentDateTime.of(date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 }).subtract(date.dayOfYear() - 1, 'days'));
+    return date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 }).set({ month: 1, dayOfMonth: 1 });
 }
 
 export function getYearLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
@@ -1385,16 +1578,16 @@ export function getYearLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOffs
 }
 
 export function getQuarterFirstTimeTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
     date = date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 });
-    const month = date.month();
-    const quarterStartMonth = Math.floor(month / 3) * 3;
-    return MomentDateTime.of(date.set({ month: quarterStartMonth, date: 1 }));
+    const month = date.getGregorianCalendarMonth();
+    const quarterStartMonth = Math.floor((month - 1) / 3) * 3 + 1;
+    return date.set({ month: quarterStartMonth, dayOfMonth: 1 });
 }
 
 export function getQuarterLastTimeTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
@@ -1402,13 +1595,13 @@ export function getQuarterLastTimeTimeBySpecifiedUnixTime(unixTime: number, utcO
 }
 
 export function getMonthFirstDateTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
-    return MomentDateTime.of(date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 }).subtract(date.date() - 1, 'days'));
+    return date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 }).subtract(date.getGregorianCalendarDay() - 1, 'days');
 }
 
 export function getMonthLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
@@ -1416,13 +1609,13 @@ export function getMonthLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOff
 }
 
 export function getDayFirstDateTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
-    return MomentDateTime.of(date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 }));
+    return date.set({ hour: 0, minute: 0, second: 0, millisecond: 0 });
 }
 
 export function getDayLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOffset?: number): DateTime {
@@ -1430,19 +1623,19 @@ export function getDayLastDateTimeBySpecifiedUnixTime(unixTime: number, utcOffse
 }
 
 export function getBillingCycleFirstUnixTimeBySpecifiedUnixTime(unixTime: number, statementDate: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
-    if (date.date() > statementDate) {
-        date = date.set({ date: statementDate + 1, hour: 0, minute: 0, second: 0, millisecond: 0 });
+    if (date.getGregorianCalendarDay() > statementDate) {
+        date = date.set({ dayOfMonth: statementDate + 1, hour: 0, minute: 0, second: 0, millisecond: 0 });
     } else {
-        date = date.set({ date: statementDate, hour: 0, minute: 0, second: 0, millisecond: 0 }).add(-1, 'months').add(1, 'days');
+        date = date.set({ dayOfMonth: statementDate, hour: 0, minute: 0, second: 0, millisecond: 0 }).add(-1, 'months').add(1, 'days');
     }
 
-    return MomentDateTime.of(date);
+    return date;
 }
 
 export function getBillingCycleLastUnixTimeBySpecifiedUnixTime(unixTime: number, statementDate: number, utcOffset?: number): DateTime {
@@ -1450,19 +1643,19 @@ export function getBillingCycleLastUnixTimeBySpecifiedUnixTime(unixTime: number,
 }
 
 export function getYearFirstUnixTime(year: number): number {
-    return moment().set({ year: year, month: 0, date: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).unix();
+    return NativeDateTime.now().set({ year: year, month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).getUnixTime();
 }
 
 export function getYearLastUnixTime(year: number): number {
-    return moment.unix(getYearFirstUnixTime(year)).add(1, 'years').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getYearFirstUnixTime(year)).add(1, 'years').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getQuarterFirstUnixTime(yearQuarter: YearQuarter): number {
-    return moment().set({ year: yearQuarter.year, month: (yearQuarter.quarter - 1) * 3, date: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).unix();
+    return NativeDateTime.now().set({ year: yearQuarter.year, month: (yearQuarter.quarter - 1) * 3 + 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).getUnixTime();
 }
 
 export function getQuarterLastUnixTime(yearQuarter: YearQuarter): number {
-    return moment.unix(getQuarterFirstUnixTime(yearQuarter)).add(3, 'months').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getQuarterFirstUnixTime(yearQuarter)).add(3, 'months').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getYearMonthFirstUnixTime(yearMonth: Year0BasedMonth | Year1BasedMonth | TextualYearMonth | ''): number {
@@ -1483,11 +1676,11 @@ export function getYearMonthFirstUnixTime(yearMonth: Year0BasedMonth | Year1Base
         return 0;
     }
 
-    return moment().set({ year: yearMonthObj.year, month: yearMonthObj.month0base, date: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).unix();
+    return NativeDateTime.now().set({ year: yearMonthObj.year, month: yearMonthObj.month0base + 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 }).getUnixTime();
 }
 
 export function getYearMonthLastUnixTime(yearMonth: Year0BasedMonth | Year1BasedMonth | TextualYearMonth | ''): number {
-    return moment.unix(getYearMonthFirstUnixTime(yearMonth)).add(1, 'months').subtract(1, 'seconds').unix();
+    return NativeDateTime.ofUnixTime(getYearMonthFirstUnixTime(yearMonth)).add(1, 'months').subtract(1, 'seconds').getUnixTime();
 }
 
 export function getStartEndYearMonthRange(startYearMonth: Year0BasedMonth | Year1BasedMonth | TextualYearMonth | '', endYearMonth: Year0BasedMonth | Year1BasedMonth | TextualYearMonth | ''): YearMonthRange | null {
@@ -1735,78 +1928,78 @@ export function getDateTimeFormatType<T extends DateFormat | TimeFormat>(allForm
 }
 
 export function getShiftedDateRange(minTime: number, maxTime: number, scale: number): TimeRange {
-    const minDateTime = moment.unix(parseDateTimeFromUnixTime(minTime).getUnixTime()).set({ millisecond: 0 });
-    const maxDateTime = moment.unix(parseDateTimeFromUnixTime(maxTime).getUnixTime()).set({ millisecond: 999 });
+    const minDateTime = parseDateTimeFromUnixTime(minTime).set({ millisecond: 0 });
+    const maxDateTime = parseDateTimeFromUnixTime(maxTime).set({ millisecond: 999 });
 
-    const firstDayOfMonth = minDateTime.clone().startOf('month');
-    const lastDayOfMonth = maxDateTime.clone().endOf('month');
+    const firstDayOfMonth = minDateTime.getFirstDateTimeOfGregorianCalendarMonth();
+    const lastDayOfMonth = maxDateTime.getLastDateTimeOfGregorianCalendarMonth();
 
-    const isMinTimeStartOfDay = minDateTime.clone().startOf('day').unix() === minDateTime.unix();
-    const isMaxTimeEndOfDay = maxDateTime.clone().endOf('day').unix() === maxDateTime.unix();
+    const isMinTimeStartOfDay = minDateTime.getFirstDateTimeOfGregorianCalendarDay().getUnixTime() === minDateTime.getUnixTime();
+    const isMaxTimeEndOfDay = maxDateTime.getLastDateTimeOfGregorianCalendarDay().getUnixTime() === maxDateTime.getUnixTime();
 
     // check whether the date range matches full months
-    if (firstDayOfMonth.unix() === minDateTime.unix() && lastDayOfMonth.unix() === maxDateTime.unix()) {
-        const months = maxDateTime.year() * 12 + (maxDateTime.month() + 1) - minDateTime.year() * 12 - (minDateTime.month() + 1) + 1;
-        const newMinDateTime = minDateTime.add(months * scale, 'months').startOf('day');
-        const newMaxDateTime = newMinDateTime.clone().add(months, 'months').startOf('day').subtract(1, 'seconds');
+    if (firstDayOfMonth.getUnixTime() === minDateTime.getUnixTime() && lastDayOfMonth.getUnixTime() === maxDateTime.getUnixTime()) {
+        const months = maxDateTime.getGregorianCalendarYear() * 12 + maxDateTime.getGregorianCalendarMonth() - minDateTime.getGregorianCalendarYear() * 12 - minDateTime.getGregorianCalendarMonth() + 1;
+        const newMinDateTime = minDateTime.add(months * scale, 'months').getFirstDateTimeOfGregorianCalendarDay();
+        const newMaxDateTime = newMinDateTime.add(months, 'months').getFirstDateTimeOfGregorianCalendarDay().subtract(1, 'seconds');
 
         return {
-            minTime: newMinDateTime.unix(),
-            maxTime: newMaxDateTime.unix()
+            minTime: newMinDateTime.getUnixTime(),
+            maxTime: newMaxDateTime.getUnixTime()
         };
     }
 
     // check whether the date range matches one full year or month
     for (const unit of ['years', 'months'] as const) {
-        const isMinAnchored = minDateTime.clone().add(1, unit).subtract(1, 'seconds').unix() === maxDateTime.unix();
+        const isMinAnchored = minDateTime.add(1, unit).subtract(1, 'seconds').getUnixTime() === maxDateTime.getUnixTime();
 
-        if (!isMinAnchored && maxDateTime.clone().subtract(1, unit).add(1, 'seconds').unix() !== minDateTime.unix()) {
+        if (!isMinAnchored && maxDateTime.subtract(1, unit).add(1, 'seconds').getUnixTime() !== minDateTime.getUnixTime()) {
             continue;
         }
 
-        let newMinDateTime = minDateTime.clone();
-        let newMaxDateTime = maxDateTime.clone();
+        let newMinDateTime = minDateTime;
+        let newMaxDateTime = maxDateTime;
 
         for (let i = 0; i < Math.abs(scale); i++) {
             if (scale > 0) {
-                newMinDateTime = newMaxDateTime.clone().add(1, 'seconds');
+                newMinDateTime = newMaxDateTime.add(1, 'seconds');
 
                 if (isMinTimeStartOfDay) {
-                    newMinDateTime.startOf('day');
+                    newMinDateTime = newMinDateTime.getFirstDateTimeOfGregorianCalendarDay();
                 }
 
-                newMaxDateTime = newMinDateTime.clone().add(1, unit);
+                newMaxDateTime = newMinDateTime.add(1, unit);
 
                 if (isMinTimeStartOfDay && isMaxTimeEndOfDay) {
-                    newMaxDateTime.startOf('day');
+                    newMaxDateTime = newMaxDateTime.getFirstDateTimeOfGregorianCalendarDay();
                 }
 
-                newMaxDateTime.subtract(1, 'seconds');
+                newMaxDateTime = newMaxDateTime.subtract(1, 'seconds');
             } else {
-                newMaxDateTime = newMinDateTime.clone().subtract(1, 'seconds');
-                newMinDateTime = newMinDateTime.clone().subtract(1, unit);
+                newMaxDateTime = newMinDateTime.subtract(1, 'seconds');
+                newMinDateTime = newMinDateTime.subtract(1, unit);
 
                 if (isMinTimeStartOfDay) {
-                    newMinDateTime.startOf('day');
+                    newMinDateTime = newMinDateTime.getFirstDateTimeOfGregorianCalendarDay();
                 }
             }
         }
 
         return {
-            minTime: newMinDateTime.unix(),
-            maxTime: newMaxDateTime.unix()
+            minTime: newMinDateTime.getUnixTime(),
+            maxTime: newMaxDateTime.getUnixTime()
         };
     }
 
     // check whether the date range matches full days
     if (isMinTimeStartOfDay && isMaxTimeEndOfDay) {
-        const days = maxDateTime.diff(minDateTime, 'days') + 1;
-        const newMinDateTime = minDateTime.add(days * scale, 'days').startOf('day');
-        const newMaxDateTime = newMinDateTime.clone().add(days, 'days').startOf('day').subtract(1, 'seconds');
+        const days = minDateTime.getDayDifference(maxDateTime) + 1;
+        const newMinDateTime = minDateTime.add(days * scale, 'days').getFirstDateTimeOfGregorianCalendarDay();
+        const newMaxDateTime = newMinDateTime.add(days, 'days').getFirstDateTimeOfGregorianCalendarDay().subtract(1, 'seconds');
 
         return {
-            minTime: newMinDateTime.unix(),
-            maxTime: newMaxDateTime.unix()
+            minTime: newMinDateTime.getUnixTime(),
+            maxTime: newMaxDateTime.getUnixTime()
         };
     }
 
@@ -2229,13 +2422,13 @@ export function getValidMonthDayOrCurrentDayShortDate(unixTime: number, currentS
 export function isDateRangeMatchFullYears(minTime: number, maxTime: number): boolean {
     const minDateTime = parseDateTimeFromUnixTime(minTime);
     const maxDateTime = parseDateTimeFromUnixTime(maxTime);
-    return MomentDateTime.isGregorianCalendarYearFirstTime(minDateTime as MomentDateTime) && MomentDateTime.isGregorianCalendarYearLastTime(maxDateTime as MomentDateTime);
+    return NativeDateTime.isGregorianCalendarYearFirstTime(minDateTime as NativeDateTime) && NativeDateTime.isGregorianCalendarYearLastTime(maxDateTime as NativeDateTime);
 }
 
 export function isDateRangeMatchFullMonths(minTime: number, maxTime: number): boolean {
     const minDateTime = parseDateTimeFromUnixTime(minTime);
     const maxDateTime = parseDateTimeFromUnixTime(maxTime);
-    return MomentDateTime.isGregorianCalendarMonthFirstTime(minDateTime as MomentDateTime) && MomentDateTime.isGregorianCalendarMonthLastTime(maxDateTime as MomentDateTime);
+    return NativeDateTime.isGregorianCalendarMonthFirstTime(minDateTime as NativeDateTime) && NativeDateTime.isGregorianCalendarMonthLastTime(maxDateTime as NativeDateTime);
 }
 
 export function isDateRangeMatchOneMonth(minTime: number, maxTime: number): boolean {
@@ -2246,25 +2439,25 @@ export function isDateRangeMatchOneMonth(minTime: number, maxTime: number): bool
         return false;
     }
 
-    return isDateRangeMatchFullMonths(minTime, maxTime);
+    return NativeDateTime.isGregorianCalendarMonthFirstTime(minDateTime as NativeDateTime) && NativeDateTime.isGregorianCalendarMonthLastTime(maxDateTime as NativeDateTime);
 }
 
 export function getFiscalYearFromUnixTime(unixTime: number, fiscalYearStartValue: number, utcOffset?: number): number {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
     // For January 1 fiscal year start, fiscal year matches calendar year
     if (fiscalYearStartValue === FiscalYearStart.JanuaryFirstDay.value) {
-        return date.year();
+        return date.getGregorianCalendarYear();
     }
 
     // Get date components
-    const month = date.month() + 1; // 1-index
-    const day = date.date();
-    const year = date.year();
+    const month = date.getGregorianCalendarMonth(); // 1-index
+    const day = date.getGregorianCalendarDay();
+    const year = date.getGregorianCalendarYear();
 
     let fiscalYearStart = FiscalYearStart.valueOf(fiscalYearStartValue);
 
@@ -2285,21 +2478,21 @@ export function getFiscalYearFromUnixTime(unixTime: number, fiscalYearStartValue
 }
 
 export function getFiscalYearStartDateTime(unixTime: number, fiscalYearStartValue: number, utcOffset?: number): DateTime {
-    let date = moment.unix(unixTime);
+    let date = NativeDateTime.ofUnixTime(unixTime);
 
     if (isNumber(utcOffset)) {
-        date = date.tz(getFixedTimezoneName(utcOffset));
+        date = date.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
     // For January 1 fiscal year start, fiscal year start time is always January 1 in the input calendar year
     if (fiscalYearStartValue === FiscalYearStart.JanuaryFirstDay.value) {
-        let finalDate = moment();
+        let finalDate = NativeDateTime.now();
 
         if (isNumber(utcOffset)) {
-            finalDate = finalDate.tz(getFixedTimezoneName(utcOffset));
+            finalDate = finalDate.setTimezoneByUtcOffsetMinutes(utcOffset);
         }
 
-        return MomentDateTime.of(finalDate.year(date.year()).month(0).date(1).hour(0).minute(0).second(0).millisecond(0));
+        return finalDate.set({ year: date.getGregorianCalendarYear(), month: 1, dayOfMonth: 1, hour: 0, minute: 0, second: 0, millisecond: 0 });
     }
 
     let fiscalYearStart = FiscalYearStart.valueOf(fiscalYearStartValue);
@@ -2308,9 +2501,9 @@ export function getFiscalYearStartDateTime(unixTime: number, fiscalYearStartValu
         fiscalYearStart = FiscalYearStart.Default;
     }
 
-    const month = date.month() + 1; // 1-index
-    const day = date.date();
-    const year = date.year();
+    const month = date.getGregorianCalendarMonth(); // 1-index
+    const day = date.getGregorianCalendarDay();
+    const year = date.getGregorianCalendarYear();
 
     // For other fiscal year starts:
     // If input time comes before the fiscal year start day in the calendar year,
@@ -2322,21 +2515,21 @@ export function getFiscalYearStartDateTime(unixTime: number, fiscalYearStartValu
         startYear = year;
     }
 
-    let finalDate = moment();
+    let finalDate = NativeDateTime.now();
 
     if (isNumber(utcOffset)) {
-        finalDate = finalDate.tz(getFixedTimezoneName(utcOffset));
+        finalDate = finalDate.setTimezoneByUtcOffsetMinutes(utcOffset);
     }
 
-    return MomentDateTime.of(finalDate.set({
+    return finalDate.set({
         year: startYear,
-        month: fiscalYearStart.month - 1, // 0-index
-        date: fiscalYearStart.day,
+        month: fiscalYearStart.month, // 1-index
+        dayOfMonth: fiscalYearStart.day,
         hour: 0,
         minute: 0,
         second: 0,
         millisecond: 0,
-    }));
+    });
 }
 
 export function getFiscalYearEndDateTime(unixTime: number, fiscalYearStart: number, utcOffset?: number): DateTime {
@@ -2352,8 +2545,8 @@ export function getFiscalYearEndUnixTime(unixTime: number, fiscalYearStart: numb
 }
 
 export function getCurrentFiscalYear(fiscalYearStart: number, utcOffset?: number): number {
-    const date = moment();
-    return getFiscalYearFromUnixTime(date.unix(), fiscalYearStart, utcOffset);
+    const date = NativeDateTime.now();
+    return getFiscalYearFromUnixTime(date.getUnixTime(), fiscalYearStart, utcOffset);
 }
 
 export function getFiscalYearTimeRangeFromUnixTime(unixTime: number, fiscalYearStart: number, utcOffset?: number): FiscalYearUnixTime {
@@ -2379,18 +2572,18 @@ export function getFiscalYearTimeRangeFromYear(year: number, fiscalYearStartValu
     const calendarStartYear = fiscalYearStartValue === FiscalYearStart.JanuaryFirstDay.value ? fiscalYear : fiscalYear - 1;
 
     // Create the timestamp for the start of the fiscal year
-    const fiscalYearStartUnixTime = moment().set({
+    const fiscalYearStartUnixTime = NativeDateTime.now().set({
         year: calendarStartYear,
-        month: fiscalYearStart.month - 1, // 0-index
-        date: fiscalYearStart.day,
+        month: fiscalYearStart.month, // 1-index
+        dayOfMonth: fiscalYearStart.day,
         hour: 0,
         minute: 0,
         second: 0,
         millisecond: 0,
-    }).unix();
+    }).getUnixTime();
 
     // Fiscal year end is one year after start minus 1 second
-    const fiscalYearEndUnixTime = moment.unix(fiscalYearStartUnixTime).add(1, 'years').subtract(1, 'seconds').unix();
+    const fiscalYearEndUnixTime = NativeDateTime.ofUnixTime(fiscalYearStartUnixTime).add(1, 'years').subtract(1, 'seconds').getUnixTime();
 
     return {
         year: fiscalYear,

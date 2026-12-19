@@ -315,10 +315,6 @@ export default defineConfig(() => {
                                 test: /[\\/]node_modules[\\/]leaflet[\\/]/i
                             },
                             {
-                                name:  'moment',
-                                test: /[\\/]node_modules[\\/](moment|moment-timezone)[\\/]/i
-                            },
-                            {
                                 name:  'echarts',
                                 test: /[\\/]node_modules[\\/](echarts|zrender|tslib|resize-detector)[\\/]/i
                             },

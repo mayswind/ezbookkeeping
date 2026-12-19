@@ -1,6 +1,5 @@
 import { reactive } from 'vue';
 import { type I18nOptions as VueI18nOptions, useI18n as useVueI18n } from 'vue-i18n';
-import moment from 'moment-timezone';
 
 import {
     type NameValue,
@@ -228,6 +227,7 @@ import {
 } from '@/lib/common.ts';
 
 import {
+    setDefaultTimezone,
     getCurrentDateTime,
     formatCurrentTime,
     formatGregorianCalendarYearDashMonthDashDay,
@@ -252,8 +252,7 @@ import {
     getTimezoneOffsetMinutes,
     getBrowserTimezoneName,
     isDateRangeMatchFullMonths,
-    isDateRangeMatchFullYears,
-    isPM
+    isDateRangeMatchFullYears
 } from '@/lib/datetime.ts';
 
 import {
@@ -657,7 +656,14 @@ export function useI18n() {
     }
 
     function getDateTimeLocaleData(): DateTimeLocaleData {
-        return moment.localeData();
+        return {
+            months: getAllLongMonthNames(),
+            monthsShort: getAllShortMonthNames(),
+            weekdays: getAllLongWeekdayNames(),
+            weekdaysShort: getAllShortWeekdayNames(),
+            weekdaysMin: getAllMinWeekdayNames(),
+            meridiem: [t(`datetime.${MeridiemIndicator.AM.name}.content`), t(`datetime.${MeridiemIndicator.PM.name}.content`)]
+        };
     }
 
     function getChineseCalendarLocaleData(): ChineseCalendarLocaleData {
@@ -2913,20 +2919,6 @@ function parse(row, index) {
         logger.info(`Apply current language to ${languageKey}`);
 
         locale.value = languageKey;
-        moment.updateLocale(languageKey, {
-            months: getAllLongMonthNames(),
-            monthsShort: getAllShortMonthNames(),
-            weekdays: getAllLongWeekdayNames(),
-            weekdaysShort: getAllShortWeekdayNames(),
-            weekdaysMin: getAllMinWeekdayNames(),
-            meridiem: function (hours) {
-                if (isPM(hours)) {
-                    return t(`datetime.${MeridiemIndicator.PM.name}.content`);
-                } else {
-                    return t(`datetime.${MeridiemIndicator.AM.name}.content`);
-                }
-            }
-        });
 
         setSessionCurrentLanguageKey(languageKey);
         services.setLocale(languageKey);
@@ -3030,11 +3022,7 @@ function parse(row, index) {
     }
 
     function setTimeZone(timezone: string): void {
-        if (timezone) {
-            moment.tz.setDefault(timezone);
-        } else {
-            moment.tz.setDefault();
-        }
+        setDefaultTimezone(timezone);
     }
 
     function initLocale(lastUserLanguage?: string, timezone?: string): Promise<LocaleDefaultSettings | null> {

@@ -12,7 +12,7 @@ import { WeekDay } from '@/core/datetime.ts';
 import { type LocalizedDigitGroupingType, NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
 import { TransactionEditScopeType } from '@/core/transaction.ts';
 
-import { type UserBasicInfo, User, LAST_USED_ACCOUNT_ID } from '@/models/user.ts';
+import { type UserBasicInfo, User } from '@/models/user.ts';
 import { Account } from '@/models/account.ts';
 
 import { setExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
@@ -69,17 +69,17 @@ export function useUserProfilePageBase() {
     const currentDigitGroupingSymbol = computed<string>(() => DigitGroupingSymbol.valueOf(newProfile.value.digitGroupingSymbol)?.symbol ?? getLocaleDefaultDigitGroupingSymbol().symbol);
 
     const allVisibleAccounts = computed<Account[]>(() => accountsStore.allVisiblePlainAccounts);
-    const defaultAccountName = computed<string>(() => newProfile.value.defaultAccountId === LAST_USED_ACCOUNT_ID
+    const defaultAccountName = computed<string>(() => newProfile.value.defaultAccountId === '0'
         ? tt('Last Used Account')
         : Account.findAccountNameById(accountsStore.allPlainAccounts, newProfile.value.defaultAccountId) ?? tt('Unspecified'));
     const defaultAccountOptions = computed(() => [
         {
-            category: -1,
+            category: 0,
             name: 'Automatic',
             iconType: 'fixed',
             icon: 'las la-cog',
             accounts: [{
-                id: LAST_USED_ACCOUNT_ID,
+                id: '0',
                 name: tt('Last Used Account'),
                 iconType: 'fixed',
                 icon: 'las la-history'

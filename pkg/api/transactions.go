@@ -1395,7 +1395,7 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 		}
 	}
 
-	err = a.transactions.CreateTransaction(c, transaction, tagIds, pictureIds, user.DefaultAccountId == models.DefaultAccountLastUsed)
+	err = a.transactions.CreateTransaction(c, transaction, tagIds, pictureIds)
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionCreateHandler] failed to create transaction \"id:%d\" for user \"uid:%d\", because %s", transaction.TransactionId, uid, err.Error())
@@ -1747,7 +1747,7 @@ func (a *TransactionsApi) TransactionCreateBatchHandler(c *core.WebContext) (any
 		}
 	}
 
-	err = a.transactions.BatchCreateTransactions(c, user.Uid, newTransactions, newTransactionTagIdsMap, user.DefaultAccountId == models.DefaultAccountLastUsed, nil)
+	err = a.transactions.BatchCreateTransactions(c, user.Uid, newTransactions, newTransactionTagIdsMap, nil)
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionCreateBatchHandler] failed to batch create transactions for user \"uid:%d\", because %s", uid, err.Error())
@@ -3080,7 +3080,7 @@ func (a *TransactionsApi) TransactionImportHandler(c *core.WebContext) (any, *er
 	}
 
 	for i := 0; i < len(newTransactions); i++ {
-		err = a.transactions.CreateTransaction(c, newTransactions[i], newTransactionTagIdsMap[i], nil, false)
+		err = a.transactions.CreateTransaction(c, newTransactions[i], newTransactionTagIdsMap[i], nil)
 
 		if err != nil {
 			result.Finished = true

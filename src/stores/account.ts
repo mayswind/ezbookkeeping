@@ -104,12 +104,6 @@ export const useAccountsStore = defineStore('accounts', () => {
         return Account.sortAccounts(allVisibleAccounts, settingsStore.accountCategoryDisplayOrders, allAccountsMap.value);
     });
 
-    const defaultAccountId = computed<string>(() => {
-        const accounts = allVisiblePlainAccounts.value;
-        const preferredId = userStore.currentUserDefaultAccountId;
-        return accounts.find(account => account.id === preferredId)?.id ?? accounts[0]?.id ?? '';
-    });
-
     const allAvailableAccountsCount = computed<number>(() => {
         let allAccountCount = 0;
 
@@ -1281,7 +1275,6 @@ export const useAccountsStore = defineStore('accounts', () => {
         allPlainAccounts,
         allMixedPlainAccounts,
         allVisiblePlainAccounts,
-        defaultAccountId,
         allAvailableAccountsCount,
         allVisibleAccountsCount,
         maxCategoryAccountCount,

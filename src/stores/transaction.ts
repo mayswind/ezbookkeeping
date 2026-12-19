@@ -584,7 +584,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
         }
     }
 
-    function isTransactionDraftModified(transaction?: Transaction, initAmount?: number, initCategoryId?: string, initAccountId?: string, initTagIds?: string): boolean {
+    function isTransactionDraftModified(transaction?: Transaction, initAmount?: number, initCategoryId?: string, initAccountId?: string, initTagIds?: string, firstVisibleAccountId?: string): boolean {
         if (!transaction) {
             return false;
         }
@@ -597,11 +597,11 @@ export const useTransactionsStore = defineStore('transactions', () => {
             return true;
         }
 
-        if (transaction.sourceAccountId && transaction.sourceAccountId !== '0' && transaction.sourceAccountId !== accountsStore.defaultAccountId && transaction.sourceAccountId !== initAccountId) {
+        if (transaction.sourceAccountId && transaction.sourceAccountId !== '0' && transaction.sourceAccountId !== userStore.currentUserDefaultAccountId && ((userStore.currentUserDefaultAccountId !== '' && userStore.currentUserDefaultAccountId !== '0') || transaction.sourceAccountId !== firstVisibleAccountId) && transaction.sourceAccountId !== initAccountId) {
             return true;
         }
 
-        if (transaction.type === TransactionType.Transfer && transaction.destinationAccountId && transaction.destinationAccountId !== '0' && transaction.destinationAccountId !== accountsStore.defaultAccountId && transaction.destinationAccountId !== initAccountId) {
+        if (transaction.type === TransactionType.Transfer && transaction.destinationAccountId && transaction.destinationAccountId !== '0' && transaction.destinationAccountId !== userStore.currentUserDefaultAccountId && transaction.destinationAccountId !== initAccountId) {
             return true;
         }
 
@@ -648,14 +648,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
         return false;
     }
 
-    function saveTransactionDraft(transaction?: Transaction, initAmount?: number, initCategoryId?: string, initAccountId?: string, initTagIds?: string): void {
+    function saveTransactionDraft(transaction?: Transaction, initAmount?: number, initCategoryId?: string, initAccountId?: string, initTagIds?: string, firstVisibleAccountId?: string): void {
         if (settingsStore.appSettings.autoSaveTransactionDraft !== 'enabled' && settingsStore.appSettings.autoSaveTransactionDraft !== 'confirmation') {
             clearTransactionDraft();
             return;
         }
 
         if (transaction) {
-            if (!isTransactionDraftModified(transaction, initAmount, initCategoryId, initAccountId, initTagIds)) {
+            if (!isTransactionDraftModified(transaction, initAmount, initCategoryId, initAccountId, initTagIds, firstVisibleAccountId)) {
                 clearTransactionDraft();
                 return;
             }
@@ -1276,13 +1276,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     } else {
                         reject({ message: 'Unable to save transaction' });
                     }
+
                     return;
                 }
 
                 const transaction = Transaction.of(data.result);
 
                 if (!isEdit) {
-                    userStore.rememberLastUsedAccount(transaction.sourceAccountId);
+                    userStore.setLastUsedAccountId(transaction.sourceAccountId);
 
                     if (!transactionListStateInvalid.value) {
                         updateTransactionListInvalidState(true);
@@ -1333,10 +1334,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     return;
                 }
 
-                const lastTransaction = data.result.at(-1);
-
-                if (lastTransaction) {
-                    userStore.rememberLastUsedAccount(lastTransaction.sourceAccountId);
+                if (data.result.length) {
+                    userStore.setLastUsedAccountId(data.result[data.result.length - 1]!.sourceAccountId);
                 }
 
                 updateStoreInvalidState({

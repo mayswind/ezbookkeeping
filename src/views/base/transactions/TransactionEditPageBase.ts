@@ -118,7 +118,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
     const showAccountBalance = computed<boolean>(() => settingsStore.appSettings.showAccountBalance);
     const customAccountCategoryOrder = computed<string>(() => settingsStore.appSettings.accountCategoryOrders);
     const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
-    const defaultAccountId = computed<string>(() => accountsStore.defaultAccountId);
+    const defaultAccountId = computed<string>(() => userStore.currentUserDefaultAccountId);
     const firstDayOfWeek = computed<WeekDayValue>(() => userStore.currentUserFirstDayOfWeek);
     const imageUploadQualityType = computed<ImageUploadQualityType>(() => ImageUploadQualityType.valueOf(settingsStore.appSettings.transactionPictureQuality) ?? ImageUploadQualityType.Default);
 
@@ -136,6 +136,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
     const allCategories = computed<Record<number, TransactionCategory[]>>(() => transactionCategoriesStore.allTransactionCategories);
     const allCategoriesMap = computed<Record<string, TransactionCategory>>(() => transactionCategoriesStore.allTransactionCategoriesMap);
     const allTagsMap = computed<Record<string, TransactionTag>>(() => transactionTagsStore.allTransactionTagsMap);
+    const firstVisibleAccountId = computed<string | undefined>(() => allVisibleAccounts.value && allVisibleAccounts.value[0] ? allVisibleAccounts.value[0].id : undefined);
 
     const hasVisibleExpenseCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleExpenseCategories);
     const hasVisibleIncomeCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleIncomeCategories);
@@ -435,6 +436,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
             allCategories.value,
             allCategoriesMap.value,
             allVisibleAccounts.value,
+            allAccountsMap.value,
             allTagsMap.value,
             defaultAccountId.value,
             {
@@ -608,6 +610,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         allCategories,
         allCategoriesMap,
         allTagsMap,
+        firstVisibleAccountId,
         hasVisibleExpenseCategories,
         hasVisibleIncomeCategories,
         hasVisibleTransferCategories,

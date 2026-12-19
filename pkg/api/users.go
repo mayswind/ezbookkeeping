@@ -294,27 +294,30 @@ func (a *UsersApi) UserUpdateProfileHandler(c *core.WebContext) (any, *errs.Erro
 		anythingUpdate = true
 	}
 
-	if userUpdateReq.DefaultAccountId != 0 && userUpdateReq.DefaultAccountId != user.DefaultAccountId {
-		if userUpdateReq.DefaultAccountId != models.DefaultAccountLastUsed {
-			accountMap, err := a.accounts.GetAccountsByAccountIds(c, uid, []int64{userUpdateReq.DefaultAccountId})
+	modifyDefaultAccount := userUpdateReq.DefaultAccountId != nil && *userUpdateReq.DefaultAccountId != user.DefaultAccountId
 
-			if err != nil || len(accountMap) < 1 {
-				return nil, errs.Or(err, errs.ErrUserDefaultAccountIsInvalid)
-			}
+	if modifyDefaultAccount && *userUpdateReq.DefaultAccountId > 0 {
+		defaultAccountId := *userUpdateReq.DefaultAccountId
+		accountMap, err := a.accounts.GetAccountsByAccountIds(c, uid, []int64{defaultAccountId})
 
-			if _, exists := accountMap[userUpdateReq.DefaultAccountId]; !exists {
-				log.Warnf(c, "[users.UserUpdateProfileHandler] account \"id:%d\" does not exist for user \"uid:%d\"", userUpdateReq.DefaultAccountId, uid)
-				return nil, errs.ErrUserDefaultAccountIsInvalid
-			}
-
-			if accountMap[userUpdateReq.DefaultAccountId].Hidden {
-				log.Warnf(c, "[users.UserUpdateProfileHandler] account \"id:%d\" is hidden of user \"uid:%d\"", userUpdateReq.DefaultAccountId, uid)
-				return nil, errs.ErrUserDefaultAccountIsHidden
-			}
+		if err != nil || len(accountMap) < 1 {
+			return nil, errs.Or(err, errs.ErrUserDefaultAccountIsInvalid)
 		}
 
-		user.DefaultAccountId = userUpdateReq.DefaultAccountId
-		userNew.DefaultAccountId = userUpdateReq.DefaultAccountId
+		if _, exists := accountMap[defaultAccountId]; !exists {
+			log.Warnf(c, "[users.UserUpdateProfileHandler] account \"id:%d\" does not exist for user \"uid:%d\"", defaultAccountId, uid)
+			return nil, errs.ErrUserDefaultAccountIsInvalid
+		}
+
+		if accountMap[defaultAccountId].Hidden {
+			log.Warnf(c, "[users.UserUpdateProfileHandler] account \"id:%d\" is hidden of user \"uid:%d\"", defaultAccountId, uid)
+			return nil, errs.ErrUserDefaultAccountIsHidden
+		}
+	}
+
+	if modifyDefaultAccount {
+		user.DefaultAccountId = *userUpdateReq.DefaultAccountId
+		userNew.DefaultAccountId = *userUpdateReq.DefaultAccountId
 		modifyProfileBasicInfo = true
 		anythingUpdate = true
 	}
@@ -543,7 +546,7 @@ func (a *UsersApi) UserUpdateProfileHandler(c *core.WebContext) (any, *errs.Erro
 		return nil, errs.ErrNothingWillBeUpdated
 	}
 
-	keyProfileUpdated, emailSetToUnverified, err := a.users.UpdateUser(c, userNew, modifyUserLanguage, modifyUseLastReconciledTime)
+	keyProfileUpdated, emailSetToUnverified, err := a.users.UpdateUser(c, userNew, modifyUserLanguage, modifyDefaultAccount, modifyUseLastReconciledTime)
 
 	if err != nil {
 		log.Errorf(c, "[users.UserUpdateProfileHandler] failed to update user \"uid:%d\", because %s", user.Uid, err.Error())

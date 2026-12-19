@@ -562,7 +562,7 @@ func (s *TransactionService) GetTransactionCount(c core.Context, uid int64, maxT
 }
 
 // CreateTransaction saves a new transaction to database
-func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64, rememberAccount bool) error {
+func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64) error {
 	if transaction.Uid <= 0 {
 		return errs.ErrUserIdInvalid
 	}
@@ -629,18 +629,12 @@ func (s *TransactionService) CreateTransaction(c core.Context, transaction *mode
 	userDataDb := s.UserDataDB(transaction.Uid)
 
 	return userDataDb.DoTransaction(c, func(sess datastore.DatabaseSession) error {
-		err := s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel)
-
-		if err != nil || !rememberAccount {
-			return err
-		}
-
-		return s.rememberLastUsedAccount(sess, transaction)
+		return s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel)
 	})
 }
 
 // BatchCreateTransactions saves new transactions to database
-func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, transactions []*models.Transaction, allTagIds map[int][]int64, rememberAccount bool, processHandler core.TaskProcessUpdateHandler) error {
+func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, transactions []*models.Transaction, allTagIds map[int][]int64, processHandler core.TaskProcessUpdateHandler) error {
 	now := time.Now().Unix()
 	currentProcess := float64(0)
 	processUpdateStep := int(math.Max(100.0, float64(len(transactions)/100.0)))
@@ -763,25 +757,8 @@ func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, 
 			}
 		}
 
-		if rememberAccount && len(transactions) > 0 {
-			return s.rememberLastUsedAccount(sess, transactions[len(transactions)-1])
-		}
-
 		return nil
 	})
-}
-
-// Store the source account in the same database transaction as the new entry.
-func (s *TransactionService) rememberLastUsedAccount(sess datastore.DatabaseSession, transaction *models.Transaction) error {
-	if transaction.ScheduledCreated || transaction.Type == models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
-		return nil
-	}
-
-	_, err := sess.ID(transaction.Uid).Cols("last_used_account_id").
-		Where("deleted=? AND default_account_id=? AND last_used_account_id<>?", false, models.DefaultAccountLastUsed, transaction.AccountId).
-		Update(&models.User{LastUsedAccountId: transaction.AccountId})
-
-	return err
 }
 
 // CreateScheduledTransactions saves all scheduled transactions that should be created now
@@ -845,7 +822,7 @@ func (s *TransactionService) CreateScheduledTransactions(c core.Context, current
 			continue
 		}
 
-		err := s.CreateTransaction(c, transaction, tagIds, nil, false)
+		err := s.CreateTransaction(c, transaction, tagIds, nil)
 
 		if err == nil {
 			successCount++

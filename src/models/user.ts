@@ -8,8 +8,6 @@ import type { LocalizedPresetCategory } from '@/core/category.ts';
 import { TransactionEditScopeType } from '@/core/transaction.ts';
 import { FiscalYearFormat, FiscalYearStart } from '@/core/fiscalyear';
 
-export const LAST_USED_ACCOUNT_ID = '-1';
-
 export class User {
     public username: string = '';
     public password: string = '';
@@ -165,7 +163,6 @@ export interface UserBasicInfo {
     readonly avatar: string;
     readonly avatarProvider?: string;
     readonly defaultAccountId: string;
-    readonly lastUsedAccountId?: string;
     readonly useLastReconciledTime: boolean;
     readonly transactionEditScope: number;
     readonly language: string;

@@ -331,6 +331,7 @@ const allVisibleCategorizedAccounts = computed<CategorizedAccountWithDisplayBala
 const allCategories = computed<Record<number, TransactionCategory[]>>(() => transactionCategoriesStore.allTransactionCategories);
 const allCategoriesMap = computed<Record<string, TransactionCategory>>(() => transactionCategoriesStore.allTransactionCategoriesMap);
 const allTagsMap = computed<Record<string, TransactionTag>>(() => transactionTagsStore.allTransactionTagsMap);
+const firstVisibleAccountId = computed<string | undefined>(() => allVisibleAccounts.value && allVisibleAccounts.value[0] ? allVisibleAccounts.value[0].id : undefined);
 
 const hasVisibleExpenseCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleExpenseCategories);
 const hasVisibleIncomeCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleIncomeCategories);
@@ -345,7 +346,7 @@ const isModified = computed<boolean>(() => {
         return true;
     }
 
-    return transactionsStore.isTransactionDraftModified(rows.value[0]?.transaction, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds);
+    return transactionsStore.isTransactionDraftModified(rows.value[0]?.transaction, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value);
 });
 
 const allTransactionSameType = computed<boolean>(() => {
@@ -526,8 +527,9 @@ function createNewTransactionModel(): Transaction {
         allCategories.value,
         allCategoriesMap.value,
         allVisibleAccounts.value,
+        allAccountsMap.value,
         allTagsMap.value,
-        accountsStore.defaultAccountId,
+        userStore.currentUserDefaultAccountId,
         initOptions.value ?? {},
         false
     );
@@ -614,8 +616,9 @@ function updateType(transaction: Transaction, type: number): void {
         allCategories.value,
         allCategoriesMap.value,
         allVisibleAccounts.value,
+        allAccountsMap.value,
         allTagsMap.value,
-        accountsStore.defaultAccountId,
+        userStore.currentUserDefaultAccountId,
         {
             type: type
         },

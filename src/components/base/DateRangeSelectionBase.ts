@@ -52,7 +52,11 @@ function getDateRangeFromProps(props: CommonDateRangeSelectionProps): { minDate:
 }
 
 export function useDateRangeSelectionBase(props: CommonDateRangeSelectionProps) {
-    const { tt, formatDateTimeToLongDateTime } = useI18n();
+    const {
+        formatDateRangeName,
+        formatDateTimeToLongDateTime
+    } = useI18n();
+
     const userStore = useUserStore();
     const { minDate, maxDate } = getDateRangeFromProps(props);
 
@@ -85,7 +89,7 @@ export function useDateRangeSelectionBase(props: CommonDateRangeSelectionProps) 
             const dateRange = getDateRangeByDateType(dateRangeType.type, firstDayOfWeek.value, userStore.currentUserFiscalYearStart) as TimeRangeAndDateType;
 
             presetRanges.push({
-                label: tt(dateRangeType.name),
+                label: formatDateRangeName(dateRangeType),
                 value: [
                     getLocalDatetimeFromSameDateTimeOfUnixTime(dateRange.minTime),
                     getLocalDatetimeFromSameDateTimeOfUnixTime(dateRange.maxTime)

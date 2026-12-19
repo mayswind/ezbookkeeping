@@ -1484,20 +1484,24 @@ func TestFormatTimezoneOffsetFromHoursOffset(t *testing.T) {
 	actualValue, err = FormatTimezoneOffsetFromHoursOffset("-0.5")
 	assert.Nil(t, err)
 	assert.Equal(t, expectedValue, actualValue)
+
+	// Fractional hours affected by IEEE-754 representation (2.3 * 60 = 137.99999999999997) must round instead of truncating.
+	expectedValue = "+02:18"
+	actualValue, err = FormatTimezoneOffsetFromHoursOffset("2.3")
+	assert.Nil(t, err)
+	assert.Equal(t, expectedValue, actualValue)
+
+	expectedValue = "-02:18"
+	actualValue, err = FormatTimezoneOffsetFromHoursOffset("-2.3")
+	assert.Nil(t, err)
+	assert.Equal(t, expectedValue, actualValue)
 }
 
 func TestFormatTimezoneOffsetFromHoursOffset_InvalidHoursOffset(t *testing.T) {
-	_, err := FormatTimezoneOffsetFromHoursOffset("")
-	assert.EqualError(t, err, errs.ErrFormatInvalid.Message)
-
-	_, err = FormatTimezoneOffsetFromHoursOffset("+")
-	assert.EqualError(t, err, errs.ErrFormatInvalid.Message)
-
-	_, err = FormatTimezoneOffsetFromHoursOffset("-")
-	assert.EqualError(t, err, errs.ErrFormatInvalid.Message)
-
-	_, err = FormatTimezoneOffsetFromHoursOffset("a")
-	assert.EqualError(t, err, errs.ErrFormatInvalid.Message)
+	for _, invalid := range []string{"", "+", "-", "a", "NaN", "Inf", "-Inf", "24", "-24", "1000"} {
+		_, err := FormatTimezoneOffsetFromHoursOffset(invalid)
+		assert.EqualError(t, err, errs.ErrFormatInvalid.Message, invalid)
+	}
 }
 
 func TestParseFromTimezoneOffset(t *testing.T) {
@@ -1526,14 +1530,10 @@ func TestParseFromTimezoneOffset(t *testing.T) {
 	assert.Equal(t, nil, err)
 	assert.Equal(t, expectedValue, actualValue)
 
-	actualValue, err = ParseFromTimezoneOffset("00:00")
-	assert.NotEqual(t, nil, err)
-
-	actualValue, err = ParseFromTimezoneOffset("0")
-	assert.NotEqual(t, nil, err)
-
-	actualValue, err = ParseFromTimezoneOffset("1000")
-	assert.NotEqual(t, nil, err)
+	for _, invalid := range []string{"00:00", "0", "1000", "+-5:-3", "+05:-5", "+24:00", "+05:60", "+99:99", "+0:000"} {
+		_, err = ParseFromTimezoneOffset(invalid)
+		assert.NotEqual(t, nil, err, invalid)
+	}
 }
 
 func TestGetMinTransactionTimeFromUnixTime(t *testing.T) {

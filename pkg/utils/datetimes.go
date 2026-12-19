@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -457,11 +458,17 @@ func FormatTimezoneOffset(unixTime int64, timezone *time.Location) string {
 func FormatTimezoneOffsetFromHoursOffset(hoursOffset string) (string, error) {
 	hoursOffsetValue, err := StringToFloat64(hoursOffset)
 
-	if err != nil {
+	if err != nil || math.IsNaN(hoursOffsetValue) || math.IsInf(hoursOffsetValue, 0) {
 		return "", errs.ErrFormatInvalid
 	}
 
-	tzMinutesOffset := int16(hoursOffsetValue * 60)
+	roundedMinutes := math.Round(hoursOffsetValue * 60)
+
+	if roundedMinutes < -23*60-59 || roundedMinutes > 23*60+59 {
+		return "", errs.ErrFormatInvalid
+	}
+
+	tzMinutesOffset := int16(roundedMinutes)
 
 	sign := "+"
 
@@ -490,20 +497,21 @@ func ParseFromTimezoneOffset(tzOffset string) (*time.Location, error) {
 
 	offsets := strings.Split(tzOffset[1:], ":")
 
-	if len(offsets) != 2 {
+	if len(offsets) != 2 || len(offsets[0]) != 2 || len(offsets[1]) != 2 ||
+		!IsStringOnlyContainsDigits(offsets[0]) || !IsStringOnlyContainsDigits(offsets[1]) {
 		return nil, errs.ErrFormatInvalid
 	}
 
 	hourAbsOffset, err := StringToInt(offsets[0])
 
-	if err != nil {
-		return nil, err
+	if err != nil || hourAbsOffset > 23 {
+		return nil, errs.ErrFormatInvalid
 	}
 
 	minuteAbsOffset, err := StringToInt(offsets[1])
 
-	if err != nil {
-		return nil, err
+	if err != nil || minuteAbsOffset > 59 {
+		return nil, errs.ErrFormatInvalid
 	}
 
 	totalMinuteOffset := hourAbsOffset*60 + minuteAbsOffset

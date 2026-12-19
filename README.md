@@ -128,6 +128,8 @@ Improvements to documentation, feature suggestions, and other forms of feedback 
 
 You can view existing contributors on the [Contributor Graph](https://github.com/mayswind/ezbookkeeping/graphs/contributors).
 
+> Before submitting any pull request, issue or security report, you **MUST** personally review all content, including any code included in it. AI-generated content **MUST NOT** be submitted without your review. Contributors found submitting large amounts of AI-generated content within a short period of time will be blocked from this project.
+
 ## Translating
 Help make ezBookkeeping accessible to users around the world. We welcome help to improve existing translations or add new ones. If you would like to contribute a translation, please refer to the [translation guide](https://ezbookkeeping.mayswind.net/translating).
 

@@ -30,6 +30,8 @@ export function getCategoryIconType(iconType: number | undefined): CategoryIconI
 export function getIconType(type: string | undefined, iconType: unknown | undefined): CommonIconItemType {
     if (iconType === IconType.UserCustom) {
         return 'user-custom';
+    } else if (iconType === 'fixed') {
+        return 'fixed';
     } else if (type === 'account') {
         return 'account';
     } else if (type === 'category') {

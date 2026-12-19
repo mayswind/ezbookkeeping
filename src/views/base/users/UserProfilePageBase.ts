@@ -14,7 +14,6 @@ import { TransactionEditScopeType } from '@/core/transaction.ts';
 
 import { type UserBasicInfo, User, LAST_USED_ACCOUNT_ID } from '@/models/user.ts';
 import { Account } from '@/models/account.ts';
-import { DEFAULT_ACCOUNT_ICON_ID } from '@/consts/icon.ts';
 
 import { setExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 import { getCategorizedAccounts } from '@/lib/account.ts';
@@ -77,8 +76,14 @@ export function useUserProfilePageBase() {
         {
             category: -1,
             name: 'Automatic',
-            icon: DEFAULT_ACCOUNT_ICON_ID,
-            accounts: [{ id: LAST_USED_ACCOUNT_ID, name: tt('Last Used Account'), icon: DEFAULT_ACCOUNT_ICON_ID }]
+            iconType: 'fixed',
+            icon: 'las la-cog',
+            accounts: [{
+                id: LAST_USED_ACCOUNT_ID,
+                name: tt('Last Used Account'),
+                iconType: 'fixed',
+                icon: 'las la-history'
+            }]
         },
         ...getCategorizedAccounts(allVisibleAccounts.value, settingsStore.appSettings.accountCategoryOrders)
     ]);

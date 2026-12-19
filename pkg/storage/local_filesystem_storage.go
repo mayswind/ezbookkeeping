@@ -4,8 +4,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
+	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/settings"
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
@@ -30,12 +32,24 @@ func NewLocalFileSystemObjectStorage(config *settings.Config, pathPrefix string)
 
 // Exists returns whether the file exists
 func (s *LocalFileSystemObjectStorage) Exists(ctx core.Context, path string) (bool, error) {
-	return utils.IsExists(s.getFinalPath(path))
+	finalPath, err := s.getFinalPath(path)
+
+	if err != nil {
+		return false, err
+	}
+
+	return utils.IsExists(finalPath)
 }
 
 // Read returns the object instance according to specified the file path
 func (s *LocalFileSystemObjectStorage) Read(ctx core.Context, path string) (ObjectInStorage, bool, error) {
-	object, err := os.Open(s.getFinalPath(path))
+	finalPath, err := s.getFinalPath(path)
+
+	if err != nil {
+		return nil, false, err
+	}
+
+	object, err := os.Open(finalPath)
 
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -50,7 +64,11 @@ func (s *LocalFileSystemObjectStorage) Read(ctx core.Context, path string) (Obje
 
 // Save returns whether save the object instance successfully
 func (s *LocalFileSystemObjectStorage) Save(ctx core.Context, path string, object ObjectInStorage) error {
-	finalPath := s.getFinalPath(path)
+	finalPath, err := s.getFinalPath(path)
+
+	if err != nil {
+		return err
+	}
 
 	if err := os.MkdirAll(filepath.Dir(finalPath), os.ModePerm); err != nil {
 		return err
@@ -71,7 +89,13 @@ func (s *LocalFileSystemObjectStorage) Save(ctx core.Context, path string, objec
 
 // Delete returns whether delete the object according to specified the file path successfully
 func (s *LocalFileSystemObjectStorage) Delete(ctx core.Context, path string) error {
-	err := os.Remove(s.getFinalPath(path))
+	finalPath, err := s.getFinalPath(path)
+
+	if err != nil {
+		return err
+	}
+
+	err = os.Remove(finalPath)
 
 	if err != nil && !os.IsNotExist(err) {
 		return err
@@ -80,6 +104,28 @@ func (s *LocalFileSystemObjectStorage) Delete(ctx core.Context, path string) err
 	return nil
 }
 
-func (s *LocalFileSystemObjectStorage) getFinalPath(path string) string {
-	return filepath.Join(s.rootPath, path)
+func (s *LocalFileSystemObjectStorage) getFinalPath(path string) (string, error) {
+	if path == "" || filepath.IsAbs(path) || strings.ContainsRune(path, 0) {
+		return "", errs.ErrParameterInvalid
+	}
+
+	rootPath, err := filepath.Abs(s.rootPath)
+
+	if err != nil {
+		return "", err
+	}
+
+	finalPath, err := filepath.Abs(filepath.Join(rootPath, path))
+
+	if err != nil {
+		return "", err
+	}
+
+	relPath, err := filepath.Rel(rootPath, finalPath)
+
+	if err != nil || relPath == "." || relPath == ".." || strings.HasPrefix(relPath, ".."+string(filepath.Separator)) {
+		return "", errs.ErrParameterInvalid
+	}
+
+	return finalPath, nil
 }

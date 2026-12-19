@@ -113,3 +113,5 @@ require (
 	gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/extrame/ole2 => github.com/mayswind/ole2 v0.0.0-20261219153208-42e8a0092ddb

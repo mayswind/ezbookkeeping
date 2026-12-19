@@ -203,7 +203,7 @@ func CreateNewExcelMSCFBFileBasicDataTable(data []byte, hasTitleLine bool) (data
 
 		row := sheet.Row(0)
 
-		if row == nil {
+		if row == nil || (sheet.MaxRow == 0 && row.LastCol() == 0) {
 			continue
 		}
 
@@ -272,7 +272,7 @@ func CreateNewExcelMSCFBFileBasicDataTables(data []byte, hasTitleLine bool) ([]d
 
 		row := sheet.Row(0)
 
-		if row == nil {
+		if row == nil || (sheet.MaxRow == 0 && row.LastCol() == 0) {
 			continue
 		}
 

@@ -12,8 +12,8 @@ import { WeekDay } from '@/core/datetime.ts';
 import { type LocalizedDigitGroupingType, NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
 import { TransactionEditScopeType } from '@/core/transaction.ts';
 
-import { type UserBasicInfo, User } from '@/models/user.ts';
-import { type CategorizedAccount, Account} from '@/models/account.ts';
+import { type UserBasicInfo, User, LAST_USED_ACCOUNT_ID } from '@/models/user.ts';
+import { Account } from '@/models/account.ts';
 
 import { setExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 import { getCategorizedAccounts } from '@/lib/account.ts';
@@ -68,9 +68,25 @@ export function useUserProfilePageBase() {
     const currentDecimalSeparator = computed<string>(() => DecimalSeparator.valueOf(newProfile.value.decimalSeparator)?.symbol ?? getLocaleDefaultDecimalSeparator().symbol);
     const currentDigitGroupingSymbol = computed<string>(() => DigitGroupingSymbol.valueOf(newProfile.value.digitGroupingSymbol)?.symbol ?? getLocaleDefaultDigitGroupingSymbol().symbol);
 
-    const allAccounts = computed<Account[]>(() => accountsStore.allPlainAccounts);
     const allVisibleAccounts = computed<Account[]>(() => accountsStore.allVisiblePlainAccounts);
-    const allVisibleCategorizedAccounts = computed<CategorizedAccount[]>(() => getCategorizedAccounts(allVisibleAccounts.value, settingsStore.appSettings.accountCategoryOrders));
+    const defaultAccountName = computed<string>(() => newProfile.value.defaultAccountId === LAST_USED_ACCOUNT_ID
+        ? tt('Last Used Account')
+        : Account.findAccountNameById(accountsStore.allPlainAccounts, newProfile.value.defaultAccountId) ?? tt('Unspecified'));
+    const defaultAccountOptions = computed(() => [
+        {
+            category: -1,
+            name: 'Automatic',
+            iconType: 'fixed',
+            icon: 'las la-cog',
+            accounts: [{
+                id: LAST_USED_ACCOUNT_ID,
+                name: tt('Last Used Account'),
+                iconType: 'fixed',
+                icon: 'las la-history'
+            }]
+        },
+        ...getCategorizedAccounts(allVisibleAccounts.value, settingsStore.appSettings.accountCategoryOrders)
+    ]);
     const allWeekDays = computed<TypeAndDisplayName[]>(() => getAllWeekDays());
     const allCalendarDisplayTypes = computed<TypeAndDisplayName[]>(() => getAllCalendarDisplayTypes());
     const allDateDisplayTypes = computed<TypeAndDisplayName[]>(() => getAllDateDisplayTypes());
@@ -217,9 +233,9 @@ export function useUserProfilePageBase() {
         saving,
         // computed states
         currentNumeralSystem,
-        allAccounts,
+        defaultAccountName,
         allVisibleAccounts,
-        allVisibleCategorizedAccounts,
+        defaultAccountOptions,
         allWeekDays,
         allCalendarDisplayTypes,
         allDateDisplayTypes,

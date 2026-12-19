@@ -270,7 +270,7 @@ func (s *UserService) UpdateUser(c core.Context, user *models.User, modifyUserLa
 		updateCols = append(updateCols, "nickname")
 	}
 
-	if user.DefaultAccountId > 0 {
+	if user.DefaultAccountId > 0 || user.DefaultAccountId == models.DefaultAccountLastUsed {
 		updateCols = append(updateCols, "default_account_id")
 	}
 

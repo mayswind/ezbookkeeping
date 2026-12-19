@@ -42,7 +42,7 @@ export function* allTransactionPictures(transactions: Transaction[]): Iterable<[
     }
 }
 
-export function setTransactionModelByTransaction(transaction: Transaction, transaction2: Transaction | null | undefined, allCategories: Record<number, TransactionCategory[]>, allCategoriesMap: Record<string, TransactionCategory>, allVisibleAccounts: Account[], allAccountsMap: Record<string, Account>, allTagsMap: Record<string, TransactionTag>, defaultAccountId: string, options: SetTransactionOptions, setContextData: boolean): void {
+export function setTransactionModelByTransaction(transaction: Transaction, transaction2: Transaction | null | undefined, allCategories: Record<number, TransactionCategory[]>, allCategoriesMap: Record<string, TransactionCategory>, allVisibleAccounts: Account[], allTagsMap: Record<string, TransactionTag>, defaultAccountId: string, options: SetTransactionOptions, setContextData: boolean): void {
     if (isDefined(options.time)) {
         transaction.time = options.time;
         transaction.utcOffset = getTimezoneOffsetMinutes(transaction.time, transaction.timeZone);
@@ -133,19 +133,11 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
         }
 
         if (!transaction.sourceAccountId) {
-            if (defaultAccountId && allAccountsMap[defaultAccountId] && !allAccountsMap[defaultAccountId].hidden) {
-                transaction.sourceAccountId = defaultAccountId;
-            } else {
-                transaction.sourceAccountId = allVisibleAccounts[0]!.id;
-            }
+            transaction.sourceAccountId = defaultAccountId;
         }
 
         if (!transaction.destinationAccountId) {
-            if (defaultAccountId && allAccountsMap[defaultAccountId] && !allAccountsMap[defaultAccountId].hidden) {
-                transaction.destinationAccountId = defaultAccountId;
-            } else {
-                transaction.destinationAccountId = allVisibleAccounts[0]!.id;
-            }
+            transaction.destinationAccountId = defaultAccountId;
         }
     }
 

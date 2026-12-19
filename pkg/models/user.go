@@ -8,6 +8,9 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
 
+// DefaultAccountLastUsed selects the source account of the most recently created transaction.
+const DefaultAccountLastUsed int64 = -1
+
 // TransactionEditScope represents the scope which transaction can be edited
 type TransactionEditScope byte
 
@@ -96,6 +99,7 @@ type User struct {
 	Salt                  string `xorm:"VARCHAR(10) NOT NULL"`
 	CustomAvatarType      string `xorm:"VARCHAR(10)"`
 	DefaultAccountId      int64
+	LastUsedAccountId     int64 `xorm:"NOT NULL DEFAULT 0"`
 	UseLastReconciledTime bool
 	TransactionEditScope  TransactionEditScope       `xorm:"TINYINT NOT NULL"`
 	Language              string                     `xorm:"VARCHAR(10)"`
@@ -135,6 +139,7 @@ type UserBasicInfo struct {
 	AvatarUrl             string                     `json:"avatar"`
 	AvatarProvider        string                     `json:"avatarProvider,omitempty"`
 	DefaultAccountId      int64                      `json:"defaultAccountId,string"`
+	LastUsedAccountId     int64                      `json:"lastUsedAccountId,string,omitempty"`
 	UseLastReconciledTime bool                       `json:"useLastReconciledTime"`
 	TransactionEditScope  TransactionEditScope       `json:"transactionEditScope"`
 	Language              string                     `json:"language"`
@@ -191,7 +196,7 @@ type UserProfileUpdateRequest struct {
 	Nickname              string                      `json:"nickname" binding:"omitempty,notBlank,max=64,validNickname"`
 	Password              string                      `json:"password" binding:"omitempty,min=6,max=128"`
 	OldPassword           string                      `json:"oldPassword" binding:"omitempty,min=6,max=128"`
-	DefaultAccountId      int64                       `json:"defaultAccountId,string" binding:"omitempty,min=1"`
+	DefaultAccountId      int64                       `json:"defaultAccountId,string" binding:"omitempty,min=-1"`
 	UseLastReconciledTime *bool                       `json:"useLastReconciledTime" binding:"omitempty"`
 	TransactionEditScope  *TransactionEditScope       `json:"transactionEditScope" binding:"omitempty,min=0,max=7"`
 	Language              string                      `json:"language" binding:"omitempty,min=2,max=16"`
@@ -294,7 +299,7 @@ func (u *User) ToUserBasicInfo(avatarProvider core.UserAvatarProviderType, avata
 		fiscalYearStart = core.FISCAL_YEAR_START_DEFAULT
 	}
 
-	return &UserBasicInfo{
+	info := &UserBasicInfo{
 		Username:              u.Username,
 		Email:                 u.Email,
 		Nickname:              u.Nickname,
@@ -324,6 +329,12 @@ func (u *User) ToUserBasicInfo(avatarProvider core.UserAvatarProviderType, avata
 		IncomeAmountColor:     u.IncomeAmountColor,
 		EmailVerified:         u.EmailVerified,
 	}
+
+	if u.DefaultAccountId == DefaultAccountLastUsed {
+		info.LastUsedAccountId = u.LastUsedAccountId
+	}
+
+	return info
 }
 
 // ToUserProfileResponse returns a user profile view-object according to database model

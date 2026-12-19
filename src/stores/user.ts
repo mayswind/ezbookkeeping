@@ -13,6 +13,7 @@ import {
     type UserProfileResponse,
     type UserProfileUpdateResponse,
     User,
+    LAST_USED_ACCOUNT_ID,
     EMPTY_USER_BASIC_INFO
 } from '@/models/user.ts';
 
@@ -55,7 +56,7 @@ export const useUserStore = defineStore('user', () => {
 
     const currentUserDefaultAccountId = computed<string>(() => {
         const userInfo = currentUserBasicInfo.value || EMPTY_USER_BASIC_INFO;
-        return userInfo.defaultAccountId;
+        return userInfo.defaultAccountId === LAST_USED_ACCOUNT_ID ? (userInfo.lastUsedAccountId ?? '') : userInfo.defaultAccountId;
     });
 
     const currentUserLanguage = computed<string>(() => {
@@ -170,6 +171,19 @@ export const useUserStore = defineStore('user', () => {
     function storeUserBasicInfo(userInfo: UserBasicInfo): void {
         currentUserBasicInfo.value = userInfo;
         updateCurrentUserInfo(userInfo);
+    }
+
+    function rememberLastUsedAccount(accountId: string): void {
+        const user = currentUserBasicInfo.value;
+
+        if (user?.defaultAccountId === LAST_USED_ACCOUNT_ID && accountId && accountId !== user.lastUsedAccountId) {
+            try {
+                storeUserBasicInfo({ ...user, lastUsedAccountId: accountId });
+            } catch (error) {
+                // The transaction is already saved even if browser storage is full.
+                logger.warn('failed to cache the last used account', error);
+            }
+        }
     }
 
     function resetUserBasicInfo(): void {
@@ -505,6 +519,7 @@ export const useUserStore = defineStore('user', () => {
         // functions
         generateNewUserModel,
         storeUserBasicInfo,
+        rememberLastUsedAccount,
         resetUserBasicInfo,
         getCurrentUserProfile,
         updateUserTransactionEditScope,

@@ -2,6 +2,9 @@ module github.com/mayswind/ezbookkeeping
 
 go 1.27.4
 
+// Keep the ARM-compatible ole2 fix until it is released upstream.
+replace github.com/extrame/ole2 => ./third_party/ole2
+
 require (
 	github.com/aws/aws-sdk-go-v2 v1.51.1
 	github.com/aws/aws-sdk-go-v2/config v1.34.2

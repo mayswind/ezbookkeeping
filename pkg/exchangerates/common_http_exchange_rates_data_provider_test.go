@@ -1,14 +1,19 @@
 package exchangerates
 
 import (
+	"errors"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
+	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
 	"github.com/mayswind/ezbookkeeping/pkg/settings"
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
@@ -421,4 +426,141 @@ func checkExchangeRatesHaveSpecifiedCurrencies(t *testing.T, baseCurrency string
 			assert.Greater(t, rate, float64(0))
 		}
 	}
+}
+
+type mockExchangeRatesDataSource struct {
+	requests  []*http.Request
+	parseFunc func(c core.Context, content []byte) (*models.LatestExchangeRateResponse, error)
+}
+
+func (m *mockExchangeRatesDataSource) BuildRequests() ([]*http.Request, error) {
+	return m.requests, nil
+}
+
+func (m *mockExchangeRatesDataSource) Parse(c core.Context, content []byte) (*models.LatestExchangeRateResponse, error) {
+	return m.parseFunc(c, content)
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+type failingReadCloser struct {
+	closed bool
+}
+
+func (f *failingReadCloser) Read(_ []byte) (int, error) {
+	return 0, errors.New("connection reset while reading body")
+}
+
+func (f *failingReadCloser) Close() error {
+	f.closed = true
+	return nil
+}
+
+type trackingReadCloser struct {
+	io.Reader
+	closed bool
+}
+
+func (r *trackingReadCloser) Close() error {
+	r.closed = true
+	return nil
+}
+
+func TestCommonHttpExchangeRatesDataProvider_EmptyRequestsReturnsErrorWithoutPanic(t *testing.T) {
+	provider := &CommonHttpExchangeRatesDataProvider{
+		dataSource: &mockExchangeRatesDataSource{
+			requests: nil,
+			parseFunc: func(c core.Context, content []byte) (*models.LatestExchangeRateResponse, error) {
+				return nil, nil
+			},
+		},
+		httpClient: &http.Client{},
+	}
+
+	resp, err := provider.GetLatestExchangeRates(core.NewNullContext(), 1, &settings.Config{})
+	assert.Nil(t, resp)
+	assert.Equal(t, errs.ErrFailedToRequestRemoteApi, err)
+}
+
+func TestCommonHttpExchangeRatesDataProvider_BodyReadErrorFailsInsteadOfParsingTruncatedBody(t *testing.T) {
+	req, err := http.NewRequest(http.MethodGet, "https://example.invalid/rates", nil)
+	assert.Nil(t, err)
+
+	body := &failingReadCloser{}
+	parseCalled := false
+
+	provider := &CommonHttpExchangeRatesDataProvider{
+		dataSource: &mockExchangeRatesDataSource{
+			requests: []*http.Request{req},
+			parseFunc: func(c core.Context, content []byte) (*models.LatestExchangeRateResponse, error) {
+				parseCalled = true
+				return &models.LatestExchangeRateResponse{BaseCurrency: "USD"}, nil
+			},
+		},
+		httpClient: &http.Client{
+			Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       body,
+				}, nil
+			}),
+		},
+	}
+
+	resp, err := provider.GetLatestExchangeRates(core.NewNullContext(), 1, &settings.Config{})
+	assert.Nil(t, resp)
+	assert.Equal(t, errs.ErrFailedToRequestRemoteApi, err)
+	assert.False(t, parseCalled)
+	assert.True(t, body.closed)
+}
+
+func TestCommonHttpExchangeRatesDataProvider_ClosesResponseBodyBeforeNextRequest(t *testing.T) {
+	req1, err := http.NewRequest(http.MethodGet, "https://example.invalid/rates-1", nil)
+	assert.Nil(t, err)
+	req2, err := http.NewRequest(http.MethodGet, "https://example.invalid/rates-2", nil)
+	assert.Nil(t, err)
+
+	body1 := &trackingReadCloser{Reader: strings.NewReader("first")}
+	body2 := &trackingReadCloser{Reader: strings.NewReader("second")}
+	firstClosedBeforeSecond := false
+	callCount := 0
+
+	provider := &CommonHttpExchangeRatesDataProvider{
+		dataSource: &mockExchangeRatesDataSource{
+			requests: []*http.Request{req1, req2},
+			parseFunc: func(c core.Context, content []byte) (*models.LatestExchangeRateResponse, error) {
+				if string(content) == "first" {
+					return &models.LatestExchangeRateResponse{
+						BaseCurrency:  "USD",
+						ExchangeRates: models.LatestExchangeRateSlice{{Currency: "EUR", Rate: "0.9"}},
+					}, nil
+				}
+				return &models.LatestExchangeRateResponse{
+					BaseCurrency:  "USD",
+					ExchangeRates: models.LatestExchangeRateSlice{{Currency: "GBP", Rate: "0.8"}},
+				}, nil
+			},
+		},
+		httpClient: &http.Client{
+			Transport: roundTripFunc(func(_ *http.Request) (*http.Response, error) {
+				callCount++
+				if callCount == 1 {
+					return &http.Response{StatusCode: http.StatusOK, Body: body1}, nil
+				}
+				firstClosedBeforeSecond = body1.closed
+				return &http.Response{StatusCode: http.StatusOK, Body: body2}, nil
+			}),
+		},
+	}
+
+	resp, err := provider.GetLatestExchangeRates(core.NewNullContext(), 1, &settings.Config{})
+	assert.Nil(t, err)
+	assert.NotNil(t, resp)
+	assert.True(t, firstClosedBeforeSecond)
+	assert.True(t, body2.closed)
+	assert.Equal(t, 3, len(resp.ExchangeRates))
 }

@@ -37,6 +37,11 @@ func (e *CommonHttpExchangeRatesDataProvider) GetLatestExchangeRates(c core.Cont
 		return nil, errs.ErrFailedToRequestRemoteApi
 	}
 
+	if len(requests) < 1 {
+		log.Errorf(c, "[common_http_exchange_rates_data_provider.GetLatestExchangeRates] no requests built for user \"uid:%d\"", uid)
+		return nil, errs.ErrFailedToRequestRemoteApi
+	}
+
 	exchangeRateResps := make([]*models.LatestExchangeRateResponse, 0, len(requests))
 
 	for i := 0; i < len(requests); i++ {
@@ -52,18 +57,25 @@ func (e *CommonHttpExchangeRatesDataProvider) GetLatestExchangeRates(c core.Cont
 			return nil, errs.ErrFailedToRequestRemoteApi
 		}
 
-		defer resp.Body.Close()
-		body, err := io.ReadAll(resp.Body)
+		body, readErr := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
 
 		if resp.StatusCode != 200 {
 			log.Errorf(c, "[common_http_exchange_rates_data_provider.GetLatestExchangeRates] failed to get latest exchange rate data response for user \"uid:%d\", because response code is %d", uid, resp.StatusCode)
 			return nil, errs.ErrFailedToRequestRemoteApi
 		}
 
+		if readErr != nil {
+			log.Errorf(c, "[common_http_exchange_rates_data_provider.GetLatestExchangeRates] failed to read latest exchange rate data response for user \"uid:%d\", because %s", uid, readErr.Error())
+			return nil, errs.ErrFailedToRequestRemoteApi
+		}
+
 		exchangeRateResp, err := e.dataSource.Parse(c, body)
 
-		if err != nil {
-			log.Errorf(c, "[common_http_exchange_rates_data_provider.GetLatestExchangeRates] failed to parse response for user \"uid:%d\", because %s", uid, err.Error())
+		if err != nil || exchangeRateResp == nil {
+			if err != nil {
+				log.Errorf(c, "[common_http_exchange_rates_data_provider.GetLatestExchangeRates] failed to parse response for user \"uid:%d\", because %s", uid, err.Error())
+			}
 			return nil, errs.Or(err, errs.ErrFailedToRequestRemoteApi)
 		}
 

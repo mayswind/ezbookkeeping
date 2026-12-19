@@ -1955,6 +1955,7 @@
     "Verifying...": "சரிபார்க்கப்படுகிறது...",
     "Resend Validation Email": "சரிபார்ப்பு மின்னஞ்சல் மீண்டும்அனுப்பு",
     "Validation email has been sent": "சரிபார்ப்பு மின்னஞ்சல் அனுப்பப்பட்டது",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "மின்னஞ்சல் சரிபார்க்க முடியவில்லை",
     "Unable to resend validation email": "சரிபார்ப்பு மின்னஞ்சல் மீண்டும்அனுப்ப முடியவில்லை",
     "Send Reset Link": "மீட்டமை இணைப்பு அனுப்பு",

@@ -1955,6 +1955,7 @@
     "Verifying...": "Đang xác minh...",
     "Resend Validation Email": "Gửi lại email xác thực",
     "Validation email has been sent": "Email xác thực đã được gửi",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Không thể xác minh email",
     "Unable to resend validation email": "Không thể gửi lại email xác thực",
     "Send Reset Link": "Gửi liên kết đặt lại",

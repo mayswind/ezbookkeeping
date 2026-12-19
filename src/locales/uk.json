@@ -1955,6 +1955,7 @@
     "Verifying...": "Перевірка...",
     "Resend Validation Email": "Повторно надіслати лист з підтвердженням",
     "Validation email has been sent": "Лист з підтвердженням надіслано",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Не вдалося підтвердити email",
     "Unable to resend validation email": "Не вдалося повторно надіслати лист з підтвердженням",
     "Send Reset Link": "Надіслати посилання для скидання",

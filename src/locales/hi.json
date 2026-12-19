@@ -1955,6 +1955,7 @@
     "Verifying...": "सत्यापन हो रहा है...",
     "Resend Validation Email": "सत्यापन ईमेल दोबारा भेजें",
     "Validation email has been sent": "सत्यापन ईमेल भेज दिया गया है",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "ईमेल सत्यापित नहीं हो सका",
     "Unable to resend validation email": "सत्यापन ईमेल दोबारा नहीं भेजा जा सका",
     "Send Reset Link": "रीसेट लिंक भेजें",

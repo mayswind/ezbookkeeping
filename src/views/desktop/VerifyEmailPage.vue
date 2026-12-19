@@ -160,7 +160,7 @@ function resendEmail(): void {
         password: password.value
     }).then(() => {
         resending.value = false;
-        desktopPageStore.addToast('Validation email has been sent');
+        desktopPageStore.addToast('If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent');
     }).catch(error => {
         resending.value = false;
 

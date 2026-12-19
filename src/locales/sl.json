@@ -1955,6 +1955,7 @@
     "Verifying...": "Potrjevanje...",
     "Resend Validation Email": "Ponovno pošlji potrditveno e-pošto",
     "Validation email has been sent": "Potrditvena e-pošta je bila poslana",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "E-pošte ni mogoče potrditi",
     "Unable to resend validation email": "Potrditvene e-pošte ni mogoče ponovno poslati",
     "Send Reset Link": "Pošlji povezavo za ponastavitev",

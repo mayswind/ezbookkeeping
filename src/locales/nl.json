@@ -1955,6 +1955,7 @@
     "Verifying...": "Bezig met verifiëren...",
     "Resend Validation Email": "Validatiemail opnieuw verzenden",
     "Validation email has been sent": "Validatiemail is verzonden",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Kan e-mail niet verifiëren",
     "Unable to resend validation email": "Kan validatiemail niet opnieuw verzenden",
     "Send Reset Link": "Resetlink verzenden",

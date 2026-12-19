@@ -1955,6 +1955,7 @@
     "Verifying...": "Γίνεται επαλήθευση...",
     "Resend Validation Email": "Επαναποστολή email επαλήθευσης",
     "Validation email has been sent": "Το email επαλήθευσης έχει σταλεί",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Δεν είναι δυνατή η επαλήθευση του email",
     "Unable to resend validation email": "Δεν είναι δυνατή η επαναποστολή του email επαλήθευσης",
     "Send Reset Link": "Αποστολή συνδέσμου επαναφοράς",

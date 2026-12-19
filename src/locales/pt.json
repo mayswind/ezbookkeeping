@@ -1955,6 +1955,7 @@
     "Verifying...": "A verificar...",
     "Resend Validation Email": "Reenviar Email de Validação",
     "Validation email has been sent": "O email de validação foi enviado",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Não foi possível verificar o email",
     "Unable to resend validation email": "Não foi possível reenviar o email de validação",
     "Send Reset Link": "Enviar Link de Reposição",

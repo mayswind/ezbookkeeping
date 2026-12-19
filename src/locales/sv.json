@@ -1955,6 +1955,7 @@
     "Verifying...": "Verifierar...",
     "Resend Validation Email": "Skicka verifieringsmejl igen",
     "Validation email has been sent": "Verifieringsmejl har skickats",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Det gick inte att verifiera e-postadressen",
     "Unable to resend validation email": "Det gick inte att skicka verifieringsmejlet igen",
     "Send Reset Link": "Skicka återställningslänk",

@@ -1955,6 +1955,7 @@
     "Verifying...": "Memverifikasi...",
     "Resend Validation Email": "Kirim Ulang Email Validasi",
     "Validation email has been sent": "Email validasi telah dikirim",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Tidak dapat memverifikasi email",
     "Unable to resend validation email": "Tidak dapat mengirim ulang email validasi",
     "Send Reset Link": "Kirim Tautan Atur Ulang",

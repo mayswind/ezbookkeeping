@@ -1955,6 +1955,7 @@
     "Verifying...": "확인 중...",
     "Resend Validation Email": "유효성 검사 이메일 재전송",
     "Validation email has been sent": "유효성 검사 이메일이 전송되었습니다.",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "이메일을 확인할 수 없습니다.",
     "Unable to resend validation email": "유효성 검사 이메일을 재전송할 수 없습니다.",
     "Send Reset Link": "비밀번호 재설정 링크 전송",

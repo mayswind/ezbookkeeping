@@ -1955,6 +1955,7 @@
     "Verifying...": "正在验证...",
     "Resend Validation Email": "重发验证邮件",
     "Validation email has been sent": "验证邮件已发送",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "如果账号存在、密码正确且邮箱尚未验证，系统将发送验证邮件",
     "Unable to verify email": "无法验证邮箱",
     "Unable to resend validation email": "无法重新发送验证邮件",
     "Send Reset Link": "发送重置链接",

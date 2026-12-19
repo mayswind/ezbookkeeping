@@ -1955,6 +1955,7 @@
     "Verifying...": "Se verifică...",
     "Resend Validation Email": "Retrimite emailul de validare",
     "Validation email has been sent": "Emailul de validare a fost trimis",
+    "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent": "If the account exists, the password is correct and the email address is not yet verified, a validation email will be sent",
     "Unable to verify email": "Nu s-a putut verifica adresa de email",
     "Unable to resend validation email": "Nu s-a putut retrimite emailul de validare",
     "Send Reset Link": "Trimite linkul de resetare",

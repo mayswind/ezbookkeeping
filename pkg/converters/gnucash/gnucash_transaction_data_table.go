@@ -2,6 +2,7 @@ package gnucash
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 
 	"github.com/mayswind/ezbookkeeping/pkg/converters/datatable"
@@ -343,13 +344,18 @@ func (t *gnucashTransactionDataRowIterator) parseAmount(quantity string) (string
 
 	factor, err := utils.StringToInt64(items[1])
 
-	if err != nil {
+	if err != nil || factor <= 0 {
 		return "", errs.NewImportError(errs.ErrAmountInvalid, t.CurrentRowId(), quantity)
 	}
 
-	value = value * 100 / factor
+	scaled := new(big.Int).Mul(big.NewInt(value), big.NewInt(100))
+	quotient := new(big.Int).Quo(scaled, big.NewInt(factor))
 
-	return utils.FormatAmount(value), nil
+	if !quotient.IsInt64() {
+		return "", errs.NewImportError(errs.ErrAmountInvalid, t.CurrentRowId(), quantity)
+	}
+
+	return utils.FormatAmount(quotient.Int64()), nil
 }
 
 func (t *gnucashTransactionDataRowIterator) getCategoryName(accountData *gnucashAccountData) string {

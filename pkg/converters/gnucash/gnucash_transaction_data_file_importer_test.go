@@ -629,6 +629,30 @@ func TestGnuCashTransactionDatabaseFileParseImportedData_ParseValidAmount(t *tes
 	assert.Nil(t, err)
 	assert.Equal(t, 1, len(allNewTransactions))
 	assert.Equal(t, int64(1234), allNewTransactions[0].Amount)
+
+	// High-precision fraction where numerator*100 exceeds int64, though the scaled value fits.
+	allNewTransactions, _, _, _, _, _, err = importer.ParseImportedData(context, user, []byte(
+		gnucashCommonValidDataCaseHeader+
+			"<gnc:transaction version=\"2.0.0\">\n"+
+			"  <trn:date-posted>\n"+
+			"    <ts:date>2024-09-01 12:34:56 +0000</ts:date>\n"+
+			"  </trn:date-posted>\n"+
+			"  <trn:splits>\n"+
+			"    <trn:split>\n"+
+			"      <split:quantity>100000000000000000/100000000</split:quantity>\n"+
+			"      <split:account type=\"guid\">00000000000000000000000000001000</split:account>\n"+
+			"    </trn:split>\n"+
+			"    <trn:split>\n"+
+			"      <split:quantity>-100000000000000000/100000000</split:quantity>\n"+
+			"      <split:account type=\"guid\">00000000000000000000000000000010</split:account>\n"+
+			"    </trn:split>\n"+
+			"  </trn:splits>\n"+
+			"</gnc:transaction>\n"+
+			gnucashCommonValidDataCaseFooter), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 1, len(allNewTransactions))
+	assert.Equal(t, int64(100000000000), allNewTransactions[0].Amount)
 }
 
 func TestGnuCashTransactionDatabaseFileParseImportedData_ParseInvalidAmount(t *testing.T) {
@@ -699,6 +723,28 @@ func TestGnuCashTransactionDatabaseFileParseImportedData_ParseInvalidAmount(t *t
 			"</gnc:transaction>\n"+
 			gnucashCommonValidDataCaseFooter), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
 	assert.EqualError(t, err, errs.ErrAmountInvalid.Message)
+
+	for _, invalidQuantity := range []string{"12345/0", "12345/-100", "9223372036854775807/1"} {
+		_, _, _, _, _, _, err = importer.ParseImportedData(context, user, []byte(
+			gnucashCommonValidDataCaseHeader+
+				"<gnc:transaction version=\"2.0.0\">\n"+
+				"  <trn:date-posted>\n"+
+				"    <ts:date>2024-09-01 12:34:56 +0000</ts:date>\n"+
+				"  </trn:date-posted>\n"+
+				"  <trn:splits>\n"+
+				"    <trn:split>\n"+
+				"      <split:quantity>"+invalidQuantity+"</split:quantity>\n"+
+				"      <split:account type=\"guid\">00000000000000000000000000001000</split:account>\n"+
+				"    </trn:split>\n"+
+				"    <trn:split>\n"+
+				"      <split:quantity>-"+invalidQuantity+"</split:quantity>\n"+
+				"      <split:account type=\"guid\">00000000000000000000000000000010</split:account>\n"+
+				"    </trn:split>\n"+
+				"  </trn:splits>\n"+
+				"</gnc:transaction>\n"+
+				gnucashCommonValidDataCaseFooter), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+		assert.EqualError(t, err, errs.ErrAmountInvalid.Message, invalidQuantity)
+	}
 }
 
 func TestGnuCashTransactionDatabaseFileParseImportedData_ParseDescription(t *testing.T) {

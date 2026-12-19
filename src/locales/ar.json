@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "تعذّر إعادة إرسال رسالة التحقق",
     "Send Reset Link": "إرسال رابط إعادة التعيين",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "أدخل عنوان البريد الإلكتروني الذي سجلت به وسنرسل إليك رسالة تتضمن رابطًا لإعادة تعيين كلمة المرور",
-    "Password reset email has been sent": "تم إرسال رسالة إعادة تعيين كلمة المرور",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "تعذّر إرسال رسالة إعادة تعيين كلمة المرور",
     "Reset Password": "إعادة تعيين كلمة المرور",
     "Update Password": "تحديث كلمة المرور",

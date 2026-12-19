@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "유효성 검사 이메일을 재전송할 수 없습니다.",
     "Send Reset Link": "비밀번호 재설정 링크 전송",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "등록에 사용된 이메일 주소를 입력하면 비밀번호 재설정 링크가 포함된 이메일을 전송합니다.",
-    "Password reset email has been sent": "비밀번호 재설정 이메일이 전송되었습니다.",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "비밀번호 재설정 이메일을 전송할 수 없습니다.",
     "Reset Password": "비밀번호 재설정",
     "Update Password": "비밀번호 업데이트",

@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Kan validatiemail niet opnieuw verzenden",
     "Send Reset Link": "Resetlink verzenden",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Voer je bij registratie gebruikte e-mailadres in; we sturen je dan een e-mail met een link om je wachtwoord te resetten",
-    "Password reset email has been sent": "E-mail om wachtwoord te resetten is verzonden",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Kan e-mail voor wachtwoordreset niet verzenden",
     "Reset Password": "Wachtwoord resetten",
     "Update Password": "Wachtwoord bijwerken",

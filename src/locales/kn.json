@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "ಪರಿಶೀಲನಾ ಇಮೇಲ್ ಮರುಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
     "Send Reset Link": "ರಿಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "ನೋಂದಣಿ ವೇಳೆ ಬಳಸಿದ ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ, ನಾವು ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಲಿಂಕ್‌ನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ",
-    "Password reset email has been sent": "ಪಾಸ್ವರ್ಡ್ ರಿಸೆಟ್ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಿದೆ",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "ಪಾಸ್ವರ್ಡ್ ರಿಸೆಟ್ ಇಮೇಲ್ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ",
     "Reset Password": "ಪಾಸ್ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ",
     "Update Password": "ಪಾಸ್ವರ್ಡ್ ನವೀಕರಿಸಿ",

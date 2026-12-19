@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Det gick inte att skicka verifieringsmejlet igen",
     "Send Reset Link": "Skicka återställningslänk",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Ange e-postadressen du använde vid registreringen så skickar vi ett mejl med en länk för att återställa lösenordet",
-    "Password reset email has been sent": "Mejl för återställning av lösenord har skickats",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Det gick inte att skicka mejl för återställning av lösenord",
     "Reset Password": "Återställ lösenord",
     "Update Password": "Uppdatera lösenord",

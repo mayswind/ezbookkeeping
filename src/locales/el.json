@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Δεν είναι δυνατή η επαναποστολή του email επαλήθευσης",
     "Send Reset Link": "Αποστολή συνδέσμου επαναφοράς",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Εισαγάγετε τη διεύθυνση email με την οποία εγγραφήκατε και θα σας στείλουμε email με σύνδεσμο επαναφοράς κωδικού πρόσβασης",
-    "Password reset email has been sent": "Το email επαναφοράς κωδικού πρόσβασης έχει σταλεί",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Δεν είναι δυνατή η αποστολή email επαναφοράς κωδικού πρόσβασης",
     "Reset Password": "Επαναφορά κωδικού πρόσβασης",
     "Update Password": "Ενημέρωση κωδικού πρόσβασης",

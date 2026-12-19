@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Tidak dapat mengirim ulang email validasi",
     "Send Reset Link": "Kirim Tautan Atur Ulang",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Silakan masukkan alamat email yang Anda gunakan untuk pendaftaran dan kami akan mengirimkan email berisi tautan atur ulang kata sandi",
-    "Password reset email has been sent": "Email pengaturan ulang kata sandi telah dikirim",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Tidak dapat mengirim email pengaturan ulang kata sandi",
     "Reset Password": "Atur Ulang Kata Sandi",
     "Update Password": "Perbarui Kata Sandi",

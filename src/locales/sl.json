@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Potrditvene e-pošte ni mogoče ponovno poslati",
     "Send Reset Link": "Pošlji povezavo za ponastavitev",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Vnesite e-poštni naslov, uporabljen ob registraciji, in poslali vam bomo povezavo za ponastavitev gesla",
-    "Password reset email has been sent": "E-pošta za ponastavitev gesla je bila poslana",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "E-pošte za ponastavitev gesla ni mogoče poslati",
     "Reset Password": "Ponastavi geslo",
     "Update Password": "Posodobi geslo",

@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "சரிபார்ப்பு மின்னஞ்சல் மீண்டும்அனுப்ப முடியவில்லை",
     "Send Reset Link": "மீட்டமை இணைப்பு அனுப்பு",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "பதிவு நேரம் பயன்படுத்தி உங்கள் மின்னஞ்சல் முகவரிவை உள்ளிடவும், நாங்கள் கடவுச்சொல் மீட்டமை இணைப்பு‌ஐ அனுப்புகிறோம்",
-    "Password reset email has been sent": "கடவுச்சொல் மீட்டமை மின்னஞ்சல் அனுப்பப்பட்டது",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "கடவுச்சொல் மீட்டமை மின்னஞ்சல் அனுப்ப முடியவில்லை",
     "Reset Password": "கடவுச்சொல் மீண்டும்அமை",
     "Update Password": "கடவுச்சொல் புதுப்பி",

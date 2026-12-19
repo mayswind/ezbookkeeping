@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Nepodarilo sa znova poslať overovací e-mail",
     "Send Reset Link": "Poslať odkaz na obnovu",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Zadajte e-mail, ktorý ste použili pri registrácii, a pošleme vám odkaz na obnovu hesla",
-    "Password reset email has been sent": "E-mail na obnovu hesla bol odoslaný",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Nepodarilo sa odoslať e-mail na obnovu hesla",
     "Reset Password": "Obnoviť heslo",
     "Update Password": "Zmeniť heslo",

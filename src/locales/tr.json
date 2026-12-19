@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Doğrulama e-postası tekrar gönderilemedi",
     "Send Reset Link": "Sıfırlama Bağlantısı Gönder",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Lütfen kayıt için kullandığınız e-posta adresini girin, size şifre sıfırlama bağlantısı içeren bir e-posta göndereceğiz",
-    "Password reset email has been sent": "Şifre sıfırlama e-postası gönderildi",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Şifre sıfırlama e-postası gönderilemedi",
     "Reset Password": "Şifreyi Sıfırla",
     "Update Password": "Şifreyi Güncelle",

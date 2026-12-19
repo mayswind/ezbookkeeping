@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "無法重新發送驗證信",
     "Send Reset Link": "發送重設連結",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "請輸入您註冊時使用的電子郵件地址，我們將發送一封包含重設密碼連結的郵件給您",
-    "Password reset email has been sent": "重設密碼郵件已發送",
+    "If the account is eligible for password reset, a password reset email will be sent": "如果該帳號符合密碼重設條件，系統將發送重設密碼郵件",
     "Unable to send password reset email": "無法發送重設密碼郵件",
     "Reset Password": "重設密碼",
     "Update Password": "更新密碼",

@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "確認メールを再送信できません",
     "Send Reset Link": "リセットリンクを送信",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "登録しているメールアドレスを入力してください。パスワードリセットのリンク付きメールを送信します",
-    "Password reset email has been sent": "パスワードリセットメールが送信されました",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "パスワードリセットメールを送信できません",
     "Reset Password": "パスワードをリセット",
     "Update Password": "パスワードを更新",

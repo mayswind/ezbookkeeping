@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Não foi possível reenviar o email de validação",
     "Send Reset Link": "Enviar Link de Reposição",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Por favor, introduza o endereço de email utilizado no registo e enviar-lhe-emos um email com um link para repor a palavra-passe",
-    "Password reset email has been sent": "O email de reposição de palavra-passe foi enviado",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Não foi possível enviar o email de reposição de palavra-passe",
     "Reset Password": "Repor Palavra-passe",
     "Update Password": "Atualizar Palavra-passe",

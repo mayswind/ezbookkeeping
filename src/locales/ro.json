@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Nu s-a putut retrimite emailul de validare",
     "Send Reset Link": "Trimite linkul de resetare",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Te rugăm să introduci adresa de email folosită la înregistrare, iar noi îți vom trimite un link pentru resetarea parolei",
-    "Password reset email has been sent": "Emailul de resetare a parolei a fost trimis",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Nu s-a putut trimite emailul de resetare a parolei",
     "Reset Password": "Resetează parola",
     "Update Password": "Actualizează parola",

@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Не вдалося повторно надіслати лист з підтвердженням",
     "Send Reset Link": "Надіслати посилання для скидання",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Введіть email, який ви використовували при реєстрації, і ми надішлемо посилання для скидання пароля",
-    "Password reset email has been sent": "Лист для скидання пароля надіслано",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Не вдалося надіслати лист для скидання пароля",
     "Reset Password": "Скинути пароль",
     "Update Password": "Оновити пароль",

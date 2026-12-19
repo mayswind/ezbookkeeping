@@ -409,7 +409,7 @@ function requestResetPassword(): void {
         requestingForgetPassword.value = false;
         hideLoading();
 
-        showToast('Password reset email has been sent');
+        showToast('If the account is eligible for password reset, a password reset email will be sent');
         showForgetPasswordSheet.value = false;
     }).catch(error => {
         requestingForgetPassword.value = false;

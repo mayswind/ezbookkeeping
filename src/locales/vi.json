@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "Không thể gửi lại email xác thực",
     "Send Reset Link": "Gửi liên kết đặt lại",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "Vui lòng nhập địa chỉ email đã sử dụng để đăng ký và chúng tôi sẽ gửi cho bạn email có liên kết đặt lại mật khẩu",
-    "Password reset email has been sent": "Email đặt lại mật khẩu đã được gửi",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "Không thể gửi email đặt lại mật khẩu",
     "Reset Password": "Đặt lại mật khẩu",
     "Update Password": "Cập nhật mật khẩu",

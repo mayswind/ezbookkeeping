@@ -113,7 +113,7 @@ function requestResetPassword(): void {
         email: email.value
     }).then(() => {
         requesting.value = false;
-        desktopPageStore.addToast('Password reset email has been sent');
+        desktopPageStore.addToast('If the account is eligible for password reset, a password reset email will be sent');
     }).catch(error => {
         requesting.value = false;
 

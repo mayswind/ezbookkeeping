@@ -1960,7 +1960,7 @@
     "Unable to resend validation email": "ไม่สามารถส่งอีเมลยืนยันซ้ำได้",
     "Send Reset Link": "ส่งลิงก์รีเซ็ตรหัสผ่าน",
     "Please enter your email address used for registration and we'll send you an email with a reset password link": "กรุณาใส่อีเมลที่ใช้ลงทะเบียน เราจะส่งลิงก์รีเซ็ตรหัสผ่านให้คุณ",
-    "Password reset email has been sent": "ส่งอีเมลรีเซ็ตรหัสผ่านแล้ว",
+    "If the account is eligible for password reset, a password reset email will be sent": "If the account is eligible for password reset, a password reset email will be sent",
     "Unable to send password reset email": "ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้",
     "Reset Password": "รีเซ็ตรหัสผ่าน",
     "Update Password": "อัปเดตรหัสผ่าน",

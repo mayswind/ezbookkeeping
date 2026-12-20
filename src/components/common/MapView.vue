@@ -241,6 +241,7 @@ defineExpose({
     width: 100%;
 
     .map-heatmap-label {
+        left: 0;
         text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
         background: transparent;
         box-shadow: none;

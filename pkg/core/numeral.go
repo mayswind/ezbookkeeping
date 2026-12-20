@@ -46,6 +46,7 @@ const (
 	DECIMAL_SEPARATOR_DEFAULT DecimalSeparator = 0
 	DECIMAL_SEPARATOR_DOT     DecimalSeparator = 1
 	DECIMAL_SEPARATOR_COMMA   DecimalSeparator = 2
+	DECIMAL_SEPARATOR_ARABIC  DecimalSeparator = 3
 	DECIMAL_SEPARATOR_INVALID DecimalSeparator = 255
 )
 
@@ -58,10 +59,26 @@ func (f DecimalSeparator) String() string {
 		return "Dot"
 	case DECIMAL_SEPARATOR_COMMA:
 		return "Comma"
+	case DECIMAL_SEPARATOR_ARABIC:
+		return "Arabic"
 	case DECIMAL_SEPARATOR_INVALID:
 		return "Invalid"
 	default:
 		return fmt.Sprintf("Invalid(%d)", int(f))
+	}
+}
+
+// Symbol returns the character used by the decimal separator
+func (f DecimalSeparator) Symbol() string {
+	switch f {
+	case DECIMAL_SEPARATOR_DOT:
+		return "."
+	case DECIMAL_SEPARATOR_COMMA:
+		return ","
+	case DECIMAL_SEPARATOR_ARABIC:
+		return "\u066B"
+	default:
+		return ""
 	}
 }
 
@@ -75,6 +92,7 @@ const (
 	DIGIT_GROUPING_SYMBOL_COMMA      DigitGroupingSymbol = 2
 	DIGIT_GROUPING_SYMBOL_SPACE      DigitGroupingSymbol = 3
 	DIGIT_GROUPING_SYMBOL_APOSTROPHE DigitGroupingSymbol = 4
+	DIGIT_GROUPING_SYMBOL_ARABIC     DigitGroupingSymbol = 5
 	DIGIT_GROUPING_SYMBOL_INVALID    DigitGroupingSymbol = 255
 )
 
@@ -91,10 +109,30 @@ func (f DigitGroupingSymbol) String() string {
 		return "Space"
 	case DIGIT_GROUPING_SYMBOL_APOSTROPHE:
 		return "Apostrophe"
+	case DIGIT_GROUPING_SYMBOL_ARABIC:
+		return "Arabic"
 	case DIGIT_GROUPING_SYMBOL_INVALID:
 		return "Invalid"
 	default:
 		return fmt.Sprintf("Invalid(%d)", int(f))
+	}
+}
+
+// Symbol returns the character used by the digit grouping symbol
+func (f DigitGroupingSymbol) Symbol() string {
+	switch f {
+	case DIGIT_GROUPING_SYMBOL_DOT:
+		return "."
+	case DIGIT_GROUPING_SYMBOL_COMMA:
+		return ","
+	case DIGIT_GROUPING_SYMBOL_SPACE:
+		return " "
+	case DIGIT_GROUPING_SYMBOL_APOSTROPHE:
+		return "'"
+	case DIGIT_GROUPING_SYMBOL_ARABIC:
+		return "\u066C"
+	default:
+		return ""
 	}
 }
 

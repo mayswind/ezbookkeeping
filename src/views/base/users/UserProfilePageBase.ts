@@ -65,8 +65,8 @@ export function useUserProfilePageBase() {
 
     const currentDateDisplayType = computed<DateDisplayType>(() => DateDisplayType.valueOf(newProfile.value.dateDisplayType) ?? getLocaleDefaultDateDisplayType());
     const currentNumeralSystem = computed<NumeralSystem>(() => NumeralSystem.valueOf(newProfile.value.numeralSystem) ?? getLocaleDefaultNumeralSystemType());
-    const currentDecimalSeparator = computed<string>(() => DecimalSeparator.valueOf(newProfile.value.decimalSeparator)?.symbol ?? getLocaleDefaultDecimalSeparator().symbol);
-    const currentDigitGroupingSymbol = computed<string>(() => DigitGroupingSymbol.valueOf(newProfile.value.digitGroupingSymbol)?.symbol ?? getLocaleDefaultDigitGroupingSymbol().symbol);
+    const currentDecimalSeparator = computed<DecimalSeparator>(() => DecimalSeparator.valueOf(newProfile.value.decimalSeparator) ?? getLocaleDefaultDecimalSeparator());
+    const currentDigitGroupingSymbol = computed<DigitGroupingSymbol>(() => DigitGroupingSymbol.valueOf(newProfile.value.digitGroupingSymbol) ?? getLocaleDefaultDigitGroupingSymbol());
 
     const allAccounts = computed<Account[]>(() => accountsStore.allPlainAccounts);
     const allVisibleAccounts = computed<Account[]>(() => accountsStore.allVisiblePlainAccounts);

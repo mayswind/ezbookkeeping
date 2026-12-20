@@ -29,7 +29,7 @@ export function formatCoordinate(value: Coordinate, options: CoordinateFormatOpt
 
     const formattedLatitude = formatCoordinateValue(value.latitude, numberFormatOptions, 'N', 'S', displayType.displayFormat, displayType.directionFormat);
     const formattedLongitude = formatCoordinateValue(value.longitude, numberFormatOptions, 'E', 'W', displayType.displayFormat, displayType.directionFormat);
-    const coordinateSeparator = numberFormatOptions.decimalSeparator === DecimalSeparator.Comma.symbol ? ';' : ',';
+    const coordinateSeparator = numberFormatOptions.decimalSeparator === DecimalSeparator.Comma ? ';' : DecimalSeparator.Comma.symbol;
 
     if (displayType.displayOrder === CoordinateDisplayOrder.LatitudeLongitude) {
         return `${formattedLatitude}${coordinateSeparator} ${formattedLongitude}`;

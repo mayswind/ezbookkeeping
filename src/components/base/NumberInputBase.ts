@@ -7,8 +7,9 @@ import {
     useCommonNumberInputBase
 } from '@/components/base/CommonNumberInputBase.ts';
 
-import { isDefined, isNumber, replaceAll, removeAll } from '@/lib/common.ts';
-import { NumeralSystem } from '@/core/numeral.ts';
+import { NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
+
+import { isDefined, isString, isNumber, replaceAll, removeAll } from '@/lib/common.ts';
 
 export interface NumberInputProps extends CommonNumberInputProps {
     minValue?: number;
@@ -38,13 +39,29 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
             return 0;
         }
 
-        const decimalSeparator = getCurrentDecimalSeparator();
+        const digitGroupingSymbolType: DigitGroupingSymbol = getCurrentDigitGroupingSymbol();
+        const digitGroupingSymbol: string = digitGroupingSymbolType.symbol;
+        const alternateDigitGroupingSymbol: string | undefined = digitGroupingSymbolType.alternate?.symbol;
+
+        const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+        const decimalSeparatorSymbol: string = decimalSeparator.symbol;
+        const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
+
+        value = removeAll(value, digitGroupingSymbol);
+
+        if (isString(alternateDigitGroupingSymbol) && alternateDigitGroupingSymbol !== decimalSeparatorSymbol) {
+            value = removeAll(value, alternateDigitGroupingSymbol);
+        }
+
+        if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && value.indexOf(decimalSeparatorSymbol) >= 0 && value.indexOf(alternateDecimalSeparatorSymbol) >= 0) {
+            return Number.NaN;
+        }
 
         let finalValue = '';
         for (let i = 0; i < value.length; i++) {
             const ch = value.charAt(i);
 
-            if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparator) {
+            if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparatorSymbol && (!isString(alternateDecimalSeparatorSymbol) || alternateDecimalSeparatorSymbol === digitGroupingSymbolType.symbol || ch !== alternateDecimalSeparatorSymbol)) {
                 break;
             }
 
@@ -53,8 +70,12 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
 
         finalValue = numeralSystem.value.replaceLocalizedDigitsToWesternArabicDigits(finalValue);
 
-        if (decimalSeparator !== '.') {
-            finalValue = replaceAll(finalValue, decimalSeparator, '.');
+        if (decimalSeparator !== DecimalSeparator.Dot) {
+            finalValue = replaceAll(finalValue, decimalSeparatorSymbol, DecimalSeparator.Dot.symbol);
+
+            if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol) {
+                finalValue = replaceAll(finalValue, alternateDecimalSeparatorSymbol, DecimalSeparator.Dot.symbol);
+            }
         }
 
         return parseFloat(finalValue);
@@ -69,9 +90,20 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
             return getFormattedValue(props.maxValue, numeralSystem.value);
         }
 
-        const decimalSeparator = getCurrentDecimalSeparator();
-        const digitGroupingSymbol = getCurrentDigitGroupingSymbol();
-        return replaceAll(removeAll(textualValue, digitGroupingSymbol), '.', decimalSeparator);
+        const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+        const decimalSeparatorSymbol: string = decimalSeparator.symbol;
+
+        const digitGroupingSymbolType: DigitGroupingSymbol = getCurrentDigitGroupingSymbol();
+        const digitGroupingSymbol: string = digitGroupingSymbolType.symbol;
+        const alternateDigitGroupingSymbol: string | undefined = digitGroupingSymbolType.alternate?.symbol;
+
+        let finalValue: string = removeAll(textualValue, digitGroupingSymbol);
+
+        if (isString(alternateDigitGroupingSymbol) && alternateDigitGroupingSymbol !== decimalSeparatorSymbol) {
+            finalValue = removeAll(finalValue, alternateDigitGroupingSymbol);
+        }
+
+        return replaceAll(finalValue, DecimalSeparator.Dot.symbol, decimalSeparatorSymbol);
     }
 
     function getFormattedValue(value: number, customNumeralSystem?: NumeralSystem): string {
@@ -80,12 +112,12 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
         }
 
         if (!Number.isNaN(value) && Number.isFinite(value)) {
-            const decimalSeparator = getCurrentDecimalSeparator();
+            const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
 
             if (isNumber(props.maxDecimalCount) && props.maxDecimalCount >= 0) {
-                return replaceAll(customNumeralSystem.replaceWesternArabicDigitsToLocalizedDigits(value.toFixed(props.maxDecimalCount)), '.', decimalSeparator);
+                return replaceAll(customNumeralSystem.replaceWesternArabicDigitsToLocalizedDigits(value.toFixed(props.maxDecimalCount)), DecimalSeparator.Dot.symbol, decimalSeparator.symbol);
             } else {
-                return replaceAll(customNumeralSystem.replaceWesternArabicDigitsToLocalizedDigits(value.toString(10)), '.', decimalSeparator);
+                return replaceAll(customNumeralSystem.replaceWesternArabicDigitsToLocalizedDigits(value.toString(10)), DecimalSeparator.Dot.symbol, decimalSeparator.symbol);
             }
         }
 
@@ -109,9 +141,12 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
         let finalValue = '';
 
         if (newValue) {
-            const decimalSeparator = getCurrentDecimalSeparator();
+            const digitGroupingSymbolType: DigitGroupingSymbol = getCurrentDigitGroupingSymbol();
+            const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+            const decimalSeparatorSymbol: string = decimalSeparator.symbol;
+            const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
 
-            if (newValue[0] === '-' || newValue[0] === decimalSeparator) {
+            if (newValue[0] === '-' || newValue[0] === decimalSeparatorSymbol || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && newValue[0] === alternateDecimalSeparatorSymbol)) {
                 actualNumeralSystem = NumeralSystem.detect(newValue.charAt(1));
             } else {
                 actualNumeralSystem = NumeralSystem.detect(newValue.charAt(0));
@@ -121,7 +156,7 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
                 for (let i = 0; i < newValue.length; i++) {
                     const ch = newValue.charAt(i);
 
-                    if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparator) {
+                    if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparatorSymbol && (!isString(alternateDecimalSeparatorSymbol) || alternateDecimalSeparatorSymbol === digitGroupingSymbolType.symbol || ch !== alternateDecimalSeparatorSymbol)) {
                         break;
                     }
 
@@ -129,8 +164,12 @@ export function useNumberInputBase(props: NumberInputProps, emit: CommonNumberIn
                 }
 
                 finalValue = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(finalValue);
-            } else if (newValue === '-' || newValue === decimalSeparator || newValue === `-${decimalSeparator}`) {
+            } else if (newValue === '-' || newValue === decimalSeparatorSymbol || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && newValue === alternateDecimalSeparatorSymbol) || newValue === `-${decimalSeparatorSymbol}` || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && newValue === `-${alternateDecimalSeparatorSymbol}`)) {
                 finalValue = newValue;
+            }
+
+            if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol) {
+                finalValue = replaceAll(finalValue, alternateDecimalSeparatorSymbol, decimalSeparatorSymbol);
             }
         }
 

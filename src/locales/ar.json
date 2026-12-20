@@ -45,8 +45,8 @@
         "longTimeFormat": "HourMinuteSecondMeridiemIndicator",
         "shortTimeFormat": "HourMinuteMeridiemIndicator",
         "numeralSystem": "EasternArabicNumerals",
-        "decimalSeparator": "Dot",
-        "digitGroupingSymbol": "Comma",
+        "decimalSeparator": "Arabic",
+        "digitGroupingSymbol": "Arabic",
         "digitGrouping": "ThousandsSeparator",
         "currencyDisplayType": "SymbolAfterAmount"
     },
@@ -406,6 +406,7 @@
         "Persian Digits": "الأرقام الفارسية",
         "Burmese Numerals": "الأرقام البورمية",
         "Devanagari Numerals": "أرقام ديفاناغاري",
+        "Arabic": "فاصل عربي",
         "Dot": "نقطة",
         "Comma": "فاصلة",
         "Space": "مسافة",

@@ -689,7 +689,7 @@ export function useI18n() {
         return persianCalendarLocaleData;
     }
 
-    function getAllCurrencyDisplayTypes(numeralSystem: NumeralSystem, decimalSeparator: string): TypeAndDisplayName[] {
+    function getAllCurrencyDisplayTypes(numeralSystem: NumeralSystem, decimalSeparator: DecimalSeparator): TypeAndDisplayName[] {
         const defaultCurrencyDisplayTypeName = t('default.currencyDisplayType');
         let defaultCurrencyDisplayType = CurrencyDisplayType.parse(defaultCurrencyDisplayTypeName);
 
@@ -983,7 +983,7 @@ export function useI18n() {
     function getNumberFormatOptions({numeralSystem, digitGrouping, decimalSeparator, currencyCode}: {
         numeralSystem?: NumeralSystem,
         digitGrouping?: DigitGroupingType,
-        decimalSeparator?: string,
+        decimalSeparator?: DecimalSeparator,
         currencyCode?: string
     }): NumberFormatOptions {
         if (!isDefined(numeralSystem)) {
@@ -1642,7 +1642,7 @@ export function useI18n() {
         return ret;
     }
 
-    function getAllDigitGroupingTypes(numeralSystem: NumeralSystem, digitGroupingSymbol: string): LocalizedDigitGroupingType[] {
+    function getAllDigitGroupingTypes(numeralSystem: NumeralSystem, digitGroupingSymbol: DigitGroupingSymbol): LocalizedDigitGroupingType[] {
         const defaultDigitGroupingTypeName = t('default.digitGrouping');
         let defaultDigitGroupingType = DigitGroupingType.parse(defaultDigitGroupingTypeName);
 
@@ -2174,12 +2174,12 @@ export function useI18n() {
         return NumeralSystem.valueOf(userStore.currentUserNumeralSystem) ?? getLocaleDefaultNumeralSystemType();
     }
 
-    function getCurrentDecimalSeparator(): string {
-        return DecimalSeparator.valueOf(userStore.currentUserDecimalSeparator)?.symbol ?? getLocaleDefaultDecimalSeparator().symbol;
+    function getCurrentDecimalSeparator(): DecimalSeparator {
+        return DecimalSeparator.valueOf(userStore.currentUserDecimalSeparator) ?? getLocaleDefaultDecimalSeparator();
     }
 
-    function getCurrentDigitGroupingSymbol(): string {
-        return DigitGroupingSymbol.valueOf(userStore.currentUserDigitGroupingSymbol)?.symbol ?? getLocaleDefaultDigitGroupingSymbol().symbol;
+    function getCurrentDigitGroupingSymbol(): DigitGroupingSymbol {
+        return DigitGroupingSymbol.valueOf(userStore.currentUserDigitGroupingSymbol) ?? getLocaleDefaultDigitGroupingSymbol();
     }
 
     function getCurrentDigitGroupingType(): DigitGroupingType {
@@ -2469,7 +2469,7 @@ export function useI18n() {
         return formatAmount(value, numberFormatOptions);
     }
 
-    function getFormattedAmountWithCurrency(value: BigDecimal | HiddenAmount | BigDecimalWithSuffix, currencyCode?: string | false, currencyDisplayType?: CurrencyDisplayType, numeralSystem?: NumeralSystem, decimalSeparator?: string): string {
+    function getFormattedAmountWithCurrency(value: BigDecimal | HiddenAmount | BigDecimalWithSuffix, currencyCode?: string | false, currencyDisplayType?: CurrencyDisplayType, numeralSystem?: NumeralSystem, decimalSeparator?: DecimalSeparator): string {
         let finalCurrencyCode = '';
 
         if (!isBoolean(currencyCode) && !currencyCode) {
@@ -3233,7 +3233,7 @@ function parse(row, index) {
         formatNumberToWesternArabicNumeralsWithoutDigitGrouping: (value: number, precision?: number) => getFormattedNumber(value, NumeralSystem.WesternArabicNumerals, DigitGroupingType.None, precision),
         formatPercentToLocalizedNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue),
         formatPercentToWesternArabicNumerals: (value: number, precision: number, lowPrecisionValue: string) => getFormattedPercentValue(value, precision, lowPrecisionValue, NumeralSystem.WesternArabicNumerals),
-        formatHiddenPercentToLocalizedNumerals: () => formatHiddenPercent(getCurrentNumeralSystemType()),
+        formatHiddenPercentToLocalizedNumerals: () => formatHiddenPercent(getCurrentNumeralSystemType(), getCurrentDecimalSeparator()),
         formatChartValueToLocalizedNumerals: getFormattedChartValue,
         formatVolumeToLocalizedNumerals: getFormattedVolume,
         formatExchangeRateAmountToWesternArabicNumerals: (value: BigDecimal) => getFormattedExchangeRateAmount(value, NumeralSystem.WesternArabicNumerals),

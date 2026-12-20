@@ -13,16 +13,8 @@ func GetLocaleTextItems(locale string) *LocaleTextItems {
 	return DefaultLanguage
 }
 
-// IsDecimalSeparatorEqualsDigitGroupingSymbol returns whether the decimal separator equals to the digit grouping symbol in the specified locale
+// IsDecimalSeparatorEqualsDigitGroupingSymbol returns whether the resolved separator symbols are equal
 func IsDecimalSeparatorEqualsDigitGroupingSymbol(decimalSeparator core.DecimalSeparator, digitGroupingSymbol core.DigitGroupingSymbol, locale string) bool {
-	if decimalSeparator == core.DECIMAL_SEPARATOR_DEFAULT && digitGroupingSymbol == core.DIGIT_GROUPING_SYMBOL_DEFAULT {
-		return false
-	}
-
-	if byte(decimalSeparator) == byte(digitGroupingSymbol) {
-		return true
-	}
-
 	localeTextItems := GetLocaleTextItems(locale)
 
 	if decimalSeparator == core.DECIMAL_SEPARATOR_DEFAULT {
@@ -33,5 +25,5 @@ func IsDecimalSeparatorEqualsDigitGroupingSymbol(decimalSeparator core.DecimalSe
 		digitGroupingSymbol = localeTextItems.DefaultTypes.DigitGroupingSymbol
 	}
 
-	return byte(decimalSeparator) == byte(digitGroupingSymbol)
+	return decimalSeparator.Symbol() == digitGroupingSymbol.Symbol()
 }

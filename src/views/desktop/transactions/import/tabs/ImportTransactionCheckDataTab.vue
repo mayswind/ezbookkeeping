@@ -592,7 +592,7 @@ const currentDescriptionFilterValue = ref<string | null>(null);
 const showAccountBalance = computed<boolean>(() => settingsStore.appSettings.showAccountBalance);
 const customAccountCategoryOrder = computed<string>(() => settingsStore.appSettings.accountCategoryOrders);
 
-const useCommaDecimalSeparator = computed<boolean>(() => getCurrentDecimalSeparator() === DecimalSeparator.Comma.symbol);
+const useCommaDecimalSeparator = computed<boolean>(() => getCurrentDecimalSeparator() === DecimalSeparator.Comma);
 const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
 
 const allAccounts = computed<Account[]>(() => accountsStore.allPlainAccounts);

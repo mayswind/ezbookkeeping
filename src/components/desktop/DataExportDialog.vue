@@ -142,7 +142,7 @@ const supportedMermaidChartTypes = ref<PartialRecord<ExportMermaidChartType, boo
 const mermaidChartType = ref<ExportMermaidChartType | undefined>(undefined);
 const showRawData = ref<boolean>(false);
 
-const useCommaDecimalSeparator = computed<boolean>(() => getCurrentDecimalSeparator() === DecimalSeparator.Comma.symbol);
+const useCommaDecimalSeparator = computed<boolean>(() => getCurrentDecimalSeparator() === DecimalSeparator.Comma);
 
 const fileName = computed<string>(() => {
     const nickname = userStore.currentUserNickname;

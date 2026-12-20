@@ -84,7 +84,7 @@ import type { CurrencyPrependAndAppendText } from '@/core/currency.ts';
 import { DEFAULT_DECIMAL_NUMBER_COUNT, AMOUNT_FACTOR } from '@/consts/numeral.ts';
 import { TRANSACTION_MIN_AMOUNT, TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 
-import { isNumber, replaceAll } from '@/lib/common.ts';
+import { isString, isNumber, replaceAll } from '@/lib/common.ts';
 import { parseBigDecimal } from '@/lib/numeral.ts';
 import { evaluateExpressionToAmount } from '@/lib/evaluator.ts';
 import type { ComponentDensity, InputVariant } from '@/lib/ui/desktop.ts';
@@ -118,6 +118,7 @@ const {
     tt,
     getCurrentNumeralSystemType,
     getCurrentDecimalSeparator,
+    getCurrentDigitGroupingSymbol,
     parseAmountFromLocalizedNumerals,
     formatAmountToLocalizedNumeralsWithoutDigitGrouping,
     getAmountPrependAndAppendText
@@ -209,15 +210,21 @@ function enterFormulaMode(): void {
 }
 
 function calculateFormula(): void {
-    const systemDecimalSeparator = DecimalSeparator.Dot.symbol;
-    const decimalSeparator = getCurrentDecimalSeparator();
+    const systemDecimalSeparator: DecimalSeparator = DecimalSeparator.Dot;
+    const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+    const digitGroupingSymbol: string = getCurrentDigitGroupingSymbol().symbol;
+    const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
     let finalFormula = currentFormula.value;
 
-    if (systemDecimalSeparator !== decimalSeparator && finalFormula.indexOf(systemDecimalSeparator) >= 0) {
+    if (systemDecimalSeparator !== decimalSeparator && (systemDecimalSeparator.symbol !== alternateDecimalSeparatorSymbol || alternateDecimalSeparatorSymbol === digitGroupingSymbol) && finalFormula.indexOf(systemDecimalSeparator.symbol) >= 0) {
         desktopPageStore.addToast('Formula is invalid');
         return;
     } else if (systemDecimalSeparator !== decimalSeparator) {
-        finalFormula = replaceAll(currentFormula.value, decimalSeparator, systemDecimalSeparator);
+        finalFormula = replaceAll(finalFormula, decimalSeparator.symbol, systemDecimalSeparator.symbol);
+
+        if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol) {
+            finalFormula = replaceAll(finalFormula, alternateDecimalSeparatorSymbol, systemDecimalSeparator.symbol);
+        }
     }
 
     finalFormula = numeralSystem.value.replaceLocalizedDigitsToWesternArabicDigits(finalFormula);
@@ -227,7 +234,7 @@ function calculateFormula(): void {
 
         if (isNumber(calculatedAmount)) {
             const textualValue = getFormattedValue(calculatedAmount);
-            const hasDecimalSeparator = textualValue.indexOf(decimalSeparator) >= 0;
+            const hasDecimalSeparator = textualValue.indexOf(decimalSeparator.symbol) >= 0 || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol && textualValue.indexOf(alternateDecimalSeparatorSymbol) >= 0);
             currentValue.value = getValidFormattedValue(calculatedAmount, textualValue, hasDecimalSeparator);
             formulaMode.value = false;
         } else {
@@ -339,9 +346,11 @@ watch(currentValue, (newValue) => {
     let finalValue = '';
 
     if (newValue) {
-        const decimalSeparator = getCurrentDecimalSeparator();
+        const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+        const digitGroupingSymbol: string = getCurrentDigitGroupingSymbol().symbol;
+        const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
 
-        if (newValue[0] === '-' || newValue[0] === decimalSeparator) {
+        if (newValue[0] === '-' || newValue[0] === decimalSeparator.symbol || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol && newValue[0] === alternateDecimalSeparatorSymbol)) {
             actualNumeralSystem = NumeralSystem.detect(newValue.charAt(1));
         } else {
             actualNumeralSystem = NumeralSystem.detect(newValue.charAt(0));
@@ -351,7 +360,7 @@ watch(currentValue, (newValue) => {
             for (let i = 0; i < newValue.length; i++) {
                 const ch = newValue.charAt(i);
 
-                if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparator) {
+                if (!NumeralSystem.WesternArabicNumerals.isDigit(ch) && !numeralSystem.value.isDigit(ch) && ch !== '-' && ch !== decimalSeparator.symbol && (!isString(alternateDecimalSeparatorSymbol) || alternateDecimalSeparatorSymbol === digitGroupingSymbol || ch !== alternateDecimalSeparatorSymbol)) {
                     break;
                 }
 
@@ -359,8 +368,12 @@ watch(currentValue, (newValue) => {
             }
 
             finalValue = numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(finalValue);
-        } else if (newValue === '-' || newValue === decimalSeparator || newValue === `-${decimalSeparator}`) {
+        } else if (newValue === '-' || newValue === decimalSeparator.symbol || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol && newValue === alternateDecimalSeparatorSymbol) || newValue === `-${decimalSeparator.symbol}` || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol && newValue === `-${alternateDecimalSeparatorSymbol}`)) {
             finalValue = newValue;
+        }
+
+        if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbol) {
+            finalValue = replaceAll(finalValue, alternateDecimalSeparatorSymbol, decimalSeparator.symbol);
         }
     }
 

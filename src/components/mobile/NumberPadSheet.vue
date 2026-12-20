@@ -57,7 +57,7 @@
                 </f7-button>
                 <f7-button class="numpad-button numpad-button-num" @pointerup="inputDecimalSeparator()"
                         v-if="supportDecimalSeparator">
-                    <span class="numpad-button-text numpad-button-text-normal">{{ decimalSeparator }}</span>
+                    <span class="numpad-button-text numpad-button-text-normal">{{ decimalSeparatorSymbol }}</span>
                 </f7-button>
                 <f7-button class="numpad-button numpad-button-num" @pointerup="inputDoubleNum(0)"
                         v-if="!supportDecimalSeparator">
@@ -130,7 +130,7 @@ const showPastePopover = ref<boolean>(false);
 const numeralSystem = computed<NumeralSystem>(() => getCurrentNumeralSystemType());
 
 const digits = computed<string[]>(() => getAllLocalizedDigits());
-const decimalSeparator = computed<string>(() => getCurrentDecimalSeparator());
+const decimalSeparatorSymbol = computed<string>(() => getCurrentDecimalSeparator().symbol);
 
 const supportDecimalSeparator = computed<boolean>(() => {
     if (!props.currency || !ALL_CURRENCIES[props.currency] || !isNumber(ALL_CURRENCIES[props.currency]!.fraction)) {
@@ -145,9 +145,9 @@ const currentDisplay = computed<string>(() => {
     let finalCurrentValue = currentValue.value;
     let currentValueSuffix = '';
 
-    if (finalCurrentValue && finalCurrentValue[finalCurrentValue.length - 1] === decimalSeparator.value) {
+    if (finalCurrentValue && finalCurrentValue[finalCurrentValue.length - 1] === decimalSeparatorSymbol.value) {
         finalCurrentValue = finalCurrentValue.substring(0, finalCurrentValue.length - 1);
-        currentValueSuffix = decimalSeparator.value;
+        currentValueSuffix = decimalSeparatorSymbol.value;
     }
 
     finalCurrentValue = appendDigitGroupingSymbolAndDecimalSeparator(numeralSystem.value.replaceWesternArabicDigitsToLocalizedDigits(finalCurrentValue));
@@ -199,7 +199,7 @@ function getStringValue(value: BigDecimal, hideZero: boolean): string {
     const textualNumber = formatAmountToWesternArabicNumeralsWithoutDigitGrouping(value, props.currency);
 
     const decimalSeparator = getCurrentDecimalSeparator();
-    const decimalSeparatorPos = textualNumber.indexOf(decimalSeparator);
+    const decimalSeparatorPos = textualNumber.indexOf(decimalSeparator.symbol);
 
     if (decimalSeparatorPos < 0) {
         if (hideZero && textualNumber === NumeralSystem.WesternArabicNumerals.digitZero) {
@@ -227,7 +227,7 @@ function getStringValue(value: BigDecimal, hideZero: boolean): string {
         return integer;
     }
 
-    return `${integer}${decimalSeparator}${newDecimals}`;
+    return `${integer}${decimalSeparator.symbol}${newDecimals}`;
 }
 
 function inputNum(num: number): void {
@@ -248,7 +248,7 @@ function inputNum(num: number): void {
         return;
     }
 
-    const decimalSeparatorPos = currentValue.value.indexOf(decimalSeparator.value);
+    const decimalSeparatorPos = currentValue.value.indexOf(decimalSeparatorSymbol.value);
 
     if (decimalSeparatorPos >= 0 && currentValue.value.substring(decimalSeparatorPos + 1, currentValue.value.length).length >= 2) {
         return;
@@ -281,7 +281,7 @@ function inputDoubleNum(num: number): void {
 }
 
 function inputDecimalSeparator(): void {
-    if (currentValue.value.indexOf(decimalSeparator.value) >= 0) {
+    if (currentValue.value.indexOf(decimalSeparatorSymbol.value) >= 0) {
         return;
     }
 
@@ -296,7 +296,7 @@ function inputDecimalSeparator(): void {
         currentValue.value = '-' + NumeralSystem.WesternArabicNumerals.digitZero;
     }
 
-    currentValue.value = currentValue.value + decimalSeparator.value;
+    currentValue.value = currentValue.value + decimalSeparatorSymbol.value;
 }
 
 function setSymbol(symbol: string): void {

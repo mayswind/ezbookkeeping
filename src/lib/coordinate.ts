@@ -1,5 +1,6 @@
 import {
     type Coordinate,
+    type CoordinateRegion,
     type CoordinateFormatOptions,
     CoordinateDisplayOrder,
     CoordinateDisplayFormat,
@@ -11,6 +12,9 @@ import {
     DecimalSeparator
 } from '@/core/numeral.ts';
 
+import { WEB_MERCATOR_MAX_LATITUDE } from '@/consts/coordinate.ts';
+
+import { isInteger } from '@/lib/common.ts';
 import { formatNumber } from '@/lib/numeral.ts';
 
 export function formatCoordinate(value: Coordinate, options: CoordinateFormatOptions): string {
@@ -34,6 +38,62 @@ export function formatCoordinate(value: Coordinate, options: CoordinateFormatOpt
     } else {
         return '';
     }
+}
+
+export function getCoordinateGridKey(position: Coordinate | undefined, zoomLevel: number): string {
+    if (!position ||
+        !Number.isFinite(position.latitude) || Math.abs(position.latitude) > 90 ||
+        !Number.isFinite(position.longitude) || Math.abs(position.longitude) > 180) {
+        return '';
+    }
+
+    const level = Math.max(-1, Math.round(zoomLevel));
+    const size = Math.pow(2, level + 1);
+    const maxIndex = Math.ceil(size) - 1;
+    const longitude = position.longitude === 180 ? -180 : position.longitude;
+    const latitude = Math.max(-WEB_MERCATOR_MAX_LATITUDE, Math.min(WEB_MERCATOR_MAX_LATITUDE, position.latitude)) * Math.PI / 180;
+    const x = Math.min(maxIndex, Math.floor((longitude + 180) / 360 * size));
+    const y = Math.max(0, Math.min(maxIndex, Math.floor((1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2 * size)));
+
+    return `${level}:${x}:${y}`;
+}
+
+export function buildMapHeatmapRegionFromCoordinateGridKey(coordinateGridKey: string): CoordinateRegion | undefined {
+    const parts = coordinateGridKey.split(':');
+
+    if (!parts || parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+        return undefined;
+    }
+
+    const level = parseFloat(parts[0]!);
+    const x = parseFloat(parts[1]!);
+    const y = parseFloat(parts[2]!);
+    const size = Math.pow(2, level + 1);
+
+    if (!Number.isFinite(level) || level < -1 || !Number.isFinite(size) || !isInteger(x) || x < 0 || x >= size || !isInteger(y) || y < 0 || y >= size) {
+        return undefined;
+    }
+
+    const endX = Math.min(x + 1, size);
+    const endY = Math.min(y + 1, size);
+    const west = x / size * 360 - 180;
+    const east = endX / size * 360 - 180;
+    const north = getLatitudeByGridY(y, size);
+    const south = getLatitudeByGridY(endY, size);
+
+    return {
+        id: coordinateGridKey,
+        path: [
+            { latitude: north, longitude: west },
+            { latitude: north, longitude: east },
+            { latitude: south, longitude: east },
+            { latitude: south, longitude: west }
+        ],
+        center: {
+            latitude: getLatitudeByGridY((y + endY) / 2, size),
+            longitude: (west + east) / 2
+        }
+    };
 }
 
 function formatCoordinateValue(value: number, numberFormatOptions: NumberFormatOptions, positiveDirectionName: string, negativeDirectionName: string, displayFormat: CoordinateDisplayFormat, directionFormat: CoordinateDirectionFormat): string {
@@ -62,4 +122,8 @@ function formatCoordinateValue(value: number, numberFormatOptions: NumberFormatO
     } else {
         return '';
     }
+}
+
+function getLatitudeByGridY(gridY: number, gridSize: number): number {
+    return Math.atan(Math.sinh(Math.PI * (1 - 2 * gridY / gridSize))) * 180 / Math.PI;
 }

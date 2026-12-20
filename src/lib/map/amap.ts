@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import type { Coordinate } from '@/core/coordinate.ts';
-import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions } from './base.ts';
+import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions, MapHeatmapRegion } from './base.ts';
 
 import { isFunction, isArray } from '@/lib/common.ts';
 import { asyncLoadAssets } from '@/lib/misc.ts';
@@ -72,6 +72,7 @@ export class AmapMapInstance implements MapInstance {
     private amapToolbar: unknown = null;
     private amapCenterPosition: unknown = null;
     private amapCenterMarker: unknown | null;
+    private amapHeatmapOverlays: unknown[] = [];
 
     public constructor(options: MapCreateOptions) {
         this.dependencyLoaded = !!AmapMapProvider.AMap;
@@ -237,6 +238,82 @@ export class AmapMapInstance implements MapInstance {
 
         this.amapInstance.remove(this.amapCenterMarker);
         this.amapCenterMarker = null;
+    }
+
+    public setHeatmapRegions(regions: MapHeatmapRegion[], onClick?: (id: string) => void): void {
+        if (!this.amapInstance) {
+            return;
+        }
+
+        for (const overlay of this.amapHeatmapOverlays) {
+            this.amapInstance.remove(overlay);
+        }
+
+        const AMap = AmapMapProvider.AMap;
+        const overlays: unknown[] = [];
+        this.amapHeatmapOverlays = overlays;
+
+        for (const region of regions) {
+            const originalPoints = [...region.path, region.center].map(point => new AMap.LngLat(point.longitude, point.latitude));
+
+            new Promise<unknown[]>(resolve => {
+                AMap.convertFrom(originalPoints, 'gps', (status, result) => {
+                    if (result.info !== 'ok' || !result.locations) {
+                        logger.warn('amap geo position convert failed');
+                        resolve(originalPoints);
+                    } else {
+                        resolve(result.locations);
+                    }
+                });
+            }).then(points => {
+                if (overlays !== this.amapHeatmapOverlays) {
+                    return;
+                }
+
+                const polygon = new AMap.Polygon({
+                    path: points.slice(0, 4),
+                    strokeColor: region.color,
+                    strokeWeight: 1,
+                    fillColor: region.color,
+                    fillOpacity: 0.55
+                });
+
+                if (!region.label) {
+                    if (isFunction(onClick)) {
+                        polygon.on('click', () => onClick(region.id));
+                    }
+
+                    this.amapInstance.add([polygon]);
+                    overlays.push(polygon);
+                    return;
+                }
+
+                const labelContent = document.createElement('span');
+                labelContent.className = 'map-heatmap-label';
+                labelContent.textContent = region.label;
+                labelContent.style.color = region.labelColor;
+                labelContent.style.display = 'inline-block';
+                labelContent.style.whiteSpace = 'nowrap';
+                labelContent.style.fontFamily = '"Helvetica Neue", Arial, Helvetica, sans-serif';
+                labelContent.style.fontSize = '12px';
+                labelContent.style.lineHeight = '1.5';
+
+                const label = new AMap.Marker({
+                    content: labelContent,
+                    position: points[4],
+                    anchor: 'center',
+                    offset: new AMap.Pixel(0, 0)
+                });
+
+                if (isFunction(onClick)) {
+                    polygon.on('click', () => onClick(region.id));
+                    label.on('click', () => onClick(region.id));
+                }
+
+                this.amapInstance.add([polygon, label]);
+                overlays.push(polygon, label);
+            });
+        }
     }
 
     public zoomIn(): void {

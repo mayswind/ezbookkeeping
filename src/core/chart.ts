@@ -1,5 +1,6 @@
 import type { BigDecimal } from '@/core/numeral.ts';
 import type { ColorValue } from '@/core/color.ts';
+import type { Coordinate } from '@/core/coordinate.ts';
 
 export enum ChartValueType {
     Amount = 'amount',
@@ -45,4 +46,11 @@ export interface CalendarChartSourceDataItem {
     id: string;
     value: BigDecimal;
     hidden?: boolean;
+}
+
+export interface MapChartSourceDataItem {
+    id: string;
+    value: BigDecimal;
+    path: Coordinate[];
+    center: Coordinate;
 }

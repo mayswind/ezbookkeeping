@@ -1,5 +1,5 @@
 <template>
-    <v-card-text class="px-4 py-0">
+    <v-card-text class="d-flex flex-column flex-grow-0 px-4 py-0">
         <v-row>
             <v-col cols="12">
                 <div class="d-flex overflow-x-auto align-center gap-2 pt-2">
@@ -39,7 +39,7 @@
                         :menu-props="{ contentClass: 'select-menu-large' }"
                         :disabled="loading || disabled || !TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired"
                         :label="tt('Series')"
-                        :items="allTransactionExplorerDataDimensions"
+                        :items="allTransactionExplorerSeriesDimensions"
                         :model-value="TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired ? currentExploration.seriesDimension : TransactionExplorerDataDimension.None.value"
                         @update:model-value="currentExploration.seriesDimension = $event as TransactionExplorerDataDimensionType"
                         v-if="currentExploration.chartType !== TransactionExplorerChartType.Custom.value"
@@ -106,7 +106,7 @@
             </v-col>
         </v-row>
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-if="currentExploration.chartType === TransactionExplorerChartType.Pie.value || currentExploration.chartType === TransactionExplorerChartType.Donut.value || currentExploration.chartType === TransactionExplorerChartType.NightingaleRose.value">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-if="currentExploration.chartType === TransactionExplorerChartType.Pie.value || currentExploration.chartType === TransactionExplorerChartType.Donut.value || currentExploration.chartType === TransactionExplorerChartType.NightingaleRose.value">
         <pie-chart
             :items="[
                 { id: '1', name: '---', value: parseBigDecimal(60), color: '7c7c7f' },
@@ -127,11 +127,11 @@
             :show-percent="true"
             :enable-click-item="true"
             :default-currency="defaultCurrency"
-            v-else-if="!loading"
             @click="onClickPieChartItem"
+            v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Radar.value">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Radar.value">
         <radar-chart
             :items="[
                 {
@@ -160,7 +160,7 @@
             v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired && axisChartDisplayType">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired && axisChartDisplayType">
         <axis-chart
             :skeleton="true"
             :type="axisChartDisplayType"
@@ -194,7 +194,7 @@
             v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired && hierarchyChartDisplayType">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="TransactionExplorerChartType.valueOf(currentExploration.chartType)?.seriesDimensionRequired && hierarchyChartDisplayType">
         <hierarchy-chart
             :skeleton="true"
             :type="hierarchyChartDisplayType"
@@ -214,11 +214,11 @@
             :items="seriesDimensionTransactionExplorerData"
             :value-type="TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.valueType ?? ChartValueType.Number"
             :default-currency="defaultCurrency"
-            v-else-if="!loading"
             @click="onClickHierarchyChartItem"
+            v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Heatmap.value">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Heatmap.value">
         <heat-map-chart
             :skeleton="true"
             :all-category-names="[]"
@@ -238,11 +238,11 @@
             :value-type="TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.valueType ?? ChartValueType.Number"
             :value-type-name="tt(TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.name ?? 'Value')"
             :default-currency="defaultCurrency"
-            v-else-if="!loading"
             @click="onClickHeatmapChartItem"
+            v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.CalendarHeatmap.value">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.CalendarHeatmap.value">
         <calendar-heat-map-chart
             :skeleton="true"
             :items="[]"
@@ -257,11 +257,25 @@
             :value-type="TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.valueType ?? ChartValueType.Number"
             :value-type-name="tt(TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.name ?? 'Value')"
             :default-currency="defaultCurrency"
-            v-else-if="!loading"
             @click="onClickCalendarHeatmapChartItem"
+            v-else-if="!loading"
         />
     </v-card-text>
-    <v-card-text :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Custom.value">
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.MapHeatmap.value">
+        <map-heat-map-chart
+            :active="active"
+            :loading="loading"
+            :show-value="!loading"
+            :enable-click-item="!loading"
+            :zoom-level="explorersStore.mapZoomLevel"
+            :items="!loading ? mapDimensionTransactionExplorerData : []"
+            :value-type="TransactionExplorerValueMetric.valueOf(currentExploration.valueMetric)?.valueType ?? ChartValueType.Number"
+            :default-currency="defaultCurrency"
+            @zoom-change="explorersStore.mapZoomLevel = $event"
+            @click="onClickMapHeatmapChartItem"
+        />
+    </v-card-text>
+    <v-card-text class="d-flex flex-column flex-grow-1" :class="{ 'readonly': loading }" v-else-if="currentExploration.chartType === TransactionExplorerChartType.Custom.value">
         <custom-chart
             ref="customChart"
             :disabled="loading || disabled"
@@ -280,6 +294,7 @@ import AxisChart, { type AxisChartDisplayType } from '@/components/desktop/AxisC
 import RadarChart from '@/components/desktop/RadarChart.vue';
 import HierarchyChart, { type HierarchyChartDisplayType } from '@/components/desktop/HierarchyChart.vue';
 import HeatMapChart from '@/components/desktop/HeatMapChart.vue';
+import MapHeatMapChart from '@/components/desktop/MapHeatMapChart.vue';
 import CustomChart from '@/components/desktop/CustomChart.vue';
 import TransactionListDialog from '@/views/desktop/insights/dialogs/TransactionListDialog.vue';
 
@@ -306,7 +321,7 @@ import {
 } from '@/core/base.ts';
 import { type BigDecimal, NumeralSystem } from '@/core/numeral.ts';
 import { Month, WeekDay } from '@/core/datetime.ts';
-import { type AxisChartSourceDataItem, ChartValueType } from '@/core/chart.ts';
+import { type AxisChartSourceDataItem, type MapChartSourceDataItem, ChartValueType } from '@/core/chart.ts';
 import { ChartSortingType, ExportMermaidChartType } from '@/core/statistics.ts';
 import {
     TransactionExplorerDataDimensionType,
@@ -323,6 +338,7 @@ import type { InsightsExplorer } from '@/models/explorer.ts';
 import { isDefined, isString, isNumber, findNameByValue } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
 import { getCurrentDateTime } from '@/lib/datetime.ts';
+import { buildMapHeatmapRegionFromCoordinateGridKey } from '@/lib/coordinate.ts';
 import { sortStatisticsItems } from '@/lib/statistics.ts';
 
 type AxisChartType = InstanceType<typeof AxisChart>;
@@ -333,6 +349,7 @@ type CustomChartType = InstanceType<typeof CustomChart>;
 type TransactionListDialogType = InstanceType<typeof TransactionListDialog>;
 
 interface InsightsExplorerDataTableTabProps {
+    active?: boolean;
     loading?: boolean;
     disabled?: boolean;
 }
@@ -408,7 +425,25 @@ const transactionListDialog = useTemplateRef<TransactionListDialogType>('transac
 
 const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
 
-const allTransactionExplorerDataDimensions = computed<NameValue[]>(() => getAllTransactionExplorerDataDimensions());
+const allTransactionExplorerDataDimensions = computed<NameValue[]>(() => {
+    return getAllTransactionExplorerDataDimensions().filter(item => {
+        if (currentExploration.value.chartType === TransactionExplorerChartType.MapHeatmap.value) {
+            return item.value === TransactionExplorerDataDimension.GeoLocation.value;
+        } else {
+            return item.value !== TransactionExplorerDataDimension.GeoLocation.value;
+        }
+    })
+});
+const allTransactionExplorerSeriesDimensions = computed<NameValue[]>(() => {
+    if (currentExploration.value.chartType === TransactionExplorerChartType.MapHeatmap.value) {
+        return [{
+            value: TransactionExplorerDataDimension.None.value,
+            name: tt('None')
+        }];
+    }
+
+    return allTransactionExplorerDataDimensions.value;
+});
 const allTransactionExplorerValueMetrics = computed<NameValue[]>(() => getAllTransactionExplorerValueMetrics());
 const allTransactionExplorerChartTypes = computed<NameValue[]>(() => getAllTransactionExplorerChartTypes());
 const allTransactionExplorerChartSortingTypes = computed<TypeAndDisplayName[]>(() => getAllStatisticsSortingTypes(true));
@@ -461,6 +496,31 @@ const categoryDimensionTransactionExplorerData = computed<CategoryDimensionData[
     }
 
     sortStatisticsItems(result, currentExploration.value.chartSortingType);
+
+    return result;
+});
+
+const mapDimensionTransactionExplorerData = computed<MapChartSourceDataItem[]>(() => {
+    if (currentExploration.value.chartType !== TransactionExplorerChartType.MapHeatmap.value) {
+        return [];
+    }
+
+    const result: MapChartSourceDataItem[] = [];
+
+    for (const item of explorersStore.categoriedTransactionExplorerData) {
+        const region = buildMapHeatmapRegionFromCoordinateGridKey(item.categoryId);
+
+        if (!region) {
+            continue;
+        }
+
+        result.push({
+            id: item.categoryId,
+            value: item.data[0]?.value ?? BIG_DECIMAL_ZERO,
+            path: region.path,
+            center: region.center
+        });
+    }
 
     return result;
 });
@@ -957,6 +1017,8 @@ function updateChartType(chartTypeValue: TransactionExplorerChartTypeValue): voi
 
     if (isDefined(chartType?.fixedCategoryDimension)) {
         currentExploration.value.categoryDimension = chartType.fixedCategoryDimension;
+    } else if (!isDefined(chartType?.fixedCategoryDimension) && currentExploration.value.categoryDimension === TransactionExplorerDataDimension.GeoLocation.value) {
+        currentExploration.value.categoryDimension = TransactionExplorerDataDimension.CategoryDimensionDefault.value;
     }
 
     if (!chartType?.seriesDimensionRequired) {
@@ -1071,6 +1133,13 @@ function onClickCalendarHeatmapChartItem(date: string, displayDate: string): voi
     showClickedTransactionList({
         categoryId: date,
         title: displayDate
+    });
+}
+
+function onClickMapHeatmapChartItem(categoryId: string): void {
+    showClickedTransactionList({
+        title: tt('Geographic Location'),
+        categoryId: categoryId
     });
 }
 

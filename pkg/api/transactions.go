@@ -2642,6 +2642,20 @@ func (a *TransactionsApi) TransactionParseImportCustomFileDataHandler(c *core.We
 		return nil, errs.ErrExceedMaxUploadFileSize
 	}
 
+	user, err := a.users.GetUserById(c, uid)
+
+	if err != nil {
+		if !errs.IsCustomError(err) {
+			log.Errorf(c, "[transactions.TransactionParseImportCustomFileDataHandler] failed to get user, because %s", err.Error())
+		}
+
+		return nil, errs.ErrUserNotFound
+	}
+
+	if user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_IMPORT_TRANSACTION) {
+		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
+
 	importFile, err := importFiles[0].Open()
 
 	if err != nil {
@@ -2691,25 +2705,6 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 	}
 
 	fileType := fileTypes[0]
-
-	textualOptions := form.Value["options"]
-	textualOption := ""
-
-	if len(textualOptions) > 0 {
-		textualOption = textualOptions[0]
-	}
-
-	additionalOptions := converter.ParseImporterOptions(a.CurrentConfig(), textualOption)
-
-	if fileType == "ai_txt" || fileType == "ai_image" {
-		aiAdditionalPrompts := form.Value["aiPrompt"]
-		aiAdditionalPrompt := ""
-
-		if len(aiAdditionalPrompts) > 0 {
-			aiAdditionalPrompt = aiAdditionalPrompts[0]
-			additionalOptions = additionalOptions.WithAIAdditionalPrompt(aiAdditionalPrompt)
-		}
-	}
 
 	var dataImporter converter.TransactionDataImporter
 
@@ -2844,33 +2839,6 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 		return nil, errs.ErrExceedMaxUploadFileSize
 	}
 
-	if fileType == "ai_image" {
-		fileExtension := utils.GetFileNameExtension(importFiles[0].Filename)
-		contentType := utils.GetImageContentType(fileExtension)
-
-		if contentType == "" {
-			log.Warnf(c, "[transactions.TransactionParseImportFileHandler] the file extension \"%s\" of image in request is not supported for user \"uid:%d\"", fileExtension, uid)
-			return nil, errs.ErrImageTypeNotSupported
-		}
-
-		additionalOptions = additionalOptions.WithAIImageContentType(contentType)
-	}
-
-	importFile, err := importFiles[0].Open()
-
-	if err != nil {
-		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to get import file from request for user \"uid:%d\", because %s", uid, err.Error())
-		return nil, errs.ErrOperationFailed
-	}
-
-	defer importFile.Close()
-	fileData, err := io.ReadAll(importFile)
-
-	if err != nil {
-		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to read import file data for user \"uid:%d\", because %s", uid, err.Error())
-		return nil, errs.Or(err, errs.ErrOperationFailed)
-	}
-
 	user, err := a.users.GetUserById(c, uid)
 
 	if err != nil {
@@ -2891,6 +2859,52 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 
 	if fileType == "ai_image" && user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_CREATE_TRANSACTION_FROM_AI_IMAGE_RECOGNITION) {
 		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
+
+	textualOptions := form.Value["options"]
+	textualOption := ""
+
+	if len(textualOptions) > 0 {
+		textualOption = textualOptions[0]
+	}
+
+	additionalOptions := converter.ParseImporterOptions(a.CurrentConfig(), textualOption)
+
+	if fileType == "ai_txt" || fileType == "ai_image" {
+		aiAdditionalPrompts := form.Value["aiPrompt"]
+		aiAdditionalPrompt := ""
+
+		if len(aiAdditionalPrompts) > 0 {
+			aiAdditionalPrompt = aiAdditionalPrompts[0]
+			additionalOptions = additionalOptions.WithAIAdditionalPrompt(aiAdditionalPrompt)
+		}
+	}
+
+	if fileType == "ai_image" {
+		fileExtension := utils.GetFileNameExtension(importFiles[0].Filename)
+		contentType := utils.GetImageContentType(fileExtension)
+
+		if contentType == "" {
+			log.Warnf(c, "[transactions.TransactionParseImportFileHandler] the file extension \"%s\" of image in request is not supported for user \"uid:%d\"", fileExtension, user.Uid)
+			return nil, errs.ErrImageTypeNotSupported
+		}
+
+		additionalOptions = additionalOptions.WithAIImageContentType(contentType)
+	}
+
+	importFile, err := importFiles[0].Open()
+
+	if err != nil {
+		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to get import file from request for user \"uid:%d\", because %s", user.Uid, err.Error())
+		return nil, errs.ErrOperationFailed
+	}
+
+	defer importFile.Close()
+	fileData, err := io.ReadAll(importFile)
+
+	if err != nil {
+		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to read import file data for user \"uid:%d\", because %s", user.Uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
 	accounts, err := a.accounts.GetAllAccountsByUid(c, user.Uid)

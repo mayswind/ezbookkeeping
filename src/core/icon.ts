@@ -1,4 +1,4 @@
-export type LineAwesomeIconClassName = string;
+export type LineAwesomeIconSvg = string;
 
 export type AccountIconItemType = 'account' | 'user-custom';
 export type CategoryIconItemType = 'category' | 'user-custom';
@@ -10,12 +10,12 @@ export enum IconType {
 }
 
 export interface SystemIconInfo extends Record<string, unknown> {
-    readonly icon: LineAwesomeIconClassName;
+    readonly icon: LineAwesomeIconSvg;
 }
 
 export interface SystemIconInfoWithId extends SystemIconInfo {
     readonly id: string;
-    readonly icon: LineAwesomeIconClassName;
+    readonly icon: LineAwesomeIconSvg;
 }
 
 export interface UserCustomIconInfo extends Record<string, unknown> {

@@ -18,8 +18,9 @@
     margin-bottom: calc(var(--f7-typography-margin) / 2);
 }
 
-i.icon.la, i.icon.las, i.icon.lab {
+i.icon.item-icon {
     font-size: var(--ebk-icon-font-size);
+    line-height: 1;
 }
 
 .f7-icons, .framework7-icons {
@@ -471,7 +472,7 @@ html[dir="rtl"] .badge.right-bottom-icon {
     right: 50%;
 }
 
-html[dir="rtl"] .icon.las .badge.right-bottom-icon {
+html[dir="rtl"] .icon.item-icon .badge.right-bottom-icon {
     right: 100%;
     margin-inline-start: -14px;
 }

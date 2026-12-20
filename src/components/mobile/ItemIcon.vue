@@ -3,7 +3,8 @@
         <img class="item-img-icon" :src="customIconUrl" />
         <slot></slot>
     </div>
-    <f7-icon :f7="f7IconValue" :icon="icon" :style="style" v-else-if="!customIconUrl">
+    <f7-icon :f7="f7IconValue" :class="{ 'item-icon': !!icon }" :style="style" v-else-if="!customIconUrl">
+        <span class="item-icon-svg" v-html="icon" v-if="icon"></span>
         <slot></slot>
     </f7-icon>
 </template>
@@ -37,6 +38,10 @@ const icon = computed<string>(() => {
 </script>
 
 <style>
+.item-icon-svg {
+    display: flex;
+}
+
 .item-img-icon,
 .item-img-icon-container {
     display: inline-flex;

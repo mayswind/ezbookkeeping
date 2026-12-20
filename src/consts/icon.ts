@@ -77,6 +77,9 @@ import {
     lasGem,
     lasRing,
     lasSprayCan,
+    lasPerfume,
+    lasLipstick,
+    lasNailPolish,
     lasCut,
     lasStore,
     lasStoreAlt,
@@ -109,6 +112,7 @@ import {
     lasShuttleVan,
     lasTruck,
     lasTractor,
+    lasTrailer,
     lasChargingStation,
     lasGasPump,
     lasOilCan,
@@ -265,6 +269,7 @@ import {
     labXbox,
     labSteam,
     labYoutube,
+    labTiktok,
     labSpotify,
     labItunes,
     labEvernote,
@@ -532,6 +537,15 @@ export const ALL_CATEGORY_ICONS: Record<string, SystemIconInfo> = {
     '180': {
         icon: toSvgString(lasSprayCan)
     },
+    '181': {
+        icon: toSvgString(lasPerfume)
+    },
+    '182': {
+        icon: toSvgString(lasLipstick)
+    },
+    '183': {
+        icon: toSvgString(lasNailPolish)
+    },
     '190': {
         icon: toSvgString(lasCut)
     },
@@ -632,6 +646,9 @@ export const ALL_CATEGORY_ICONS: Record<string, SystemIconInfo> = {
     },
     '333': {
         icon: toSvgString(lasTractor)
+    },
+    '334': {
+        icon: toSvgString(lasTrailer)
     },
     '340': {
         icon: toSvgString(lasChargingStation)
@@ -1146,6 +1163,9 @@ export const ALL_CATEGORY_ICONS: Record<string, SystemIconInfo> = {
     },
     '7200': {
         icon: toSvgString(labYoutube)
+    },
+    '7201': {
+        icon: toSvgString(labTiktok)
     },
     '7300': {
         icon: toSvgString(labSpotify)

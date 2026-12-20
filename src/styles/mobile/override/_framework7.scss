@@ -146,6 +146,15 @@ html[dir="rtl"] :not(.no-chevron) {
     background-color: inherit;
 }
 
+.ios .sheet-modal {
+    > .toolbar:not(.toolbar-bottom) {
+        .segmented-strong {
+            backdrop-filter: saturate(180%) blur(16px);
+            box-shadow: var(--f7-glass-shadow);
+        }
+    }
+}
+
 .toolbar.toolbar-bottom .toolbar-inner {
     padding-bottom: 0 !important;
     gap: 2px;

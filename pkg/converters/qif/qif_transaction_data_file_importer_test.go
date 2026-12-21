@@ -613,3 +613,29 @@ func TestQIFTransactionDataFileParseImportedData_MissingRequiredFields(t *testin
 			"^\n"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
 	assert.EqualError(t, err, errs.ErrAmountInvalid.Message)
 }
+
+func TestQIFTransactionDataFileParseImportedData_CommaDecimalAmount(t *testing.T) {
+	importer := QifYearMonthDayTransactionDataImporter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "EUR",
+	}
+
+	allNewTransactions, _, _, _, _, _, err := importer.ParseImportedData(context, user, []byte(
+		"!Type:Bank\n"+
+			"D2024-09-01\n"+
+			"T-12,50\n"+
+			"LTest Category\n"+
+			"^\n"+
+			"D2024-09-02\n"+
+			"T1.234,56\n"+
+			"LTest Category2\n"+
+			"^\n"), time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+
+	assert.Nil(t, err)
+	assert.Equal(t, 2, len(allNewTransactions))
+	assert.Equal(t, int64(1250), allNewTransactions[0].Amount)
+	assert.Equal(t, int64(123456), allNewTransactions[1].Amount)
+}

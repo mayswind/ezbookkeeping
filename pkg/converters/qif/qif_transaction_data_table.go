@@ -145,7 +145,7 @@ func (t *qifTransactionDataRowIterator) parseTransaction(ctx core.Context, user 
 		return nil, errs.NewImportError(errs.ErrAmountInvalid, t.CurrentRowId())
 	}
 
-	amount, err := utils.ParseAmount(strings.ReplaceAll(qifTransaction.Amount, ",", "")) // trim thousands separator
+	amount, err := utils.ParseAmount(normalizeQifAmount(qifTransaction.Amount))
 
 	if err != nil {
 		return nil, errs.NewImportError(errs.ErrAmountInvalid, t.CurrentRowId(), qifTransaction.Amount)
@@ -263,4 +263,32 @@ func createNewQifTransactionDataTable(dateFormatType qifDateFormatType, qifData 
 		dateFormatType: dateFormatType,
 		allData:        allData,
 	}, nil
+}
+
+// normalizeQifAmount converts a QIF amount to a plain decimal string. QIF writers use "1,234.56" but also the
+// comma-decimal form ("12,50", "1.234,56"), so stripping every comma would turn 12,50 into 1250.
+func normalizeQifAmount(amount string) string {
+	lastComma := strings.LastIndex(amount, ",")
+
+	if lastComma < 0 {
+		return amount
+	}
+
+	lastDot := strings.LastIndex(amount, ".")
+
+	if lastDot > lastComma {
+		return strings.ReplaceAll(amount, ",", "")
+	}
+
+	// A single comma followed by one or two digits cannot be a thousands group
+	// ("1,234" stays ambiguous and keeps being read as a thousands separator)
+	fractionLength := len(amount) - lastComma - 1
+	isDecimalComma := lastDot > -1 || (strings.Count(amount, ",") == 1 && fractionLength >= 1 && fractionLength <= 2)
+
+	if !isDecimalComma {
+		return strings.ReplaceAll(amount, ",", "")
+	}
+
+	integerPart := strings.NewReplacer(".", "", ",", "").Replace(amount[:lastComma])
+	return integerPart + "." + amount[lastComma+1:]
 }

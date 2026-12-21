@@ -340,6 +340,7 @@ import { BIG_DECIMAL_ZERO, parseBigDecimal } from '@/lib/numeral.ts';
 import { getCurrentDateTime } from '@/lib/datetime.ts';
 import { buildMapHeatmapRegionFromCoordinateGridKey } from '@/lib/coordinate.ts';
 import { sortStatisticsItems } from '@/lib/statistics.ts';
+import { getMapProvider } from '@/lib/server_settings.ts';
 
 type AxisChartType = InstanceType<typeof AxisChart>;
 type RadarChartType = InstanceType<typeof RadarChart>;
@@ -425,6 +426,13 @@ const transactionListDialog = useTemplateRef<TransactionListDialogType>('transac
 
 const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
 
+const allTransactionExplorerChartTypes = computed<NameValue[]>(() => {
+    if (getMapProvider() || currentExploration.value.chartType === TransactionExplorerChartType.MapHeatmap.value) {
+        return getAllTransactionExplorerChartTypes();
+    } else {
+        return getAllTransactionExplorerChartTypes().filter(item => item.value !== TransactionExplorerChartType.MapHeatmap.value);
+    }
+});
 const allTransactionExplorerDataDimensions = computed<NameValue[]>(() => {
     return getAllTransactionExplorerDataDimensions().filter(item => {
         if (currentExploration.value.chartType === TransactionExplorerChartType.MapHeatmap.value) {
@@ -445,7 +453,6 @@ const allTransactionExplorerSeriesDimensions = computed<NameValue[]>(() => {
     return allTransactionExplorerDataDimensions.value;
 });
 const allTransactionExplorerValueMetrics = computed<NameValue[]>(() => getAllTransactionExplorerValueMetrics());
-const allTransactionExplorerChartTypes = computed<NameValue[]>(() => getAllTransactionExplorerChartTypes());
 const allTransactionExplorerChartSortingTypes = computed<TypeAndDisplayName[]>(() => getAllStatisticsSortingTypes(true));
 const allTransactionExplorerCustomChartDisplayLayouts = computed<TypeAndDisplayName[]>(() => getAllTransactionExplorerCustomChartDisplayLayouts());
 const currentTransactionExplorerCategoryDimensionName = computed<string>(() => findNameByValue(allTransactionExplorerDataDimensions.value, currentExploration.value.categoryDimension) ?? tt('Unknown'));

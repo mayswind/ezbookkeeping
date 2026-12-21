@@ -175,6 +175,7 @@ type TransactionCreateRequest struct {
 	TagIds               []string                       `json:"tagIds"`
 	PictureIds           []string                       `json:"pictureIds"`
 	Comment              string                         `json:"comment" binding:"max=255"`
+	Notes                string                         `json:"notes"`
 	GeoLocation          *TransactionGeoLocationRequest `json:"geoLocation" binding:"omitempty"`
 	ClientSessionId      string                         `json:"clientSessionId"`
 }
@@ -194,6 +195,7 @@ type TransactionModifyRequest struct {
 	TagIds               []string                       `json:"tagIds"`
 	PictureIds           []string                       `json:"pictureIds"`
 	Comment              string                         `json:"comment" binding:"max=255"`
+	Notes                string                         `json:"notes"`
 	GeoLocation          *TransactionGeoLocationRequest `json:"geoLocation" binding:"omitempty"`
 }
 
@@ -358,6 +360,7 @@ type TransactionAmountsRequestItem struct {
 type TransactionGetRequest struct {
 	Id           int64 `form:"id,string" binding:"required,min=1"`
 	WithPictures bool  `form:"with_pictures"`
+	WithNotes    bool  `form:"with_notes"`
 	TrimAccount  bool  `form:"trim_account"`
 	TrimCategory bool  `form:"trim_category"`
 	TrimTag      bool  `form:"trim_tag"`
@@ -442,6 +445,7 @@ type TransactionInfoResponse struct {
 	Tags                 []*TransactionTagInfoResponse            `json:"tags,omitempty"`
 	Pictures             TransactionPictureInfoBasicResponseSlice `json:"pictures,omitempty"`
 	Comment              string                                   `json:"comment"`
+	Notes                *string                                  `json:"notes,omitempty"`
 	GeoLocation          *TransactionGeoLocationResponse          `json:"geoLocation,omitempty"`
 	Editable             bool                                     `json:"editable"`
 }

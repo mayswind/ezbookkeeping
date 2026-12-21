@@ -439,6 +439,13 @@
                 v-textarea-auto-size
                 v-model:value="transaction.comment"
             ></f7-list-input>
+
+            <f7-list-item
+                link="#"
+                :title="tt('Notes')"
+                @click="showTransactionNotesPopup = true"
+                v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && transaction.notes"
+            />
         </f7-list>
 
         <f7-actions close-by-outside-click close-on-escape :opened="showGeoLocationActionSheet" @actions:closed="showGeoLocationActionSheet = false">
@@ -469,8 +476,9 @@
                 <f7-actions-button v-if="transaction.hideAmount" @click="transaction.hideAmount = false">{{ tt('Show Amount') }}</f7-actions-button>
                 <f7-actions-button v-if="!transaction.hideAmount" @click="transaction.hideAmount = true">{{ tt('Hide Amount') }}</f7-actions-button>
             </f7-actions-group>
-            <f7-actions-group v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && (mode === TransactionEditPageMode.Add || mode === TransactionEditPageMode.Edit) && isTransactionPicturesEnabled() && !showTransactionPictures">
+            <f7-actions-group v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && (mode === TransactionEditPageMode.Add || mode === TransactionEditPageMode.Edit) && ((isTransactionPicturesEnabled() && !showTransactionPictures) || !transaction.notes)">
                 <f7-actions-button @click="showTransactionPictures = true">{{ tt('Add Picture') }}</f7-actions-button>
+                <f7-actions-button @click="showTransactionNotesPopup = true">{{ tt('Add Notes') }}</f7-actions-button>
             </f7-actions-group>
             <f7-actions-group v-if="pageTypeAndMode?.type === TransactionEditPageType.Transaction && mode === TransactionEditPageMode.View && transaction.type !== TransactionType.ModifyBalance">
                 <f7-actions-button @click="duplicate(false, false)">{{ tt('Duplicate') }}</f7-actions-button>
@@ -510,6 +518,31 @@
                               @click="save(AfterSaveAction.StayWithCurrentTransaction)"></f7-list-item>
             </f7-list>
         </f7-popover>
+
+        <f7-popup push swipe-to-close swipe-handler=".navbar" :opened="showTransactionNotesPopup" @popup:closed="showTransactionNotesPopup = false">
+            <f7-page class="transaction-notes-page">
+                <f7-navbar>
+                    <f7-nav-left v-if="mode === TransactionEditPageMode.View">
+                        <f7-link popup-close icon-f7="xmark" :aria-label="tt('Close')"></f7-link>
+                    </f7-nav-left>
+
+                    <f7-nav-title :title="tt('Notes')"></f7-nav-title>
+
+                    <f7-nav-right v-if="mode !== TransactionEditPageMode.View">
+                        <f7-link popup-close>{{ tt('Done') }}</f7-link>
+                    </f7-nav-right>
+                </f7-navbar>
+                <f7-list class="no-margin" strong outline>
+                    <f7-list-input
+                        type="textarea"
+                        autocomplete="off"
+                        :readonly="mode === TransactionEditPageMode.View"
+                        :placeholder="mode !== TransactionEditPageMode.View ? tt('Your transaction notes (optional)') : ''"
+                        v-model:value="transaction.notes"
+                    ></f7-list-input>
+                </f7-list>
+            </f7-page>
+        </f7-popup>
 
         <a-i-text-recognition-sheet :initial-text="pastedText" v-model:show="showAITextRecognitionSheet" @text:confirm="recognizeText" />
         <f7-photo-browser ref="pictureBrowser" type="popup" navbar-of-text="/"
@@ -693,6 +726,7 @@ const showTransactionTagSheet = ref<boolean>(false);
 const showTransactionPictures = ref<boolean>(pageTypeAndMode?.type === TransactionEditPageType.Transaction
     && (pageTypeAndMode?.mode === TransactionEditPageMode.Add || pageTypeAndMode?.mode === TransactionEditPageMode.Edit)
     && settingsStore.appSettings.alwaysShowTransactionPicturesInMobileTransactionEditPage);
+const showTransactionNotesPopup = ref<boolean>(false);
 const showAITextRecognitionSheet = ref<boolean>(false);
 
 const quickSaveButtonStyleType = computed<number>(() => settingsStore.appSettings.quickSaveButtonStyleInMobileTransactionListPage);
@@ -1592,5 +1626,35 @@ init();
     height: calc(var(--ebk-transaction-picture-size) - 4px);
     border: 2px dashed #ccc;
     border-radius: 8px;
+}
+
+.transaction-notes-page {
+    .page-content {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .list {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .list ul,
+    .list li,
+    .item-content,
+    .item-inner {
+        height: 100%;
+    }
+
+    .item-input-wrap {
+        flex: 1;
+        min-height: 0;
+    }
+
+    textarea {
+        height: 100%;
+        resize: none;
+    }
 }
 </style>

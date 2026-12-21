@@ -96,6 +96,9 @@
                         <v-tab value="pictures" :disabled="mode !== TransactionEditPageMode.Add && mode !== TransactionEditPageMode.Edit && (!transaction.pictures || !transaction.pictures.length)" v-if="type === TransactionEditPageType.Transaction && isTransactionPicturesEnabled()">
                             <span>{{ tt('Pictures') }}</span>
                         </v-tab>
+                        <v-tab value="notes" v-if="type === TransactionEditPageType.Transaction">
+                            <span>{{ tt('Notes') }}</span>
+                        </v-tab>
                     </v-tabs>
                 </div>
             </template>
@@ -418,6 +421,18 @@
                                 </v-avatar>
                             </v-col>
                         </v-row>
+                    </v-window-item>
+                    <v-window-item value="notes" v-if="type === TransactionEditPageType.Transaction">
+                        <v-textarea
+                            class="transaction-notes my-4"
+                            type="text"
+                            autocomplete="off"
+                            persistent-placeholder
+                            :readonly="mode === TransactionEditPageMode.View"
+                            :disabled="loading || submitting || recognizing"
+                            :label="tt('Notes')"
+                            :placeholder="tt('Your transaction notes (optional)')"
+                            v-model="transaction.notes" />
                     </v-window-item>
                 </v-window>
             </template>
@@ -1311,7 +1326,15 @@ defineExpose({
 }
 
 .transaction-edit-map-view {
-    height: 289px;
+    height: 330px;
+}
+
+.transaction-notes {
+    height: 298px;
+}
+
+.transaction-pictures {
+    min-height: 330px;
 }
 
 @media (min-height: 620px) {
@@ -1319,16 +1342,24 @@ defineExpose({
         height: 415px;
     }
 
+    .transaction-notes {
+        height: 383px;
+    }
+
     @media (min-width: 960px) {
         .transaction-pictures {
-            min-height: 416px;
+            min-height: 415px;
         }
     }
 }
 
 @media (min-height: 700px) {
     .transaction-edit-map-view {
-        height: 513px;
+        height: 514px;
+    }
+
+    .transaction-notes {
+        height: 482px;
     }
 
     @media (min-width: 960px) {

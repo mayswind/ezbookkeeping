@@ -210,6 +210,7 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
         transaction.setPictures(TransactionPicture.ofMulti(transaction2.pictures || []));
 
         transaction.comment = transaction2.comment;
+        transaction.notes = transaction2.notes;
 
         if (setContextData) {
             transaction.setGeoLocation(transaction2.geoLocation);

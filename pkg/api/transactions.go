@@ -37,6 +37,7 @@ type TransactionsApi struct {
 	transactionCategories *services.TransactionCategoryService
 	transactionTags       *services.TransactionTagService
 	transactionPictures   *services.TransactionPictureService
+	transactionNotes      *services.TransactionNotesService
 	accounts              *services.AccountService
 	tokens                *services.TokenService
 	users                 *services.UserService
@@ -58,6 +59,7 @@ var (
 		transactionCategories: services.TransactionCategories,
 		transactionTags:       services.TransactionTags,
 		transactionPictures:   services.TransactionPictures,
+		transactionNotes:      services.TransactionNotes,
 		accounts:              services.Accounts,
 		tokens:                services.Tokens,
 		users:                 services.Users,
@@ -1178,7 +1180,7 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 	allTransactionTagIds, err := a.transactionTags.GetAllTagIdsOfTransactions(c, uid, []int64{transaction.TransactionId})
 
 	if err != nil {
-		log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transactions tag ids for user \"uid:%d\", because %s", uid, err.Error())
+		log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction tag ids for user \"uid:%d\", because %s", uid, err.Error())
 		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
@@ -1190,7 +1192,7 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 		category, err = a.transactionCategories.GetCategoryByCategoryId(c, uid, transaction.CategoryId)
 
 		if err != nil {
-			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transactions category for user \"uid:%d\", because %s", uid, err.Error())
+			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction category for user \"uid:%d\", because %s", uid, err.Error())
 			return nil, errs.Or(err, errs.ErrOperationFailed)
 		}
 	}
@@ -1199,7 +1201,7 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 		tagMap, err = a.transactionTags.GetTagsByTagIds(c, uid, utils.ToUniqueInt64Slice(a.transactionTags.GetTransactionTagIds(allTransactionTagIds)))
 
 		if err != nil {
-			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transactions tags for user \"uid:%d\", because %s", uid, err.Error())
+			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction tags for user \"uid:%d\", because %s", uid, err.Error())
 			return nil, errs.Or(err, errs.ErrOperationFailed)
 		}
 	}
@@ -1208,7 +1210,18 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 		pictureInfos, err = a.transactionPictures.GetPictureInfosByTransactionId(c, uid, transaction.TransactionId)
 
 		if err != nil {
-			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transactions pictures for user \"uid:%d\", because %s", uid, err.Error())
+			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction pictures for user \"uid:%d\", because %s", uid, err.Error())
+			return nil, errs.Or(err, errs.ErrOperationFailed)
+		}
+	}
+
+	var notes *models.TransactionNotes
+
+	if transactionGetReq.WithNotes {
+		notes, err = a.transactionNotes.GetTransactionNotes(c, uid, transaction.TransactionId)
+
+		if err != nil {
+			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction notes for transaction \"id:%d\" of user \"uid:%d\", because %s", transaction.TransactionId, uid, err.Error())
 			return nil, errs.Or(err, errs.ErrOperationFailed)
 		}
 	}
@@ -1253,6 +1266,11 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 		transactionResp.Pictures = a.GetTransactionPictureInfoResponseList(pictureInfos, pictureToken)
 	}
 
+	if transactionGetReq.WithNotes && notes != nil {
+		notesContent := string(notes.Content)
+		transactionResp.Notes = &notesContent
+	}
+
 	return transactionResp, nil
 }
 
@@ -1293,6 +1311,10 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 
 	if len(pictureIds) > models.MaximumPicturesCountOfTransaction {
 		return nil, errs.ErrTransactionHasTooManyPictures
+	}
+
+	if len(transactionCreateReq.Notes) > models.MaxTransactionNotesSize {
+		return nil, errs.ErrTransactionNotesTooLong
 	}
 
 	if transactionCreateReq.Type < models.TRANSACTION_TYPE_MODIFY_BALANCE || transactionCreateReq.Type > models.TRANSACTION_TYPE_TRANSFER {
@@ -1395,7 +1417,7 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 		}
 	}
 
-	err = a.transactions.CreateTransaction(c, transaction, tagIds, pictureIds)
+	err = a.transactions.CreateTransaction(c, transaction, tagIds, pictureIds, &transactionCreateReq.Notes)
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionCreateHandler] failed to create transaction \"id:%d\" for user \"uid:%d\", because %s", transaction.TransactionId, uid, err.Error())
@@ -1406,6 +1428,7 @@ func (a *TransactionsApi) TransactionCreateHandler(c *core.WebContext) (any, *er
 
 	a.SetSubmissionRemarkIfEnable(duplicatechecker.DUPLICATE_CHECKER_TYPE_NEW_TRANSACTION, uid, transactionCreateReq.ClientSessionId, utils.Int64ToString(transaction.TransactionId))
 	transactionResp := transaction.ToTransactionInfoResponse(tagIds, transactionEditable)
+	transactionResp.Notes = &transactionCreateReq.Notes
 
 	if len(pictureInfos) > 0 {
 		pictureToken, err := a.GetTransactionPictureToken(c, uid)
@@ -1458,6 +1481,10 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 
 	if len(pictureIds) > models.MaximumPicturesCountOfTransaction {
 		return nil, errs.ErrTransactionHasTooManyPictures
+	}
+
+	if len(transactionModifyReq.Notes) > models.MaxTransactionNotesSize {
+		return nil, errs.ErrTransactionNotesTooLong
 	}
 
 	uid := c.GetCurrentUid()
@@ -1527,6 +1554,13 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 
 	transactionPictureIds := a.transactionPictures.GetTransactionPictureIds(transactionPictureInfos)
 
+	oldNotes, err := a.transactionNotes.GetTransactionNotes(c, uid, transaction.TransactionId)
+
+	if err != nil {
+		log.Errorf(c, "[transactions.TransactionModifyHandler] failed to get transaction notes for user \"uid:%d\", because %s", uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
 	newTransaction := &models.Transaction{
 		TransactionId:     transaction.TransactionId,
 		Uid:               uid,
@@ -1563,7 +1597,8 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 		newTransaction.GeoLongitude == transaction.GeoLongitude &&
 		newTransaction.GeoLatitude == transaction.GeoLatitude &&
 		utils.Int64SliceEquals(tagIds, transactionTagIds) &&
-		utils.Int64SliceEquals(pictureIds, transactionPictureIds) {
+		utils.Int64SliceEquals(pictureIds, transactionPictureIds) &&
+		((oldNotes == nil && transactionModifyReq.Notes == "") || (oldNotes != nil && string(oldNotes.Content) == transactionModifyReq.Notes)) {
 		return nil, errs.ErrNothingWillBeUpdated
 	}
 
@@ -1628,7 +1663,7 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 		}
 	}
 
-	err = a.transactions.ModifyTransaction(c, newTransaction, changeToTransfer, len(transactionTagIds), addTransactionTagIds, removeTransactionTagIds, addTransactionPictureIds, removeTransactionPictureIds)
+	err = a.transactions.ModifyTransaction(c, newTransaction, changeToTransfer, len(transactionTagIds), addTransactionTagIds, removeTransactionTagIds, addTransactionPictureIds, removeTransactionPictureIds, &transactionModifyReq.Notes)
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionModifyHandler] failed to update transaction \"id:%d\" for user \"uid:%d\", because %s", transactionModifyReq.Id, uid, err.Error())
@@ -1638,6 +1673,7 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 	log.Infof(c, "[transactions.TransactionModifyHandler] user \"uid:%d\" has updated transaction \"id:%d\" successfully", uid, transactionModifyReq.Id)
 
 	newTransactionResp := newTransaction.ToTransactionInfoResponse(tagIds, transactionEditable)
+	newTransactionResp.Notes = &transactionModifyReq.Notes
 
 	if len(newPictureInfos) > 0 {
 		pictureToken, err := a.GetTransactionPictureToken(c, uid)
@@ -2016,7 +2052,7 @@ func (a *TransactionsApi) TransactionBatchUpdateAccountsHandler(c *core.WebConte
 			continue
 		}
 
-		err = a.transactions.ModifyTransaction(c, transaction, false, 0, nil, nil, nil, nil)
+		err = a.transactions.ModifyTransaction(c, transaction, false, 0, nil, nil, nil, nil, nil)
 
 		if err != nil {
 			log.Errorf(c, "[transactions.TransactionBatchUpdateAccountsHandler] failed to update transaction \"id:%d\" for user \"uid:%d\", because %s", transaction.TransactionId, uid, err.Error())
@@ -2642,6 +2678,20 @@ func (a *TransactionsApi) TransactionParseImportCustomFileDataHandler(c *core.We
 		return nil, errs.ErrExceedMaxUploadFileSize
 	}
 
+	user, err := a.users.GetUserById(c, uid)
+
+	if err != nil {
+		if !errs.IsCustomError(err) {
+			log.Errorf(c, "[transactions.TransactionParseImportCustomFileDataHandler] failed to get user, because %s", err.Error())
+		}
+
+		return nil, errs.ErrUserNotFound
+	}
+
+	if user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_IMPORT_TRANSACTION) {
+		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
+
 	importFile, err := importFiles[0].Open()
 
 	if err != nil {
@@ -2691,25 +2741,6 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 	}
 
 	fileType := fileTypes[0]
-
-	textualOptions := form.Value["options"]
-	textualOption := ""
-
-	if len(textualOptions) > 0 {
-		textualOption = textualOptions[0]
-	}
-
-	additionalOptions := converter.ParseImporterOptions(a.CurrentConfig(), textualOption)
-
-	if fileType == "ai_txt" || fileType == "ai_image" {
-		aiAdditionalPrompts := form.Value["aiPrompt"]
-		aiAdditionalPrompt := ""
-
-		if len(aiAdditionalPrompts) > 0 {
-			aiAdditionalPrompt = aiAdditionalPrompts[0]
-			additionalOptions = additionalOptions.WithAIAdditionalPrompt(aiAdditionalPrompt)
-		}
-	}
 
 	var dataImporter converter.TransactionDataImporter
 
@@ -2844,33 +2875,6 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 		return nil, errs.ErrExceedMaxUploadFileSize
 	}
 
-	if fileType == "ai_image" {
-		fileExtension := utils.GetFileNameExtension(importFiles[0].Filename)
-		contentType := utils.GetImageContentType(fileExtension)
-
-		if contentType == "" {
-			log.Warnf(c, "[transactions.TransactionParseImportFileHandler] the file extension \"%s\" of image in request is not supported for user \"uid:%d\"", fileExtension, uid)
-			return nil, errs.ErrImageTypeNotSupported
-		}
-
-		additionalOptions = additionalOptions.WithAIImageContentType(contentType)
-	}
-
-	importFile, err := importFiles[0].Open()
-
-	if err != nil {
-		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to get import file from request for user \"uid:%d\", because %s", uid, err.Error())
-		return nil, errs.ErrOperationFailed
-	}
-
-	defer importFile.Close()
-	fileData, err := io.ReadAll(importFile)
-
-	if err != nil {
-		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to read import file data for user \"uid:%d\", because %s", uid, err.Error())
-		return nil, errs.Or(err, errs.ErrOperationFailed)
-	}
-
 	user, err := a.users.GetUserById(c, uid)
 
 	if err != nil {
@@ -2891,6 +2895,52 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 
 	if fileType == "ai_image" && user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_CREATE_TRANSACTION_FROM_AI_IMAGE_RECOGNITION) {
 		return nil, errs.ErrNotPermittedToPerformThisAction
+	}
+
+	textualOptions := form.Value["options"]
+	textualOption := ""
+
+	if len(textualOptions) > 0 {
+		textualOption = textualOptions[0]
+	}
+
+	additionalOptions := converter.ParseImporterOptions(a.CurrentConfig(), textualOption)
+
+	if fileType == "ai_txt" || fileType == "ai_image" {
+		aiAdditionalPrompts := form.Value["aiPrompt"]
+		aiAdditionalPrompt := ""
+
+		if len(aiAdditionalPrompts) > 0 {
+			aiAdditionalPrompt = aiAdditionalPrompts[0]
+			additionalOptions = additionalOptions.WithAIAdditionalPrompt(aiAdditionalPrompt)
+		}
+	}
+
+	if fileType == "ai_image" {
+		fileExtension := utils.GetFileNameExtension(importFiles[0].Filename)
+		contentType := utils.GetImageContentType(fileExtension)
+
+		if contentType == "" {
+			log.Warnf(c, "[transactions.TransactionParseImportFileHandler] the file extension \"%s\" of image in request is not supported for user \"uid:%d\"", fileExtension, user.Uid)
+			return nil, errs.ErrImageTypeNotSupported
+		}
+
+		additionalOptions = additionalOptions.WithAIImageContentType(contentType)
+	}
+
+	importFile, err := importFiles[0].Open()
+
+	if err != nil {
+		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to get import file from request for user \"uid:%d\", because %s", user.Uid, err.Error())
+		return nil, errs.ErrOperationFailed
+	}
+
+	defer importFile.Close()
+	fileData, err := io.ReadAll(importFile)
+
+	if err != nil {
+		log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to read import file data for user \"uid:%d\", because %s", user.Uid, err.Error())
+		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
 	accounts, err := a.accounts.GetAllAccountsByUid(c, user.Uid)
@@ -3080,7 +3130,7 @@ func (a *TransactionsApi) TransactionImportHandler(c *core.WebContext) (any, *er
 	}
 
 	for i := 0; i < len(newTransactions); i++ {
-		err = a.transactions.CreateTransaction(c, newTransactions[i], newTransactionTagIdsMap[i], nil)
+		err = a.transactions.CreateTransaction(c, newTransactions[i], newTransactionTagIdsMap[i], nil, nil)
 
 		if err != nil {
 			result.Finished = true

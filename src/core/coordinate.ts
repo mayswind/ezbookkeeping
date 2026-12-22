@@ -6,6 +6,12 @@ export interface Coordinate {
     longitude: number;
 }
 
+export interface CoordinateRegion {
+    readonly id: string;
+    readonly path: Coordinate[];
+    readonly center: Coordinate;
+}
+
 export enum CoordinateDisplayOrder {
     LatitudeLongitude = 0,
     LongitudeLatitude = 1

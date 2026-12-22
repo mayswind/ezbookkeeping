@@ -2,9 +2,9 @@ import { ref, computed } from 'vue';
 
 import { useI18n } from '@/locales/helpers.ts';
 
-import { NumeralSystem } from '@/core/numeral.ts';
+import { NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
 
-import { removeAll } from '@/lib/common.ts';
+import { isString, replaceAll, removeAll } from '@/lib/common.ts';
 import logger from '@/lib/logger.ts';
 
 export interface CommonNumberInputProps {
@@ -54,15 +54,20 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
             return;
         }
 
-        const digitGroupingSymbol = getCurrentDigitGroupingSymbol();
-        const decimalSeparator = getCurrentDecimalSeparator();
+        const digitGroupingSymbolType: DigitGroupingSymbol = getCurrentDigitGroupingSymbol();
+        const digitGroupingSymbol: string = digitGroupingSymbolType.symbol;
+        const alternateDigitGroupingSymbol: string | undefined = digitGroupingSymbolType.alternate?.symbol;
 
-        if (!NumeralSystem.WesternArabicNumerals.isDigit(e.key) && !numeralSystem.value.isDigit(e.key) && e.key !== '-' && e.key !== decimalSeparator) {
+        const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+        const decimalSeparatorSymbol: string = decimalSeparator.symbol;
+        const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
+
+        if (!NumeralSystem.WesternArabicNumerals.isDigit(e.key) && !numeralSystem.value.isDigit(e.key) && e.key !== '-' && e.key !== decimalSeparatorSymbol && (e.key !== alternateDecimalSeparatorSymbol || alternateDecimalSeparatorSymbol === digitGroupingSymbolType.symbol)) {
             e.preventDefault();
             return;
         }
 
-        if (maxDecimalCount === 0 && e.key === decimalSeparator) {
+        if (maxDecimalCount === 0 && (e.key === decimalSeparatorSymbol || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && e.key === alternateDecimalSeparatorSymbol))) {
             e.preventDefault();
             return;
         }
@@ -79,6 +84,10 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
             str = removeAll(str, digitGroupingSymbol);
         }
 
+        if (isString(alternateDigitGroupingSymbol) && alternateDigitGroupingSymbol !== decimalSeparatorSymbol && str.indexOf(alternateDigitGroupingSymbol) >= 0) {
+            str = removeAll(str, alternateDigitGroupingSymbol);
+        }
+
         if (e.key === '-' && str.lastIndexOf('-') > 0) {
             const lastMinusPos = str.lastIndexOf('-');
             target.value = str.substring(0, lastMinusPos) + str.substring(lastMinusPos + 1, str.length);
@@ -87,15 +96,18 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
             return;
         }
 
-        if (e.key === decimalSeparator && str.indexOf(decimalSeparator) !== str.lastIndexOf(decimalSeparator)) {
-            const lastDecimalSeparatorPos = str.lastIndexOf(decimalSeparator);
+        const normalizedDecimalText = isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol ? replaceAll(str, alternateDecimalSeparatorSymbol, decimalSeparatorSymbol) : str;
+
+        if ((e.key === decimalSeparatorSymbol || (alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && e.key === alternateDecimalSeparatorSymbol)) && normalizedDecimalText.indexOf(decimalSeparatorSymbol) !== normalizedDecimalText.lastIndexOf(decimalSeparatorSymbol)) {
+            const lastDecimalSeparatorPos = normalizedDecimalText.lastIndexOf(decimalSeparatorSymbol);
             target.value = str.substring(0, lastDecimalSeparatorPos) + str.substring(lastDecimalSeparatorPos + 1, str.length);
             currentValue.value = target.value;
             e.preventDefault();
             return;
         }
 
-        if (e.key === decimalSeparator && (str.indexOf(decimalSeparator) === 0 || (str.indexOf(decimalSeparator) === 1 && str.charAt(0) === '-'))) {
+        if ((e.key === decimalSeparatorSymbol && (str.indexOf(decimalSeparatorSymbol) === 0 || (str.indexOf(decimalSeparatorSymbol) === 1 && str.charAt(0) === '-'))) ||
+            (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && e.key === alternateDecimalSeparatorSymbol && (str.indexOf(alternateDecimalSeparatorSymbol) === 0 || (str.indexOf(alternateDecimalSeparatorSymbol) === 1 && str.charAt(0) === '-')))) {
             const negative = str.charAt(0) === '-';
 
             if (negative) {
@@ -110,10 +122,14 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
         }
 
         let decimalLength = 0;
-        const decimalIndex = str.indexOf(decimalSeparator);
+        let decimalIndex = str.indexOf(decimalSeparatorSymbol);
+
+        if (decimalIndex < 0 && isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol) {
+            decimalIndex = str.indexOf(alternateDecimalSeparatorSymbol);
+        }
 
         if (decimalIndex >= 0) {
-            decimalLength = str.length - str.indexOf(decimalSeparator) - 1;
+            decimalLength = str.length - decimalIndex - 1;
         } else if ((str.startsWith(numeralSystem.value.digitZero) && str.length >= 2) || (str.startsWith(`-${numeralSystem.value.digitZero}`) && str.length >= 3)) {
             const negative = str.charAt(0) === '-';
 
@@ -184,9 +200,19 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
         const fullText = currentValue.value.slice(0, start) + text + currentValue.value.slice(end);
 
         const value = parseNumber(fullText);
+
+        if (Number.isNaN(value) || !Number.isFinite(value)) {
+            e.preventDefault();
+            return;
+        }
+
         const textualValue = formatNumber(value);
-        const decimalSeparator = getCurrentDecimalSeparator();
-        const hasDecimalSeparator = fullText.indexOf(decimalSeparator) >= 0;
+        const digitGroupingSymbolType: DigitGroupingSymbol = getCurrentDigitGroupingSymbol();
+        const decimalSeparator: DecimalSeparator = getCurrentDecimalSeparator();
+        const decimalSeparatorSymbol: string = decimalSeparator.symbol;
+        const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
+
+        const hasDecimalSeparator = fullText.indexOf(decimalSeparatorSymbol) >= 0 || (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && fullText.indexOf(alternateDecimalSeparatorSymbol) >= 0);
         const pastedAmount = getValidFormattedValue(value, textualValue, hasDecimalSeparator);
         let newPos: number = start + text.length;
 

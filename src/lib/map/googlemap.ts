@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import type { Coordinate } from '@/core/coordinate.ts';
-import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions } from './base.ts';
+import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions, MapHeatmapRegion } from './base.ts';
 
 import { isFunction } from '@/lib/common.ts';
 import { asyncLoadAssets } from '@/lib/misc.ts';
@@ -55,6 +55,7 @@ export class GoogleMapInstance implements MapInstance {
     private readonly mapCreateOptions: MapCreateOptions;
     private googleMapInstance: unknown = null;
     private googleMapCenterMarker: unknown | null;
+    private googleHeatmapOverlays: unknown[] = [];
 
     public constructor(options: MapCreateOptions) {
         this.dependencyLoaded = !!GoogleMapProvider.GoogleMap;
@@ -157,6 +158,66 @@ export class GoogleMapInstance implements MapInstance {
                 lat: position.latitude,
                 lng: position.longitude
             });
+        }
+    }
+
+    public setHeatmapRegions(regions: MapHeatmapRegion[], onClick?: (id: string) => void): void {
+        if (!this.googleMapInstance) {
+            return;
+        }
+
+        for (const overlay of this.googleHeatmapOverlays) {
+            overlay.setMap(null);
+        }
+
+        const googleMap = GoogleMapProvider.GoogleMap;
+        this.googleHeatmapOverlays = [];
+
+        for (const region of regions) {
+            const polygon = new googleMap.Polygon({
+                paths: region.path.map(point => ({
+                    lat: point.latitude,
+                    lng: point.longitude
+                })),
+                strokeColor: region.color,
+                strokeWeight: 1,
+                fillColor: region.color,
+                fillOpacity: 0.55,
+                map: this.googleMapInstance
+            });
+
+            if (!region.label) {
+                if (isFunction(onClick)) {
+                    polygon.addListener('click', () => onClick(region.id));
+                }
+
+                this.googleHeatmapOverlays.push(polygon);
+                continue;
+            }
+
+            const label = new googleMap.Marker({
+                position: {
+                    lat: region.center.latitude,
+                    lng: region.center.longitude
+                },
+                icon: {
+                    path: googleMap.SymbolPath.CIRCLE,
+                    scale: 0
+                },
+                label: {
+                    text: region.label,
+                    color: region.labelColor,
+                    className: 'map-heatmap-label'
+                },
+                map: this.googleMapInstance
+            });
+
+            if (isFunction(onClick)) {
+                polygon.addListener('click', () => onClick(region.id));
+                label.addListener('click', () => onClick(region.id));
+            }
+
+            this.googleHeatmapOverlays.push(polygon, label);
         }
     }
 

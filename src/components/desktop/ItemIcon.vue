@@ -1,16 +1,16 @@
 <template>
-    <div class="item-img-icon-container" :class="classes" :style="style" v-if="!hiddenStatus && customIconUrl">
+    <div class="item-img-icon-container" :class="props.class" :style="style" v-if="!hiddenStatus && customIconUrl">
         <img class="item-img-icon" :src="customIconUrl" />
     </div>
-    <i class="item-icon" :class="classes" :style="style" v-else-if="!hiddenStatus && !customIconUrl"></i>
+    <i class="item-icon" :class="props.class" :style="style" v-html="icon" v-else-if="!hiddenStatus && !customIconUrl"></i>
     <v-badge class="right-bottom-icon" color="secondary" offset-y="4"
              :aria-label="tt('Hidden')"
              :location="`bottom ${textDirection === TextDirection.LTR ? 'right' : 'left'}`"
              :icon="mdiEyeOffOutline" v-if="hiddenStatus">
-        <div class="item-img-icon-container" :class="classes" :style="style" v-if="customIconUrl">
+        <div class="item-img-icon-container" :class="props.class" :style="style" v-if="customIconUrl">
             <img class="item-img-icon" :src="customIconUrl" />
         </div>
-        <i class="item-icon" :class="classes" :style="style" v-else-if="!customIconUrl"></i>
+        <i class="item-icon" :class="props.class" :style="style" v-html="icon" v-else-if="!customIconUrl"></i>
     </v-badge>
 </template>
 
@@ -38,18 +38,16 @@ const { style, customIconUrl, getAccountIcon, getCategoryIcon } = useItemIconBas
 
 const textDirection = computed<TextDirection>(() => getCurrentLanguageTextDirection());
 
-const classes = computed<string>(() => {
-    let allClasses = props.class ? (props.class + ' ') : '';
-
+const icon = computed<string>(() => {
     if (props.iconType === 'account') {
-        allClasses += getAccountIcon(props.iconId);
+        return getAccountIcon(props.iconId);
     } else if (props.iconType === 'category') {
-        allClasses += getCategoryIcon(props.iconId);
+        return getCategoryIcon(props.iconId);
     } else if (props.iconType === 'fixed') {
-        allClasses += props.iconId;
+        return props.iconId.toString();
     }
 
-    return allClasses;
+    return '';
 });
 </script>
 
@@ -68,6 +66,7 @@ const classes = computed<string>(() => {
 
 .item-icon {
     font-size: var(--ebk-icon-font-size);
+    line-height: 1;
 }
 
 .item-img-icon {

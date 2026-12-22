@@ -6,7 +6,8 @@ import {
     type NumberFormatOptions,
     NumeralSystem,
     DecimalSeparator,
-    DigitGroupingSymbol
+    DigitGroupingSymbol,
+    DigitGroupingType
 } from '@/core/numeral.ts';
 
 import { AMOUNT_FACTOR } from '@/consts/numeral.ts';
@@ -260,10 +261,10 @@ export function appendDigitGroupingSymbolAndDecimalSeparator(textualNumber: stri
         return textualNumber;
     }
 
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
-    const digitGroupingType = options.digitGrouping;
-    const digitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default.symbol;
-    const decimalSeparator = options.decimalSeparator || DecimalSeparator.Default.symbol;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const digitGroupingType: DigitGroupingType = options.digitGrouping;
+    const digitGroupingSymbolType: DigitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default;
+    const decimalSeparator: DecimalSeparator = options.decimalSeparator || DecimalSeparator.Default;
 
     const negative = textualNumber.charAt(0) === '-';
 
@@ -308,7 +309,7 @@ export function appendDigitGroupingSymbolAndDecimalSeparator(textualNumber: stri
     let integer = '';
 
     if (digitGroupingType) {
-        integer = digitGroupingType.format(integerChars, digitGroupingSymbol);
+        integer = digitGroupingType.format(integerChars, digitGroupingSymbolType);
     } else {
         integer = integerChars.join('');
     }
@@ -316,7 +317,7 @@ export function appendDigitGroupingSymbolAndDecimalSeparator(textualNumber: stri
     const decimals = decimalChars.join('');
 
     if (decimals) {
-        textualNumber = `${integer}${decimalSeparator}${decimals}`;
+        textualNumber = `${integer}${decimalSeparator.symbol}${decimals}`;
     } else {
         textualNumber = integer;
     }
@@ -349,15 +350,33 @@ export function parseAmount(str: string, options: NumberFormatOptions): number {
 
     const sign = negative ? -1 : 1;
 
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
-    const decimalSeparator = options.decimalSeparator || DecimalSeparator.Default.symbol;
-    const digitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default.symbol;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
+
+    const digitGroupingSymbolType: DigitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default;
+    const digitGroupingSymbol: string = digitGroupingSymbolType.symbol;
+    const alternateDigitGroupingSymbol: string | undefined = digitGroupingSymbolType.alternate?.symbol;
+
+    const decimalSeparator: DecimalSeparator = options.decimalSeparator || DecimalSeparator.Default;
+    const deciamlSeparatorSymbol: string = decimalSeparator.symbol;
+    const alternateDecimalSeparatorSymbol: string | undefined = decimalSeparator.alternate?.symbol;
 
     if (str.indexOf(digitGroupingSymbol) >= 0) {
         str = removeAll(str, digitGroupingSymbol);
     }
 
-    let decimalSeparatorPos = str.indexOf(decimalSeparator);
+    if (isString(alternateDigitGroupingSymbol) && alternateDigitGroupingSymbol !== deciamlSeparatorSymbol && str.indexOf(alternateDigitGroupingSymbol) >= 0) {
+        str = removeAll(str, alternateDigitGroupingSymbol);
+    }
+
+    if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && str.indexOf(deciamlSeparatorSymbol) >= 0 && str.indexOf(alternateDecimalSeparatorSymbol) >= 0) {
+        return Number.NaN;
+    }
+
+    let decimalSeparatorPos = str.indexOf(deciamlSeparatorSymbol);
+
+    if (isString(alternateDecimalSeparatorSymbol) && alternateDecimalSeparatorSymbol !== digitGroupingSymbolType.symbol && decimalSeparatorPos < 0) {
+        decimalSeparatorPos = str.indexOf(alternateDecimalSeparatorSymbol);
+    }
 
     if (decimalSeparatorPos < 0) {
         return sign * numeralSystem.parseInt(str) * AMOUNT_FACTOR;
@@ -385,8 +404,8 @@ export function formatAmount(value: BigDecimal, options: NumberFormatOptions): s
         throw new Error('big decimal \"' + value + '\" is not valid');
     }
 
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
-    let textualNumber = numeralSystem.formatBigDecimal(value.truncate());
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
+    let textualNumber: string = numeralSystem.formatBigDecimal(value.truncate());
 
     if (!textualNumber) {
         return textualNumber;
@@ -398,9 +417,10 @@ export function formatAmount(value: BigDecimal, options: NumberFormatOptions): s
         textualNumber = textualNumber.substring(1);
     }
 
-    const digitGroupingType = options.digitGrouping;
-    const digitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default.symbol;
-    const decimalSeparator = options.decimalSeparator || DecimalSeparator.Default.symbol;
+    const digitGroupingType: DigitGroupingType = options.digitGrouping;
+    const digitGroupingSymbolType: DigitGroupingSymbol = options.digitGroupingSymbol || DigitGroupingSymbol.Default;
+    const decimalSeparator: DecimalSeparator = options.decimalSeparator || DecimalSeparator.Default;
+
     let decimalNumberCount = options.decimalNumberCount;
 
     if (!isNumber(decimalNumberCount) || decimalNumberCount > MAX_SUPPORTED_DECIMAL_NUMBER_COUNT) {
@@ -440,11 +460,11 @@ export function formatAmount(value: BigDecimal, options: NumberFormatOptions): s
     }
 
     if (integer && integer.length > 1 && digitGroupingType) {
-        integer = digitGroupingType.format(integer.split(''), digitGroupingSymbol);
+        integer = digitGroupingType.format(integer.split(''), digitGroupingSymbolType);
     }
 
     if (decimals) {
-        textualNumber = `${integer}${decimalSeparator}${decimals}`;
+        textualNumber = `${integer}${decimalSeparator.symbol}${decimals}`;
     } else {
         textualNumber = integer;
     }
@@ -461,7 +481,7 @@ export function formatHiddenAmount(value: HiddenAmount, options: NumberFormatOpt
 }
 
 export function formatNumber(value: number, options: NumberFormatOptions, precision?: number): string {
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
 
     if (isDefined(precision)) {
         const ratio = Math.pow(10, precision);
@@ -475,7 +495,7 @@ export function formatNumber(value: number, options: NumberFormatOptions, precis
 }
 
 export function formatBigDecimal(value: BigDecimal, options: NumberFormatOptions, precision?: number): string {
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
 
     if (isDefined(precision)) {
         const ratio = Math.pow(10, precision);
@@ -489,13 +509,13 @@ export function formatBigDecimal(value: BigDecimal, options: NumberFormatOptions
 }
 
 export function formatPercent(value: number, precision: number, lowPrecisionValue: string, options: NumberFormatOptions): string {
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
     const ratio = Math.pow(10, precision);
     const normalizedValue = Math.trunc(value * ratio);
 
     if (value > 0 && normalizedValue < 1 && lowPrecisionValue) {
-        const systemDecimalSeparator = DecimalSeparator.Dot.symbol;
-        const decimalSeparator = options.decimalSeparator || DecimalSeparator.Default.symbol;
+        const systemDecimalSeparator: DecimalSeparator = DecimalSeparator.Dot;
+        const decimalSeparator: DecimalSeparator = options.decimalSeparator || DecimalSeparator.Default;
 
         lowPrecisionValue = numeralSystem.replaceWesternArabicDigitsToLocalizedDigits(lowPrecisionValue);
 
@@ -503,14 +523,15 @@ export function formatPercent(value: number, precision: number, lowPrecisionValu
             return lowPrecisionValue + numeralSystem.percentSign;
         }
 
-        return replaceAll(lowPrecisionValue, systemDecimalSeparator, decimalSeparator) + numeralSystem.percentSign;
+        return replaceAll(lowPrecisionValue, systemDecimalSeparator.symbol, decimalSeparator.symbol) + numeralSystem.percentSign;
     }
 
     return formatNumber(value, options, precision) + numeralSystem.percentSign;
 }
 
-export function formatHiddenPercent(numeralSystem: NumeralSystem): string {
-    return DISPLAY_HIDDEN_PERCENT_MASK + numeralSystem.percentSign;
+export function formatHiddenPercent(numeralSystem: NumeralSystem, decimalSeparator: DecimalSeparator): string {
+    const systemDecimalSeparator: DecimalSeparator = DecimalSeparator.Dot;
+    return replaceAll(DISPLAY_HIDDEN_PERCENT_MASK, systemDecimalSeparator.symbol, decimalSeparator.symbol) + numeralSystem.percentSign;
 }
 
 export function getAmountWithDecimalNumberCount(amount: BigDecimal, decimalNumberCount: number): BigDecimal {
@@ -525,29 +546,29 @@ export function getAmountWithDecimalNumberCount(amount: BigDecimal, decimalNumbe
 }
 
 export function formatExchangeRateAmount(exchangeRateAmount: BigDecimal, options: NumberFormatOptions): string {
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
     const rateStr = numeralSystem.formatBigDecimal(exchangeRateAmount);
-    const decimalSeparator = DecimalSeparator.Dot.symbol;
+    const decimalSeparator: DecimalSeparator = DecimalSeparator.Dot;
 
-    if (rateStr.indexOf(decimalSeparator) < 0) {
+    if (rateStr.indexOf(decimalSeparator.symbol) < 0) {
         return appendDigitGroupingSymbolAndDecimalSeparator(rateStr, options);
     } else {
         let firstNonZeroPos = 0;
 
         for (let i = 0; i < rateStr.length; i++) {
-            if (rateStr.charAt(i) !== decimalSeparator && rateStr.charAt(i) !== numeralSystem.digitZero) {
+            if (rateStr.charAt(i) !== decimalSeparator.symbol && rateStr.charAt(i) !== numeralSystem.digitZero) {
                 firstNonZeroPos = Math.min(i + 4, rateStr.length);
                 break;
             }
         }
 
-        const trimmedRateStr = rateStr.substring(0, Math.max(6, Math.max(firstNonZeroPos, rateStr.indexOf(decimalSeparator) + 2)));
+        const trimmedRateStr = rateStr.substring(0, Math.max(6, Math.max(firstNonZeroPos, rateStr.indexOf(decimalSeparator.symbol) + 2)));
         return appendDigitGroupingSymbolAndDecimalSeparator(trimmedRateStr, options);
     }
 }
 
 export function getAdaptiveDisplayAmountRate(amount1: number, amount2: number, options: NumberFormatOptions, fromExchangeRate?: { rate: string }, toExchangeRate?: { rate: string }): string | null {
-    const numeralSystem = options.numeralSystem || NumeralSystem.Default;
+    const numeralSystem: NumeralSystem = options.numeralSystem || NumeralSystem.Default;
     let finalAmount1: BigDecimal = parseBigDecimal(amount1);
     let finalAmount2: BigDecimal = parseBigDecimal(amount2);
 

@@ -1,0 +1,1 @@
+export const WEB_MERCATOR_MAX_LATITUDE: number = 85.05112878;

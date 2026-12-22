@@ -1,3 +1,287 @@
+import {
+    lasWallet,
+    lasCoins,
+    lasMoneyBillAlt,
+    lasPiggyBank,
+    lasCreditCard,
+    lasMoneyCheckAlt,
+    lasDigitalTachograph,
+    lasTicketAlt,
+    lasEnvelope,
+    lasBox,
+    lasDonate,
+    lasShieldAlt,
+    lasCalendarMinus,
+    lasCalendarPlus,
+    lasFileInvoiceDollar,
+    lasReceipt,
+    lasChartArea,
+    lasChartLine,
+    lasUserFriends,
+    lasUsers,
+    lasHome,
+    lasBuilding,
+    lasIndustry,
+    lasGlobe,
+    lasDollarSign,
+    lasEuroSign,
+    lasPoundSign,
+    lasYenSign,
+    lasRubleSign,
+    lasRupeeSign,
+    lasWonSign,
+    lasShekelSign,
+    lasHryvnia,
+    lasTenge,
+    labBitcoin,
+    labEthereum,
+    labCcVisa,
+    labCcMastercard,
+    labCcAmex,
+    labCcDiscover,
+    labCcJcb,
+    labCcDinersClub,
+    labPaypal,
+    labApplePay,
+    labGoogleWallet,
+    labAmazonPay,
+    labStripe,
+    labAlipay,
+    labQq,
+    labWeixin,
+    labLine,
+    lasUtensils,
+    lasConciergeBell,
+    lasHamburger,
+    lasPizzaSlice,
+    lasHotdog,
+    lasBreadSlice,
+    lasMugHot,
+    lasCoffee,
+    lasCocktail,
+    lasBeer,
+    lasWineBottle,
+    lasWineGlassAlt,
+    lasGlassMartini,
+    lasGlassWhiskey,
+    lasAppleAlt,
+    lasLemon,
+    lasIceCream,
+    lasCookie,
+    lasCandyCane,
+    lasUserTie,
+    lasTshirt,
+    lasHatCowboy,
+    lasMitten,
+    lasSocks,
+    lasGem,
+    lasRing,
+    lasSprayCan,
+    lasPerfume,
+    lasLipstick,
+    lasNailPolish,
+    lasCut,
+    lasStore,
+    lasStoreAlt,
+    lasToiletPaper,
+    lasUmbrella,
+    lasBabyCarriage,
+    lasCouch,
+    lasBed,
+    lasChair,
+    lasBath,
+    lasToilet,
+    lasPlug,
+    lasLightbulb,
+    lasFan,
+    lasCamera,
+    lasPrint,
+    lasTools,
+    lasWrench,
+    lasToolbox,
+    lasPaintRoller,
+    lasBroom,
+    lasTint,
+    lasFire,
+    lasFileInvoice,
+    lasTrafficLight,
+    lasBus,
+    lasTram,
+    lasTaxi,
+    lasCar,
+    lasShuttleVan,
+    lasTruck,
+    lasTractor,
+    lasTrailer,
+    lasChargingStation,
+    lasGasPump,
+    lasOilCan,
+    lasCarBattery,
+    lasBicycle,
+    lasMotorcycle,
+    lasTrain,
+    lasShip,
+    lasPlane,
+    lasHelicopter,
+    lasPhoneVolume,
+    lasFax,
+    lasMobile,
+    lasTablet,
+    lasDesktop,
+    lasLaptop,
+    lasWifi,
+    lasSatelliteDish,
+    lasSatellite,
+    lasEthernet,
+    lasTv,
+    lasBroadcastTower,
+    lasDolly,
+    lasDollyFlatbed,
+    lasShippingFast,
+    lasLanguage,
+    lasHeart,
+    lasDumbbell,
+    lasWalking,
+    lasRunning,
+    lasSwimmer,
+    lasBiking,
+    lasSkating,
+    lasSkiing,
+    lasSnowboarding,
+    lasHiking,
+    lasCompass,
+    lasFutbol,
+    lasBasketballBall,
+    lasFootballBall,
+    lasVolleyballBall,
+    lasBaseballBall,
+    lasTableTennis,
+    lasBowlingBall,
+    lasGolfBall,
+    lasMicrophoneAlt,
+    lasGuitar,
+    lasDrum,
+    lasFilm,
+    lasRecordVinyl,
+    lasVideo,
+    lasMusic,
+    lasHeadphones,
+    lasVrCardboard,
+    lasGamepad,
+    lasShapes,
+    lasPuzzlePiece,
+    lasDiceD6,
+    lasDice,
+    lasChess,
+    lasIdCardAlt,
+    lasPodcast,
+    lasDog,
+    lasFish,
+    lasCrow,
+    lasCat,
+    lasBone,
+    lasUmbrellaBeach,
+    lasSwimmingPool,
+    lasParachuteBox,
+    lasHotTub,
+    lasMonument,
+    lasMountain,
+    lasCampground,
+    lasHotel,
+    lasPassport,
+    lasBookReader,
+    lasBookOpen,
+    lasBook,
+    lasNewspaper,
+    lasGraduationCap,
+    lasChalkboardTeacher,
+    lasAward,
+    lasGlassCheers,
+    lasGift,
+    lasGifts,
+    lasBirthdayCake,
+    lasRibbon,
+    lasBriefcaseMedical,
+    lasHospital,
+    lasAmbulance,
+    lasUserNurse,
+    lasUserMd,
+    lasStethoscope,
+    lasSyringe,
+    lasCapsules,
+    lasTablets,
+    lasPills,
+    lasBandAid,
+    lasXRay,
+    lasGlasses,
+    lasWheelchair,
+    lasThermometer,
+    lasMicroscope,
+    lasPager,
+    lasVial,
+    lasLandmark,
+    lasHandHoldingUsd,
+    lasClipboardCheck,
+    lasPercentage,
+    lasGavel,
+    lasPen,
+    lasMinusCircle,
+    labDev,
+    lasLaptopCode,
+    lasServer,
+    lasHdd,
+    lasMemory,
+    lasMicrochip,
+    lasRobot,
+    lasLink,
+    lasSeedling,
+    lasSuitcase,
+    lasTrophy,
+    lasMedal,
+    lasUserClock,
+    lasPlusCircle,
+    lasRecycle,
+    lasExchangeAlt,
+    lasArrowCircleRight,
+    lasStar,
+    lasMagic,
+    lasInfinity,
+    lasClipboardList,
+    lasTrashAlt,
+    lasWeightHanging,
+    lasShoppingBag,
+    lasShoppingBasket,
+    lasShoppingCart,
+    lasMoneyBillWaveAlt,
+    labAmazon,
+    labEbay,
+    labAppStore,
+    labGooglePlay,
+    labWindows,
+    labKickstarter,
+    labUber,
+    labAirbnb,
+    labFedex,
+    labUps,
+    labUsps,
+    labDhl,
+    labPlaystation,
+    labXbox,
+    labSteam,
+    labYoutube,
+    labTiktok,
+    labSpotify,
+    labItunes,
+    labEvernote,
+    labAdobe,
+    labAws,
+    labLinode,
+    labDigitalOcean,
+    labGithub,
+    labBitbucket
+} from 'line-awesome';
+import { toSvgString } from 'line-awesome/core';
+
 import type { SystemIconInfo } from '@/core/icon.ts';
 
 export const DEFAULT_ACCOUNT_ICON_ID = '1';
@@ -5,162 +289,162 @@ export const DEFAULT_ACCOUNT_ICON_ID = '1';
 export const ALL_ACCOUNT_ICONS: Record<string, SystemIconInfo> = {
     // 1 - 99 : Cash Symbols
     '1': {
-        icon: 'las la-wallet'
+        icon: toSvgString(lasWallet)
     },
     '10': {
-        icon: 'las la-coins'
+        icon: toSvgString(lasCoins)
     },
     '20': {
-        icon: 'las la-money-bill-alt'
+        icon: toSvgString(lasMoneyBillAlt)
     },
     '30': {
-        icon: 'las la-piggy-bank'
+        icon: toSvgString(lasPiggyBank)
     },
     // 100 - 199 : Bank Service Symbols
     '100': {
-        icon: 'las la-credit-card'
+        icon: toSvgString(lasCreditCard)
     },
     '110': {
-        icon: 'las la-money-check-alt'
+        icon: toSvgString(lasMoneyCheckAlt)
     },
     // 500 - 999 : Other Symbols
     '500': {
-        icon: 'las la-digital-tachograph'
+        icon: toSvgString(lasDigitalTachograph)
     },
     '510': {
-        icon: 'las la-ticket-alt'
+        icon: toSvgString(lasTicketAlt)
     },
     '520': {
-        icon: 'las la-envelope'
+        icon: toSvgString(lasEnvelope)
     },
     '530': {
-        icon: 'las la-box'
+        icon: toSvgString(lasBox)
     },
     '540': {
-        icon: 'las la-donate'
+        icon: toSvgString(lasDonate)
     },
     '560': {
-        icon: 'las la-shield-alt'
+        icon: toSvgString(lasShieldAlt)
     },
     '600': {
-        icon: 'las la-calendar-minus'
+        icon: toSvgString(lasCalendarMinus)
     },
     '601': {
-        icon: 'las la-calendar-plus'
+        icon: toSvgString(lasCalendarPlus)
     },
     '700': {
-        icon: 'las la-file-invoice-dollar'
+        icon: toSvgString(lasFileInvoiceDollar)
     },
     '701': {
-        icon: 'las la-receipt'
+        icon: toSvgString(lasReceipt)
     },
     '800': {
-        icon: 'las la-chart-area'
+        icon: toSvgString(lasChartArea)
     },
     '801': {
-        icon: 'las la-chart-line'
+        icon: toSvgString(lasChartLine)
     },
     '900': {
-        icon: 'las la-user-friends'
+        icon: toSvgString(lasUserFriends)
     },
     '901': {
-        icon: 'las la-users'
+        icon: toSvgString(lasUsers)
     },
     '910': {
-        icon: 'las la-home'
+        icon: toSvgString(lasHome)
     },
     '911': {
-        icon: 'las la-building'
+        icon: toSvgString(lasBuilding)
     },
     '912': {
-        icon: 'las la-industry'
+        icon: toSvgString(lasIndustry)
     },
     '990': {
-        icon: 'las la-globe'
+        icon: toSvgString(lasGlobe)
     },
     // 1000 - 1999 : Currency Symbols
     '1000': {
-        icon: 'las la-dollar-sign'
+        icon: toSvgString(lasDollarSign)
     },
     '1001': {
-        icon: 'las la-euro-sign'
+        icon: toSvgString(lasEuroSign)
     },
     '1002': {
-        icon: 'las la-pound-sign'
+        icon: toSvgString(lasPoundSign)
     },
     '1003': {
-        icon: 'las la-yen-sign'
+        icon: toSvgString(lasYenSign)
     },
     '1004': {
-        icon: 'las la-ruble-sign'
+        icon: toSvgString(lasRubleSign)
     },
     '1005': {
-        icon: 'las la-rupee-sign'
+        icon: toSvgString(lasRupeeSign)
     },
     '1006': {
-        icon: 'las la-won-sign'
+        icon: toSvgString(lasWonSign)
     },
     '1007': {
-        icon: 'las la-shekel-sign'
+        icon: toSvgString(lasShekelSign)
     },
     '1008': {
-        icon: 'las la-hryvnia'
+        icon: toSvgString(lasHryvnia)
     },
     '1009': {
-        icon: 'las la-tenge'
+        icon: toSvgString(lasTenge)
     },
     '1500': {
-        icon: 'lab la-bitcoin'
+        icon: toSvgString(labBitcoin)
     },
     '1501': {
-        icon: 'lab la-ethereum'
+        icon: toSvgString(labEthereum)
     },
     // 5000 - 5999 : Credit Card Brand Symbols
     '5000': {
-        icon: 'lab la-cc-visa'
+        icon: toSvgString(labCcVisa)
     },
     '5001': {
-        icon: 'lab la-cc-mastercard'
+        icon: toSvgString(labCcMastercard)
     },
     '5002': {
-        icon: 'lab la-cc-amex'
+        icon: toSvgString(labCcAmex)
     },
     '5100': {
-        icon: 'lab la-cc-discover'
+        icon: toSvgString(labCcDiscover)
     },
     '5200': {
-        icon: 'lab la-cc-jcb'
+        icon: toSvgString(labCcJcb)
     },
     '5300': {
-        icon: 'lab la-cc-diners-club'
+        icon: toSvgString(labCcDinersClub)
     },
     // 8000 - 8999 : E-pay Brand Symbols
     '8000': {
-        icon: 'lab la-paypal'
+        icon: toSvgString(labPaypal)
     },
     '8100': {
-        icon: 'lab la-apple-pay'
+        icon: toSvgString(labApplePay)
     },
     '8101': {
-        icon: 'lab la-google-wallet'
+        icon: toSvgString(labGoogleWallet)
     },
     '8200': {
-        icon: 'lab la-amazon-pay'
+        icon: toSvgString(labAmazonPay)
     },
     '8201': {
-        icon: 'lab la-stripe'
+        icon: toSvgString(labStripe)
     },
     '8300': {
-        icon: 'lab la-alipay'
+        icon: toSvgString(labAlipay)
     },
     '8301': {
-        icon: 'lab la-qq'
+        icon: toSvgString(labQq)
     },
     '8302': {
-        icon: 'lab la-weixin'
+        icon: toSvgString(labWeixin)
     },
     '8303': {
-        icon: 'lab la-line'
+        icon: toSvgString(labLine)
     }
 };
 
@@ -172,728 +456,743 @@ export const AUTOMATICALLY_CREATED_CATEGORY_ICON_ID = '561';
 export const ALL_CATEGORY_ICONS: Record<string, SystemIconInfo> = {
     // 1 - 99 : Expense - Food & Drink
     '1': {
-        icon: 'las la-utensils'
+        icon: toSvgString(lasUtensils)
     },
     '2': {
-        icon: 'las la-concierge-bell'
+        icon: toSvgString(lasConciergeBell)
     },
     '10': {
-        icon: 'las la-hamburger'
+        icon: toSvgString(lasHamburger)
     },
     '11': {
-        icon: 'las la-pizza-slice'
+        icon: toSvgString(lasPizzaSlice)
     },
     '12': {
-        icon: 'las la-hotdog'
+        icon: toSvgString(lasHotdog)
     },
     '13': {
-        icon: 'las la-bread-slice'
+        icon: toSvgString(lasBreadSlice)
     },
     '30': {
-        icon: 'las la-mug-hot'
+        icon: toSvgString(lasMugHot)
     },
     '31': {
-        icon: 'las la-coffee'
+        icon: toSvgString(lasCoffee)
     },
     '32': {
-        icon: 'las la-cocktail'
+        icon: toSvgString(lasCocktail)
     },
     '40': {
-        icon: 'las la-beer'
+        icon: toSvgString(lasBeer)
     },
     '41': {
-        icon: 'las la-wine-bottle'
+        icon: toSvgString(lasWineBottle)
     },
     '42': {
-        icon: 'las la-wine-glass-alt'
+        icon: toSvgString(lasWineGlassAlt)
     },
     '43': {
-        icon: 'las la-glass-martini'
+        icon: toSvgString(lasGlassMartini)
     },
     '44': {
-        icon: 'las la-glass-whiskey'
+        icon: toSvgString(lasGlassWhiskey)
     },
     '60': {
-        icon: 'las la-apple-alt'
+        icon: toSvgString(lasAppleAlt)
     },
     '61': {
-        icon: 'las la-lemon'
+        icon: toSvgString(lasLemon)
     },
     '70': {
-        icon: 'las la-ice-cream'
+        icon: toSvgString(lasIceCream)
     },
     '71': {
-        icon: 'las la-cookie'
+        icon: toSvgString(lasCookie)
     },
     '72': {
-        icon: 'las la-candy-cane'
+        icon: toSvgString(lasCandyCane)
     },
     // 100 - 199 : Expense - Clothing & Appearance
     '100': {
-        icon: 'las la-user-tie'
+        icon: toSvgString(lasUserTie)
     },
     '110': {
-        icon: 'las la-tshirt'
+        icon: toSvgString(lasTshirt)
     },
     '130': {
-        icon: 'las la-hat-cowboy'
+        icon: toSvgString(lasHatCowboy)
     },
     '140': {
-        icon: 'las la-mitten'
+        icon: toSvgString(lasMitten)
     },
     '150': {
-        icon: 'las la-socks'
+        icon: toSvgString(lasSocks)
     },
     '170': {
-        icon: 'las la-gem'
+        icon: toSvgString(lasGem)
     },
     '171': {
-        icon: 'las la-ring'
+        icon: toSvgString(lasRing)
     },
     '180': {
-        icon: 'las la-spray-can'
+        icon: toSvgString(lasSprayCan)
+    },
+    '181': {
+        icon: toSvgString(lasPerfume)
+    },
+    '182': {
+        icon: toSvgString(lasLipstick)
+    },
+    '183': {
+        icon: toSvgString(lasNailPolish)
     },
     '190': {
-        icon: 'las la-cut'
+        icon: toSvgString(lasCut)
     },
     // 200 - 299 : Expense - Houseware
     '200': {
-        icon: 'las la-home'
+        icon: toSvgString(lasHome)
     },
     '201': {
-        icon: 'las la-store'
+        icon: toSvgString(lasStore)
     },
     '202': {
-        icon: 'las la-store-alt'
+        icon: toSvgString(lasStoreAlt)
     },
     '210': {
-        icon: 'las la-toilet-paper'
+        icon: toSvgString(lasToiletPaper)
     },
     '211': {
-        icon: 'las la-umbrella'
+        icon: toSvgString(lasUmbrella)
     },
     '212': {
-        icon: 'las la-baby-carriage'
+        icon: toSvgString(lasBabyCarriage)
     },
     '220': {
-        icon: 'las la-couch'
+        icon: toSvgString(lasCouch)
     },
     '221': {
-        icon: 'las la-bed'
+        icon: toSvgString(lasBed)
     },
     '222': {
-        icon: 'las la-chair'
+        icon: toSvgString(lasChair)
     },
     '223': {
-        icon: 'las la-bath'
+        icon: toSvgString(lasBath)
     },
     '224': {
-        icon: 'las la-toilet'
+        icon: toSvgString(lasToilet)
     },
     '230': {
-        icon: 'las la-plug'
+        icon: toSvgString(lasPlug)
     },
     '231': {
-        icon: 'las la-lightbulb'
+        icon: toSvgString(lasLightbulb)
     },
     '232': {
-        icon: 'las la-fan'
+        icon: toSvgString(lasFan)
     },
     '240': {
-        icon: 'las la-camera'
+        icon: toSvgString(lasCamera)
     },
     '241': {
-        icon: 'las la-print'
+        icon: toSvgString(lasPrint)
     },
     '250': {
-        icon: 'las la-tools'
+        icon: toSvgString(lasTools)
     },
     '251': {
-        icon: 'las la-wrench'
+        icon: toSvgString(lasWrench)
     },
     '252': {
-        icon: 'las la-toolbox'
+        icon: toSvgString(lasToolbox)
     },
     '253': {
-        icon: 'las la-paint-roller'
+        icon: toSvgString(lasPaintRoller)
     },
     '260': {
-        icon: 'las la-broom'
+        icon: toSvgString(lasBroom)
     },
     '270': {
-        icon: 'las la-tint'
+        icon: toSvgString(lasTint)
     },
     '271': {
-        icon: 'las la-fire'
+        icon: toSvgString(lasFire)
     },
     '290': {
-        icon: 'las la-file-invoice'
+        icon: toSvgString(lasFileInvoice)
     },
     // 300 - 399 : Expense - Transportation
     '300': {
-        icon: 'las la-traffic-light'
+        icon: toSvgString(lasTrafficLight)
     },
     '310': {
-        icon: 'las la-bus'
+        icon: toSvgString(lasBus)
     },
     '311': {
-        icon: 'las la-tram'
+        icon: toSvgString(lasTram)
     },
     '320': {
-        icon: 'las la-taxi'
+        icon: toSvgString(lasTaxi)
     },
     '330': {
-        icon: 'las la-car'
+        icon: toSvgString(lasCar)
     },
     '331': {
-        icon: 'las la-shuttle-van'
+        icon: toSvgString(lasShuttleVan)
     },
     '332': {
-        icon: 'las la-truck'
+        icon: toSvgString(lasTruck)
     },
     '333': {
-        icon: 'las la-tractor'
+        icon: toSvgString(lasTractor)
+    },
+    '334': {
+        icon: toSvgString(lasTrailer)
     },
     '340': {
-        icon: 'las la-charging-station'
+        icon: toSvgString(lasChargingStation)
     },
     '341': {
-        icon: 'las la-gas-pump'
+        icon: toSvgString(lasGasPump)
     },
     '342': {
-        icon: 'las la-oil-can'
+        icon: toSvgString(lasOilCan)
     },
     '343': {
-        icon: 'las la-car-battery'
+        icon: toSvgString(lasCarBattery)
     },
     '350': {
-        icon: 'las la-bicycle'
+        icon: toSvgString(lasBicycle)
     },
     '351': {
-        icon: 'las la-motorcycle'
+        icon: toSvgString(lasMotorcycle)
     },
     '370': {
-        icon: 'las la-train'
+        icon: toSvgString(lasTrain)
     },
     '380': {
-        icon: 'las la-ship'
+        icon: toSvgString(lasShip)
     },
     '390': {
-        icon: 'las la-plane'
+        icon: toSvgString(lasPlane)
     },
     '391': {
-        icon: 'las la-helicopter'
+        icon: toSvgString(lasHelicopter)
     },
     // 400 - 499 : Expense - Communication
     '400': {
-        icon: 'las la-phone-volume'
+        icon: toSvgString(lasPhoneVolume)
     },
     '410': {
-        icon: 'las la-fax'
+        icon: toSvgString(lasFax)
     },
     '420': {
-        icon: 'las la-mobile'
+        icon: toSvgString(lasMobile)
     },
     '421': {
-        icon: 'las la-tablet'
+        icon: toSvgString(lasTablet)
     },
     '430': {
-        icon: 'las la-desktop'
+        icon: toSvgString(lasDesktop)
     },
     '431': {
-        icon: 'las la-laptop'
+        icon: toSvgString(lasLaptop)
     },
     '440': {
-        icon: 'las la-wifi'
+        icon: toSvgString(lasWifi)
     },
     '441': {
-        icon: 'las la-satellite-dish'
+        icon: toSvgString(lasSatelliteDish)
     },
     '442': {
-        icon: 'las la-satellite'
+        icon: toSvgString(lasSatellite)
     },
     '443': {
-        icon: 'las la-ethernet'
+        icon: toSvgString(lasEthernet)
     },
     '450': {
-        icon: 'las la-tv'
+        icon: toSvgString(lasTv)
     },
     '451': {
-        icon: 'las la-broadcast-tower'
+        icon: toSvgString(lasBroadcastTower)
     },
     '460': {
-        icon: 'las la-envelope'
+        icon: toSvgString(lasEnvelope)
     },
     '470': {
-        icon: 'las la-dolly'
+        icon: toSvgString(lasDolly)
     },
     '471': {
-        icon: 'las la-dolly-flatbed'
+        icon: toSvgString(lasDollyFlatbed)
     },
     '480': {
-        icon: 'las la-shipping-fast'
+        icon: toSvgString(lasShippingFast)
     },
     '490': {
-        icon: 'las la-language'
+        icon: toSvgString(lasLanguage)
     },
     // 500 - 599 : Expense - Entertainment
     '500': {
-        icon: 'las la-heart'
+        icon: toSvgString(lasHeart)
     },
     '510': {
-        icon: 'las la-dumbbell'
+        icon: toSvgString(lasDumbbell)
     },
     '511': {
-        icon: 'las la-walking'
+        icon: toSvgString(lasWalking)
     },
     '512': {
-        icon: 'las la-running'
+        icon: toSvgString(lasRunning)
     },
     '513': {
-        icon: 'las la-swimmer'
+        icon: toSvgString(lasSwimmer)
     },
     '514': {
-        icon: 'las la-biking'
+        icon: toSvgString(lasBiking)
     },
     '515': {
-        icon: 'las la-skating'
+        icon: toSvgString(lasSkating)
     },
     '516': {
-        icon: 'las la-skiing'
+        icon: toSvgString(lasSkiing)
     },
     '517': {
-        icon: 'las la-snowboarding'
+        icon: toSvgString(lasSnowboarding)
     },
     '518': {
-        icon: 'las la-hiking'
+        icon: toSvgString(lasHiking)
     },
     '519': {
-        icon: 'las la-compass'
+        icon: toSvgString(lasCompass)
     },
     '520': {
-        icon: 'las la-futbol'
+        icon: toSvgString(lasFutbol)
     },
     '521': {
-        icon: 'las la-basketball-ball'
+        icon: toSvgString(lasBasketballBall)
     },
     '522': {
-        icon: 'las la-football-ball'
+        icon: toSvgString(lasFootballBall)
     },
     '523': {
-        icon: 'las la-volleyball-ball'
+        icon: toSvgString(lasVolleyballBall)
     },
     '524': {
-        icon: 'las la-baseball-ball'
+        icon: toSvgString(lasBaseballBall)
     },
     '530': {
-        icon: 'las la-table-tennis'
+        icon: toSvgString(lasTableTennis)
     },
     '531': {
-        icon: 'las la-bowling-ball'
+        icon: toSvgString(lasBowlingBall)
     },
     '532': {
-        icon: 'las la-golf-ball'
+        icon: toSvgString(lasGolfBall)
     },
     '540': {
-        icon: 'las la-microphone-alt'
+        icon: toSvgString(lasMicrophoneAlt)
     },
     '541': {
-        icon: 'las la-guitar'
+        icon: toSvgString(lasGuitar)
     },
     '542': {
-        icon: 'las la-drum'
+        icon: toSvgString(lasDrum)
     },
     '550': {
-        icon: 'las la-film'
+        icon: toSvgString(lasFilm)
     },
     '551': {
-        icon: 'las la-record-vinyl'
+        icon: toSvgString(lasRecordVinyl)
     },
     '552': {
-        icon: 'las la-video'
+        icon: toSvgString(lasVideo)
     },
     '553': {
-        icon: 'las la-music'
+        icon: toSvgString(lasMusic)
     },
     '554': {
-        icon: 'las la-headphones'
+        icon: toSvgString(lasHeadphones)
     },
     '555': {
-        icon: 'las la-vr-cardboard'
+        icon: toSvgString(lasVrCardboard)
     },
     '560': {
-        icon: 'las la-gamepad'
+        icon: toSvgString(lasGamepad)
     },
     '561': {
-        icon: 'las la-shapes'
+        icon: toSvgString(lasShapes)
     },
     '562': {
-        icon: 'las la-puzzle-piece'
+        icon: toSvgString(lasPuzzlePiece)
     },
     '563': {
-        icon: 'las la-dice-d6'
+        icon: toSvgString(lasDiceD6)
     },
     '564': {
-        icon: 'las la-dice'
+        icon: toSvgString(lasDice)
     },
     '565': {
-        icon: 'las la-chess'
+        icon: toSvgString(lasChess)
     },
     '570': {
-        icon: 'las la-id-card-alt'
+        icon: toSvgString(lasIdCardAlt)
     },
     '571': {
-        icon: 'las la-podcast'
+        icon: toSvgString(lasPodcast)
     },
     '580': {
-        icon: 'las la-dog'
+        icon: toSvgString(lasDog)
     },
     '581': {
-        icon: 'las la-fish'
+        icon: toSvgString(lasFish)
     },
     '582': {
-        icon: 'las la-crow'
+        icon: toSvgString(lasCrow)
     },
     '583': {
-        icon: 'las la-cat'
+        icon: toSvgString(lasCat)
     },
     '589': {
-        icon: 'las la-bone'
+        icon: toSvgString(lasBone)
     },
     '590': {
-        icon: 'las la-umbrella-beach'
+        icon: toSvgString(lasUmbrellaBeach)
     },
     '591': {
-        icon: 'las la-swimming-pool'
+        icon: toSvgString(lasSwimmingPool)
     },
     '592': {
-        icon: 'las la-parachute-box'
+        icon: toSvgString(lasParachuteBox)
     },
     '593': {
-        icon: 'las la-hot-tub'
+        icon: toSvgString(lasHotTub)
     },
     '594': {
-        icon: 'las la-monument'
+        icon: toSvgString(lasMonument)
     },
     '595': {
-        icon: 'las la-mountain'
+        icon: toSvgString(lasMountain)
     },
     '596': {
-        icon: 'las la-campground'
+        icon: toSvgString(lasCampground)
     },
     '597': {
-        icon: 'las la-hotel'
+        icon: toSvgString(lasHotel)
     },
     '599': {
-        icon: 'las la-passport'
+        icon: toSvgString(lasPassport)
     },
     // 600 - 699 : Expense - Education & Studying
     '600': {
-        icon: 'las la-book-reader'
+        icon: toSvgString(lasBookReader)
     },
     '610': {
-        icon: 'las la-book-open'
+        icon: toSvgString(lasBookOpen)
     },
     '611': {
-        icon: 'las la-book'
+        icon: toSvgString(lasBook)
     },
     '620': {
-        icon: 'las la-newspaper'
+        icon: toSvgString(lasNewspaper)
     },
     '640': {
-        icon: 'las la-graduation-cap'
+        icon: toSvgString(lasGraduationCap)
     },
     '660': {
-        icon: 'las la-chalkboard-teacher'
+        icon: toSvgString(lasChalkboardTeacher)
     },
     '680': {
-        icon: 'las la-award'
+        icon: toSvgString(lasAward)
     },
     // 700 - 799 : Expense - Gifts & Donations
     '700': {
-        icon: 'las la-glass-cheers'
+        icon: toSvgString(lasGlassCheers)
     },
     '710': {
-        icon: 'las la-gift'
+        icon: toSvgString(lasGift)
     },
     '711': {
-        icon: 'las la-gifts'
+        icon: toSvgString(lasGifts)
     },
     '720': {
-        icon: 'las la-birthday-cake'
+        icon: toSvgString(lasBirthdayCake)
     },
     '760': {
-        icon: 'las la-ribbon'
+        icon: toSvgString(lasRibbon)
     },
     '780': {
-        icon: 'las la-donate'
+        icon: toSvgString(lasDonate)
     },
     // 800 - 899 : Expense - Medical & Healthcare
     '800': {
-        icon: 'las la-briefcase-medical'
+        icon: toSvgString(lasBriefcaseMedical)
     },
     '810': {
-        icon: 'las la-hospital'
+        icon: toSvgString(lasHospital)
     },
     '811': {
-        icon: 'las la-ambulance'
+        icon: toSvgString(lasAmbulance)
     },
     '820': {
-        icon: 'las la-user-nurse'
+        icon: toSvgString(lasUserNurse)
     },
     '821': {
-        icon: 'las la-user-md'
+        icon: toSvgString(lasUserMd)
     },
     '840': {
-        icon: 'las la-stethoscope'
+        icon: toSvgString(lasStethoscope)
     },
     '850': {
-        icon: 'las la-syringe'
+        icon: toSvgString(lasSyringe)
     },
     '860': {
-        icon: 'las la-capsules'
+        icon: toSvgString(lasCapsules)
     },
     '861': {
-        icon: 'las la-tablets'
+        icon: toSvgString(lasTablets)
     },
     '862': {
-        icon: 'las la-pills'
+        icon: toSvgString(lasPills)
     },
     '863': {
-        icon: 'las la-band-aid'
+        icon: toSvgString(lasBandAid)
     },
     '870': {
-        icon: 'las la-x-ray'
+        icon: toSvgString(lasXRay)
     },
     '880': {
-        icon: 'las la-glasses'
+        icon: toSvgString(lasGlasses)
     },
     '881': {
-        icon: 'las la-wheelchair'
+        icon: toSvgString(lasWheelchair)
     },
     '890': {
-        icon: 'las la-thermometer'
+        icon: toSvgString(lasThermometer)
     },
     '891': {
-        icon: 'las la-microscope'
+        icon: toSvgString(lasMicroscope)
     },
     '892': {
-        icon: 'las la-pager'
+        icon: toSvgString(lasPager)
     },
     '893': {
-        icon: 'las la-vial'
+        icon: toSvgString(lasVial)
     },
     // 900 - 999 : Expense - Finance & Insurance
     '900': {
-        icon: 'las la-landmark'
+        icon: toSvgString(lasLandmark)
     },
     '910': {
-        icon: 'las la-coins'
+        icon: toSvgString(lasCoins)
     },
     '920': {
-        icon: 'las la-receipt'
+        icon: toSvgString(lasReceipt)
     },
     '930': {
-        icon: 'las la-hand-holding-usd'
+        icon: toSvgString(lasHandHoldingUsd)
     },
     '950': {
-        icon: 'las la-file-invoice-dollar'
+        icon: toSvgString(lasFileInvoiceDollar)
     },
     '960': {
-        icon: 'las la-clipboard-check'
+        icon: toSvgString(lasClipboardCheck)
     },
     '970': {
-        icon: 'las la-percentage'
+        icon: toSvgString(lasPercentage)
     },
     '980': {
-        icon: 'las la-credit-card'
+        icon: toSvgString(lasCreditCard)
     },
     '981': {
-        icon: 'las la-piggy-bank'
+        icon: toSvgString(lasPiggyBank)
     },
     '990': {
-        icon: 'las la-gavel'
+        icon: toSvgString(lasGavel)
     },
     // 1000 - 1999 : Expense - Miscellaneous
     '1000': {
-        icon: 'las la-pen'
+        icon: toSvgString(lasPen)
     },
     '1010': {
-        icon: 'las la-minus-circle'
+        icon: toSvgString(lasMinusCircle)
     },
     '1020': {
-        icon: 'lab la-dev'
+        icon: toSvgString(labDev)
     },
     '1021': {
-        icon: 'las la-laptop-code'
+        icon: toSvgString(lasLaptopCode)
     },
     '1022': {
-        icon: 'las la-server'
+        icon: toSvgString(lasServer)
     },
     '1023': {
-        icon: 'las la-hdd'
+        icon: toSvgString(lasHdd)
     },
     '1024': {
-        icon: 'las la-memory'
+        icon: toSvgString(lasMemory)
     },
     '1025': {
-        icon: 'las la-microchip'
+        icon: toSvgString(lasMicrochip)
     },
     '1026': {
-        icon: 'las la-robot'
+        icon: toSvgString(lasRobot)
     },
     '1027': {
-        icon: 'las la-link'
+        icon: toSvgString(lasLink)
     },
     '1100': {
-        icon: 'las la-seedling'
+        icon: toSvgString(lasSeedling)
     },
     // 2000 - 2099 : Income - Occupational Earnings
     '2000': {
-        icon: 'las la-suitcase'
+        icon: toSvgString(lasSuitcase)
     },
     '2010': {
-        icon: 'las la-wallet'
+        icon: toSvgString(lasWallet)
     },
     '2020': {
-        icon: 'las la-trophy'
+        icon: toSvgString(lasTrophy)
     },
     '2021': {
-        icon: 'las la-medal'
+        icon: toSvgString(lasMedal)
     },
     '2080': {
-        icon: 'las la-user-clock'
+        icon: toSvgString(lasUserClock)
     },
     // 2000 - 2099 : Income - Finance & Investment
     '2100': {
-        icon: 'las la-chart-area'
+        icon: toSvgString(lasChartArea)
     },
     '2101': {
-        icon: 'las la-chart-line'
+        icon: toSvgString(lasChartLine)
     },
     // 3000 - 3999 : Income - Miscellaneous
     '3010': {
-        icon: 'las la-plus-circle'
+        icon: toSvgString(lasPlusCircle)
     },
     '3100': {
-        icon: 'las la-recycle'
+        icon: toSvgString(lasRecycle)
     },
     // 4000 - 4099 : Transfer
     '4000': {
-        icon: 'las la-exchange-alt'
+        icon: toSvgString(lasExchangeAlt)
     },
     '4900': {
-        icon: 'las la-arrow-circle-right'
+        icon: toSvgString(lasArrowCircleRight)
     },
     // 5000 - 5999 : Miscellaneous
     '5000': {
-        icon: 'las la-star'
+        icon: toSvgString(lasStar)
     },
     '5010': {
-        icon: 'las la-magic'
+        icon: toSvgString(lasMagic)
     },
     '5020': {
-        icon: 'las la-infinity'
+        icon: toSvgString(lasInfinity)
     },
     '5030': {
-        icon: 'las la-clipboard-list'
+        icon: toSvgString(lasClipboardList)
     },
     '5040': {
-        icon: 'las la-trash-alt'
+        icon: toSvgString(lasTrashAlt)
     },
     '5050': {
-        icon: 'las la-weight-hanging'
+        icon: toSvgString(lasWeightHanging)
     },
     '5100': {
-        icon: 'las la-shopping-bag'
+        icon: toSvgString(lasShoppingBag)
     },
     '5101': {
-        icon: 'las la-shopping-basket'
+        icon: toSvgString(lasShoppingBasket)
     },
     '5102': {
-        icon: 'las la-shopping-cart'
+        icon: toSvgString(lasShoppingCart)
     },
     '5200': {
-        icon: 'las la-money-bill-wave-alt'
+        icon: toSvgString(lasMoneyBillWaveAlt)
     },
     // 6000 - 9999 : Brands
     '6000': {
-        icon: 'lab la-amazon'
+        icon: toSvgString(labAmazon)
     },
     '6001': {
-        icon: 'lab la-ebay'
+        icon: toSvgString(labEbay)
     },
     '6010': {
-        icon: 'lab la-line'
+        icon: toSvgString(labLine)
     },
     '6100': {
-        icon: 'lab la-app-store'
+        icon: toSvgString(labAppStore)
     },
     '6101': {
-        icon: 'lab la-google-play'
+        icon: toSvgString(labGooglePlay)
     },
     '6200': {
-        icon: 'lab la-windows'
+        icon: toSvgString(labWindows)
     },
     '6300': {
-        icon: 'lab la-kickstarter'
+        icon: toSvgString(labKickstarter)
     },
     '6400': {
-        icon: 'lab la-uber'
+        icon: toSvgString(labUber)
     },
     '6410': {
-        icon: 'lab la-airbnb'
+        icon: toSvgString(labAirbnb)
     },
     '6500': {
-        icon: 'lab la-fedex'
+        icon: toSvgString(labFedex)
     },
     '6501': {
-        icon: 'lab la-ups'
+        icon: toSvgString(labUps)
     },
     '6502': {
-        icon: 'lab la-usps'
+        icon: toSvgString(labUsps)
     },
     '6503': {
-        icon: 'lab la-dhl'
+        icon: toSvgString(labDhl)
     },
     '7000': {
-        icon: 'lab la-playstation'
+        icon: toSvgString(labPlaystation)
     },
     '7001': {
-        icon: 'lab la-xbox'
+        icon: toSvgString(labXbox)
     },
     '7100': {
-        icon: 'lab la-steam'
+        icon: toSvgString(labSteam)
     },
     '7200': {
-        icon: 'lab la-youtube'
+        icon: toSvgString(labYoutube)
+    },
+    '7201': {
+        icon: toSvgString(labTiktok)
     },
     '7300': {
-        icon: 'lab la-spotify'
+        icon: toSvgString(labSpotify)
     },
     '7301': {
-        icon: 'lab la-itunes'
+        icon: toSvgString(labItunes)
     },
     '8000': {
-        icon: 'lab la-evernote'
+        icon: toSvgString(labEvernote)
     },
     '8100': {
-        icon: 'lab la-adobe'
+        icon: toSvgString(labAdobe)
     },
     '9000': {
-        icon: 'lab la-aws'
+        icon: toSvgString(labAws)
     },
     '9001': {
-        icon: 'lab la-linode'
+        icon: toSvgString(labLinode)
     },
     '9002': {
-        icon: 'lab la-digital-ocean'
+        icon: toSvgString(labDigitalOcean)
     },
     '9100': {
-        icon: 'lab la-github'
+        icon: toSvgString(labGithub)
     },
     '9101': {
-        icon: 'lab la-bitbucket'
+        icon: toSvgString(labBitbucket)
     }
 };
 

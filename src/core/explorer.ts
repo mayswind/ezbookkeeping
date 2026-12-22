@@ -206,7 +206,8 @@ export enum TransactionExplorerDataDimensionType {
     DestinationAmountRangeEqualWidth = 'destinationAmountRangeEqualWidth',
     DestinationAmountRangeLogScale = 'destinationAmountRangeLogScale',
     DestinationAmountRangeStandardDeviation = 'destinationAmountRangeStandardDeviation',
-    DestinationAmountRangeNaturalBreaks = 'destinationAmountRangeNaturalBreaks'
+    DestinationAmountRangeNaturalBreaks = 'destinationAmountRangeNaturalBreaks',
+    GeoLocation = 'geoLocation'
 }
 
 export class TransactionExplorerDataDimension implements NameValue {
@@ -248,6 +249,8 @@ export class TransactionExplorerDataDimension implements NameValue {
     public static readonly DestinationAmountRangeLogScale = new TransactionExplorerDataDimension('Transfer In Amount Range (Log Scale)', TransactionExplorerDataDimensionType.DestinationAmountRangeLogScale, false, true);
     public static readonly DestinationAmountRangeStandardDeviation = new TransactionExplorerDataDimension('Transfer In Amount Range (Standard Deviation)', TransactionExplorerDataDimensionType.DestinationAmountRangeStandardDeviation, false, true);
     public static readonly DestinationAmountRangeNaturalBreaks = new TransactionExplorerDataDimension('Transfer In Amount Range (Natural Breaks)', TransactionExplorerDataDimensionType.DestinationAmountRangeNaturalBreaks, false, true);
+
+    public static readonly GeoLocation = new TransactionExplorerDataDimension('Geographic Location', TransactionExplorerDataDimensionType.GeoLocation, false, false);
 
     public static readonly CategoryDimensionDefault = TransactionExplorerDataDimension.Query;
     public static readonly SeriesDimensionDefault = TransactionExplorerDataDimension.None;
@@ -405,6 +408,7 @@ export enum TransactionExplorerChartTypeValue {
     Sunburst = 'sunburst',
     Heatmap = 'heatmap',
     CalendarHeatmap = 'calendarHeatmap',
+    MapHeatmap = 'mapHeatmap',
     Custom = 'custom'
 }
 
@@ -430,6 +434,7 @@ export class TransactionExplorerChartType implements NameValue {
     public static readonly Sunburst = new TransactionExplorerChartType('Sunburst Chart', TransactionExplorerChartTypeValue.Sunburst, undefined, true, undefined);
     public static readonly Heatmap = new TransactionExplorerChartType('Heatmap Chart', TransactionExplorerChartTypeValue.Heatmap, undefined, true, undefined);
     public static readonly CalendarHeatmap = new TransactionExplorerChartType('Calendar Heatmap Chart', TransactionExplorerChartTypeValue.CalendarHeatmap, TransactionExplorerDataDimensionType.DateTimeByYearMonthDay, false, ChartSortingType.DisplayOrder.type);
+    public static readonly MapHeatmap = new TransactionExplorerChartType('Map Heatmap Chart', TransactionExplorerChartTypeValue.MapHeatmap, TransactionExplorerDataDimensionType.GeoLocation, false, ChartSortingType.DisplayOrder.type);
     public static readonly Custom = new TransactionExplorerChartType('Custom Chart', TransactionExplorerChartTypeValue.Custom, undefined, false, undefined);
 
     public static readonly Default = TransactionExplorerChartType.Pie;

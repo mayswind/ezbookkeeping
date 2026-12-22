@@ -9,8 +9,8 @@ var ar = &LocaleTextItems{
 		AppName: "ezBookkeeping",
 	},
 	DefaultTypes: &DefaultTypes{
-		DecimalSeparator:    core.DECIMAL_SEPARATOR_DOT,
-		DigitGroupingSymbol: core.DIGIT_GROUPING_SYMBOL_COMMA,
+		DecimalSeparator:    core.DECIMAL_SEPARATOR_ARABIC,
+		DigitGroupingSymbol: core.DIGIT_GROUPING_SYMBOL_ARABIC,
 	},
 	DataConverterTextItems: &DataConverterTextItems{
 		Alipay:       "Alipay",

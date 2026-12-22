@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, useTemplateRef } from 'vue';
+import { ref, shallowRef, computed, useTemplateRef, watch, nextTick, onBeforeUnmount } from 'vue';
 
 import { useTokensStore } from '@/stores/token.ts';
 
@@ -17,7 +17,7 @@ import { useI18n } from '@/locales/helpers.ts';
 
 import type { Coordinate } from '@/core/coordinate.ts';
 import { isNumber } from '@/lib/common.ts';
-import type { MapInstance } from '@/lib/map/base.ts';
+import type { MapInstance, MapHeatmapRegion } from '@/lib/map/base.ts';
 import { createMapInstance } from '@/lib/map/index.ts';
 
 const props = defineProps<{
@@ -26,9 +26,13 @@ const props = defineProps<{
     mapStyle?: Record<string, string>;
     enableZoomControl?: boolean;
     geoLocation?: Coordinate;
+    heatmapRegions?: MapHeatmapRegion[];
+    initialZoomLevel?: number;
 }>();
 
 const emit = defineEmits<{
+    (e: 'zoom-change', level: number): void;
+    (e: 'click:region', id: string): void;
     (e: 'click', geoLocation: Coordinate): void;
 }>();
 
@@ -37,14 +41,12 @@ const { tt, getCurrentLanguageInfo } = useI18n();
 const tokensStore = useTokensStore();
 
 const mapContainer = useTemplateRef<HTMLElement>('mapContainer');
-const mapInstance = ref<MapInstance | null>(createMapInstance({
-    enableZoomControl: props.enableZoomControl
-}));
+const mapInstance = shallowRef<MapInstance | null>(createViewMapInstance());
 const initCenter = ref<Coordinate>({
     latitude: 0,
     longitude: 0
 });
-const zoomLevel = ref<number>(1);
+const zoomLevel = ref<number>(getInitialZoomLevel());
 
 const mapSupported = computed<boolean>(() => !!mapInstance.value);
 const mapDependencyLoaded = computed<boolean>(() => mapInstance.value?.dependencyLoaded || false);
@@ -64,9 +66,37 @@ const finalMapStyle = computed<Record<string, string>>(() => {
     return styles;
 });
 
+function createViewMapInstance(): MapInstance | null {
+    return createMapInstance({
+        enableZoomControl: props.enableZoomControl
+    });
+}
+
+function getInitialZoomLevel(): number {
+    if (mapInstance.value) {
+        if (isNumber(props.initialZoomLevel) && props.initialZoomLevel >= mapInstance.value.getMinZoomLevel() && props.initialZoomLevel <= mapInstance.value.getMaxZoomLevel()) {
+            return props.initialZoomLevel;
+        } else {
+            return mapInstance.value.getDefaultZoomLevel();
+        }
+    }
+
+    return props.initialZoomLevel ?? 1;
+}
+
 function initMapView(): void {
     let isFirstInit = false;
     let centerChanged = false;
+
+    if (mapInstance.value && !mapDependencyLoaded.value) {
+        const instance = createViewMapInstance();
+
+        if (instance?.dependencyLoaded) {
+            mapInstance.value = instance;
+            nextTick(initMapView);
+            return;
+        }
+    }
 
     if (!mapSupported.value || !mapDependencyLoaded.value || !mapInstance.value) {
         return;
@@ -76,7 +106,7 @@ function initMapView(): void {
         if (initCenter.value.latitude !== props.geoLocation.latitude || initCenter.value.longitude !== props.geoLocation.longitude) {
             initCenter.value.latitude = props.geoLocation.latitude;
             initCenter.value.longitude = props.geoLocation.longitude;
-            zoomLevel.value = mapInstance.value.getDefaultZoomLevel();
+            zoomLevel.value = getInitialZoomLevel();
 
             centerChanged = true;
         }
@@ -111,6 +141,8 @@ function initMapView(): void {
                 } else if (mapInstance.value) {
                     zoomLevel.value = Math.round(mapInstance.value.getZoomLevel());
                 }
+
+                emit('zoom-change', zoomLevel.value);
             },
         });
 
@@ -123,10 +155,22 @@ function initMapView(): void {
         mapInstance.value.setMapCenterTo(initCenter.value, zoomLevel.value);
     }
 
-    if (centerChanged && zoomLevel.value > mapInstance.value.getMinZoomLevel()) {
+    if (isFirstInit) {
+        emit('zoom-change', zoomLevel.value);
+    }
+
+    updateHeatmapRegions();
+
+    if (centerChanged && !props.heatmapRegions && zoomLevel.value > mapInstance.value.getMinZoomLevel()) {
         mapInstance.value.setMapCenterMarker(initCenter.value);
     } else if (centerChanged && zoomLevel.value <= mapInstance.value.getMinZoomLevel()) {
         mapInstance.value.removeMapCenterMarker();
+    }
+}
+
+function updateHeatmapRegions(): void {
+    if (props.heatmapRegions && mapInstance.value?.inited) {
+        mapInstance.value.setHeatmapRegions(props.heatmapRegions, id => emit('click:region', id));
     }
 }
 
@@ -172,6 +216,16 @@ function zoomOut(): void {
     mapInstance.value.zoomOut();
 }
 
+onBeforeUnmount(() => {
+    if (props.heatmapRegions && mapInstance.value?.inited) {
+        mapInstance.value.setHeatmapRegions([]);
+    }
+});
+
+watch(() => props.heatmapRegions, () => {
+    updateHeatmapRegions();
+});
+
 defineExpose({
     initMapView,
     setMarkerPosition,
@@ -185,5 +239,16 @@ defineExpose({
 <style>
 .map-view-container {
     width: 100%;
+
+    .map-heatmap-label {
+        left: 0;
+        text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-weight: bold;
+    }
 }
 </style>

@@ -42,7 +42,6 @@ import Framework7PhotoBrowser from 'framework7/components/photo-browser';
 import Framework7Vue, { registerComponents } from 'framework7-vue/bundle';
 
 import 'framework7-icons';
-import 'line-awesome/dist/line-awesome/css/line-awesome.css';
 
 import { VueDatePicker } from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';

@@ -315,35 +315,61 @@ export default defineConfig(() => {
                                 test: /[\\/]node_modules[\\/]leaflet[\\/]/i
                             },
                             {
-                                name:  'moment',
-                                test: /[\\/]node_modules[\\/](moment|moment-timezone)[\\/]/i
-                            },
-                            {
                                 name:  'echarts',
                                 test: /[\\/]node_modules[\\/](echarts|zrender|tslib|resize-detector)[\\/]/i
-                            },
-                            {
-                                name:  'ua-parser',
-                                test: /[\\/]node_modules[\\/]ua-parser-js[\\/]/i
                             },
                             {
                                 name:  'chardet',
                                 test: /[\\/]node_modules[\\/]chardet[\\/]/i
                             },
                             {
+                                name:  'line-awesome',
+                                test: /[\\/]node_modules[\\/]line-awesome[\\/]/i
+                            },
+                            {
+                                name:  'mdi',
+                                test: /[\\/]node_modules[\\/]@mdi[\\/]/i
+                            },
+                            {
                                 name: 'monaco-editor',
                                 test: /[\\/]node_modules[\\/](monaco-editor|monaco-editor-core)[\\/]/i
                             },
                             {
+                                name:  'vue-compiler',
+                                test: id => {
+                                    if (/[\\/]node_modules[\\/]@vue[\\/](compiler-core|compiler-dom)[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/]vue[\\/](index\.js|dist[\\/]vue\.cjs(?:\.prod)?\.js)$/i.test(id)) {
+                                        return true;
+                                    } else {
+                                        return false;
+                                    }
+                                }
+                            },
+                            {
+                                name:  'vendor-core',
+                                test: id => {
+                                    if (/[\\/]node_modules[\\/]ua-parser-js[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (id === '\0vite/modulepreload-polyfill.js') {
+                                        return true;
+                                    } else {
+                                        return false;
+                                    }
+                                }
+                            },
+                            {
                                 name:  'vendor-mobile',
-                                test: /[\\/]node_modules[\\/](dom7|framework7.*|skeleton-elements|swiper)[\\/]/i
+                                test: /[\\/]node_modules[\\/](dom7|framework7.*|skeleton-elements|swiper|path-to-regexp|ssr-window)[\\/]/i
                             },
                             {
                                 name:  'vendor-desktop',
                                 test: id => {
-                                    if (/[\\/]node_modules[\\/](vuetify|vue-router|vue3-perfect-scrollbar|perfect-scrollbar|vuedraggable|sortablejs|@mdi.*)[\\/]/i.test(id)) {
+                                    if (/[\\/]node_modules[\\/](vuetify|@vuetify[\\/]v0|vue-router|vue3-perfect-scrollbar|perfect-scrollbar|vuedraggable|sortablejs)[\\/]/i.test(id)) {
                                         return true;
                                     } else if (/[\\/]node_modules[\\/]vue-echarts[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/]register-service-worker[\\/]/i.test(id)) {
                                         return true;
                                     } else if (/plugin-vuetify:/i.test(id)) {
                                         return true;
@@ -354,7 +380,25 @@ export default defineConfig(() => {
                             },
                             {
                                 name:  'vendor-common',
-                                test: /[\\/]node_modules[\\/]/i
+                                test: id => {
+                                    if (/[\\/]node_modules[\\/](vue|pinia|vue-i18n)[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/]@vue[\\/](runtime-core|runtime-dom|reactivity|shared|devtools-api|devtools-kit|devtools-shared)[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/](@vuepic[\\/]vue-datepicker|@vueuse[\\/](core|shared)|date-fns|@date-fns[\\/]tz|@floating-ui[\\/](core|dom|utils|vue))[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/]@intlify[\\/](core-base|message-compiler|shared)[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (/[\\/]node_modules[\\/](axios|cbor-js|clipboard|crypto-js|decimal\.js|jalaali-js|birpc|hookable|nostics|perfect-debounce)[\\/]/i.test(id)) {
+                                        return true;
+                                    } else if (id === '\0vite/preload-helper.js' || id === '__vite-browser-external') {
+                                        return true;
+                                    } else if (/plugin-vue:/i.test(id)) {
+                                        return true;
+                                    } else {
+                                        return false;
+                                    }
+                                }
                             },
                             {
                                 name:  'common',
@@ -367,7 +411,7 @@ export default defineConfig(() => {
                                         return true;
                                     } else if (/[\\/]src[\\/]views[\\/]base[\\/]/i.test(id)) {
                                         return true;
-                                    } else if (/[\\/]src[\\/]locales[\\/](helpers|index)\.(js|ts)/i.test(id)) {
+                                    } else if (/[\\/]src[\\/]locales[\\/]((helpers|index)\.(js|ts)|en\.json|calendar[\\/])/i.test(id)) {
                                         return true;
                                     } else {
                                         return false;

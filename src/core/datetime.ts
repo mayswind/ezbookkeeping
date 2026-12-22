@@ -32,6 +32,10 @@ export interface DateTime {
     getGregorianCalendarYearDashMonthDashDay(): TextualYearMonthDay;
     getGregorianCalendarYearDashMonth(): TextualYearMonth;
     getMaxDayOfGregorianCalendarMonth(): number;
+    getFirstDateTimeOfGregorianCalendarMonth(): DateTime;
+    getLastDateTimeOfGregorianCalendarMonth(): DateTime;
+    getFirstDateTimeOfGregorianCalendarDay(): DateTime;
+    getLastDateTimeOfGregorianCalendarDay(): DateTime;
     getWeekDay(): WeekDay;
     getWeekDayDisplayName(options: DateTimeFormatOptions): string
     getWeekDayDisplayShortName(options: DateTimeFormatOptions): string;
@@ -68,12 +72,12 @@ export interface DateTimeFormatOptions {
 }
 
 export interface DateTimeLocaleData {
-    months: () => string[];
-    monthsShort: () => string[];
-    weekdays: () => string[];
-    weekdaysShort: () => string[];
-    weekdaysMin: () => string[];
-    meridiem: (hour: number, minute: number, isLower: boolean) => string;
+    months: string[];
+    monthsShort: string[];
+    weekdays: string[];
+    weekdaysShort: string[];
+    weekdaysMin: string[];
+    meridiem: [string, string];
 }
 
 export type TextualYearMonth = `${number}-${number}`;

@@ -40,8 +40,8 @@ export type HiddenAmount = '***';
 export interface NumberFormatOptions {
     readonly numeralSystem: NumeralSystem;
     readonly digitGrouping: DigitGroupingType;
-    readonly digitGroupingSymbol: string;
-    readonly decimalSeparator: string;
+    readonly digitGroupingSymbol: DigitGroupingSymbol;
+    readonly decimalSeparator: DecimalSeparator;
     readonly decimalNumberCount?: number;
     readonly trimTailZero?: boolean;
 }
@@ -250,19 +250,22 @@ export class DecimalSeparator implements TypeAndName, NumeralSymbolType {
     private static readonly allInstancesByTypeName: Record<string, DecimalSeparator> = {};
 
     public static readonly LanguageDefaultType: number = 0;
-    public static readonly Dot = new DecimalSeparator(1, 'Dot', '.');
-    public static readonly Comma = new DecimalSeparator(2, 'Comma', ',');
+    public static readonly Dot = new DecimalSeparator(1, 'Dot', '.', undefined);
+    public static readonly Comma = new DecimalSeparator(2, 'Comma', ',', undefined);
+    public static readonly Arabic = new DecimalSeparator(3, 'Arabic', '\u066B', DecimalSeparator.Dot);
 
     public static readonly Default = DecimalSeparator.Dot;
 
     public readonly type: number;
     public readonly name: string;
     public readonly symbol: string;
+    public readonly alternate?: DecimalSeparator;
 
-    private constructor(type: number, name: string, symbol: string) {
+    private constructor(type: number, name: string, symbol: string, alternate: DecimalSeparator | undefined) {
         this.type = type;
         this.name = name;
         this.symbol = symbol;
+        this.alternate = alternate;
 
         DecimalSeparator.allInstances.push(this);
         DecimalSeparator.allInstancesByType[type] = this;
@@ -288,21 +291,24 @@ export class DigitGroupingSymbol implements TypeAndName, NumeralSymbolType {
     private static readonly allInstancesByTypeName: Record<string, DigitGroupingSymbol> = {};
 
     public static readonly LanguageDefaultType: number = 0;
-    public static readonly Dot = new DigitGroupingSymbol(1, 'Dot', '.');
-    public static readonly Comma = new DigitGroupingSymbol(2, 'Comma', ',');
-    public static readonly Space = new DigitGroupingSymbol(3, 'Space', ' ');
-    public static readonly Apostrophe = new DigitGroupingSymbol(4, 'Apostrophe', '\'');
+    public static readonly Dot = new DigitGroupingSymbol(1, 'Dot', '.', undefined);
+    public static readonly Comma = new DigitGroupingSymbol(2, 'Comma', ',', undefined);
+    public static readonly Space = new DigitGroupingSymbol(3, 'Space', ' ', undefined);
+    public static readonly Apostrophe = new DigitGroupingSymbol(4, 'Apostrophe', '\'', undefined);
+    public static readonly Arabic = new DigitGroupingSymbol(5, 'Arabic', '\u066C', DigitGroupingSymbol.Comma);
 
     public static readonly Default = DigitGroupingSymbol.Comma;
 
     public readonly type: number;
     public readonly name: string;
     public readonly symbol: string;
+    public readonly alternate?: DigitGroupingSymbol;
 
-    private constructor(type: number, name: string, symbol: string) {
+    private constructor(type: number, name: string, symbol: string, alternate: DigitGroupingSymbol | undefined) {
         this.type = type;
         this.name = name;
         this.symbol = symbol;
+        this.alternate = alternate;
 
         DigitGroupingSymbol.allInstances.push(this);
         DigitGroupingSymbol.allInstancesByType[type] = this;
@@ -334,7 +340,7 @@ export class DigitGroupingType implements TypeAndName {
         }
     );
     public static readonly ThousandsSeparator = new DigitGroupingType(2, 'ThousandsSeparator', 'Thousands Separator', true,
-        (numericChars: string[], digitGroupingSymbol: string) => {
+        (numericChars: string[], digitGroupingSymbol: DigitGroupingSymbol) => {
             if (numericChars.length <= 3) {
                 return numericChars.join('');
             }
@@ -343,7 +349,7 @@ export class DigitGroupingType implements TypeAndName {
 
             for (let i = numericChars.length - 1, j = 0; i >= 0; i--, j++) {
                 if (j > 0 && j % 3 === 0) {
-                    ret = digitGroupingSymbol + ret;
+                    ret = digitGroupingSymbol.symbol + ret;
                 }
 
                 ret = numericChars[i] + ret;
@@ -353,7 +359,7 @@ export class DigitGroupingType implements TypeAndName {
         }
     );
     public static readonly IndianNumberGrouping = new DigitGroupingType(3, 'IndianNumberGrouping', 'Indian Number Grouping', true,
-        (numericChars: string[], digitGroupingSymbol: string) => {
+        (numericChars: string[], digitGroupingSymbol: DigitGroupingSymbol) => {
             if (numericChars.length <= 3) {
                 return numericChars.join('');
             }
@@ -363,9 +369,9 @@ export class DigitGroupingType implements TypeAndName {
 
             for (let i = length - 1, j = 0; i >= 0; i--, j++) {
                 if (j === 3) {
-                    ret = digitGroupingSymbol + ret;
+                    ret = digitGroupingSymbol.symbol + ret;
                 } else if (j > 3 && (j - 3) % 2 === 0) {
-                    ret = digitGroupingSymbol + ret;
+                    ret = digitGroupingSymbol.symbol + ret;
                 }
 
                 ret = numericChars[i] + ret;
@@ -381,9 +387,9 @@ export class DigitGroupingType implements TypeAndName {
     public readonly typeName: string;
     public readonly name: string;
     public readonly enabled: boolean;
-    public readonly format: (numericChars: string[], digitGroupingSymbol: string) => string;
+    public readonly format: (numericChars: string[], digitGroupingSymbol: DigitGroupingSymbol) => string;
 
-    private constructor(type: number, typeName: string, name: string, enabled: boolean, format: (numericChars: string[], digitGroupingSymbol: string) => string) {
+    private constructor(type: number, typeName: string, name: string, enabled: boolean, format: (numericChars: string[], digitGroupingSymbol: DigitGroupingSymbol) => string) {
         this.type = type;
         this.typeName = typeName;
         this.name = name;

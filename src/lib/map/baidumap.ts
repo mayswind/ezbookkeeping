@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import type { Coordinate } from '@/core/coordinate.ts';
-import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions } from './base.ts';
+import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions, MapHeatmapRegion } from './base.ts';
 
 import { isFunction } from '@/lib/common.ts';
 import { asyncLoadAssets } from '@/lib/misc.ts';
@@ -62,6 +62,7 @@ export class BaiduMapInstance implements MapInstance {
     private baiduMapNavigationControl: unknown = null;
     private baiduMapCenterPosition: unknown = null;
     private baiduMapCenterMarker: unknown | null;
+    private baiduHeatmapOverlays: unknown[] = [];
 
     public constructor(options: MapCreateOptions) {
         this.dependencyLoaded = !!BaiduMapProvider.BMap;
@@ -237,6 +238,81 @@ export class BaiduMapInstance implements MapInstance {
 
         this.baiduMapInstance.removeOverlay(this.baiduMapCenterMarker);
         this.baiduMapCenterMarker = null;
+    }
+
+    public setHeatmapRegions(regions: MapHeatmapRegion[], onClick?: (id: string) => void): void {
+        if (!this.baiduMapInstance) {
+            return;
+        }
+
+        for (const overlay of this.baiduHeatmapOverlays) {
+            this.baiduMapInstance.removeOverlay(overlay);
+        }
+
+        const BMap = BaiduMapProvider.BMap;
+        const overlays: unknown[] = [];
+        this.baiduHeatmapOverlays = overlays;
+
+        for (const region of regions) {
+            const originalPoints = [...region.path, region.center].map(point => new BMap.Point(point.longitude, point.latitude));
+
+            new Promise<unknown[]>(resolve => {
+                this.baiduMapConverter.translate(originalPoints, BaiduMapProvider.COORDINATES_WGS84, BaiduMapProvider.COORDINATES_BD09, data => {
+                    if (data.status !== 0 || !data.points) {
+                        logger.warn('baidu map geo position convert failed');
+                        resolve(originalPoints);
+                    } else {
+                        resolve(data.points);
+                    }
+                });
+            }).then(points => {
+                if (overlays !== this.baiduHeatmapOverlays) {
+                    return;
+                }
+
+                const polygon = new BMap.Polygon(points.slice(0, 4), {
+                    strokeColor: region.color,
+                    strokeWeight: 1,
+                    fillColor: region.color,
+                    fillOpacity: 0.55
+                });
+
+                if (!region.label) {
+                    if (isFunction(onClick)) {
+                        polygon.addEventListener('click', () => onClick(region.id));
+                    }
+
+                    this.baiduMapInstance.addOverlay(polygon);
+                    overlays.push(polygon);
+                    return;
+                }
+
+                const labelContent = document.createElement('span');
+                labelContent.className = 'map-heatmap-label';
+                labelContent.textContent = region.label;
+                labelContent.style.color = region.labelColor;
+                labelContent.style.display = 'inline-block';
+
+                const label = new BMap.Label(labelContent.outerHTML, { position: points[4] });
+                label.setStyle({
+                    backgroundColor: 'transparent',
+                    border: '0',
+                    padding: '0',
+                    fontFamily: '"Helvetica Neue", Arial, Helvetica, sans-serif',
+                    lineHeight: '1.5',
+                    transform: 'translate(-50%, -50%)'
+                });
+
+                if (isFunction(onClick)) {
+                    polygon.addEventListener('click', () => onClick(region.id));
+                    label.addEventListener('click', () => onClick(region.id));
+                }
+
+                this.baiduMapInstance.addOverlay(polygon);
+                this.baiduMapInstance.addOverlay(label);
+                overlays.push(polygon, label);
+            });
+        }
     }
 
     public zoomIn(): void {

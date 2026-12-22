@@ -562,7 +562,7 @@ func (s *TransactionService) GetTransactionCount(c core.Context, uid int64, maxT
 }
 
 // CreateTransaction saves a new transaction to database
-func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64) error {
+func (s *TransactionService) CreateTransaction(c core.Context, transaction *models.Transaction, tagIds []int64, pictureIds []int64, notes *string) error {
 	if transaction.Uid <= 0 {
 		return errs.ErrUserIdInvalid
 	}
@@ -626,10 +626,23 @@ func (s *TransactionService) CreateTransaction(c core.Context, transaction *mode
 		UpdatedUnixTime: now,
 	}
 
+	var notesUpdateModel *models.TransactionNotes
+
+	if notes != nil && len(*notes) > 0 {
+		notesUpdateModel = &models.TransactionNotes{
+			Uid:             transaction.Uid,
+			Deleted:         false,
+			TransactionId:   transaction.TransactionId,
+			Content:         []byte(*notes),
+			CreatedUnixTime: now,
+			UpdatedUnixTime: now,
+		}
+	}
+
 	userDataDb := s.UserDataDB(transaction.Uid)
 
 	return userDataDb.DoTransaction(c, func(sess datastore.DatabaseSession) error {
-		return s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel)
+		return s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, tagIds, pictureIds, pictureUpdateModel, notesUpdateModel)
 	})
 }
 
@@ -741,7 +754,7 @@ func (s *TransactionService) BatchCreateTransactions(c core.Context, uid int64, 
 			transaction := transactions[i]
 			transactionTagIndexes := allTransactionTagIndexes[transaction.TransactionId]
 			transactionTagIds := allTransactionTagIds[transaction.TransactionId]
-			err := s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, transactionTagIds, nil, nil)
+			err := s.doCreateTransaction(c, userDataDb, sess, transaction, transactionTagIndexes, transactionTagIds, nil, nil, nil)
 
 			currentProcess = float64(i) / float64(len(transactions)) * 100
 
@@ -822,7 +835,7 @@ func (s *TransactionService) CreateScheduledTransactions(c core.Context, current
 			continue
 		}
 
-		err := s.CreateTransaction(c, transaction, tagIds, nil)
+		err := s.CreateTransaction(c, transaction, tagIds, nil, nil)
 
 		if err == nil {
 			successCount++
@@ -839,7 +852,7 @@ func (s *TransactionService) CreateScheduledTransactions(c core.Context, current
 }
 
 // ModifyTransaction saves an existed transaction to database
-func (s *TransactionService) ModifyTransaction(c core.Context, transaction *models.Transaction, changeToTransfer bool, currentTagIdsCount int, addTagIds []int64, removeTagIds []int64, addPictureIds []int64, removePictureIds []int64) error {
+func (s *TransactionService) ModifyTransaction(c core.Context, transaction *models.Transaction, changeToTransfer bool, currentTagIdsCount int, addTagIds []int64, removeTagIds []int64, addPictureIds []int64, removePictureIds []int64, notes *string) error {
 	if transaction.Uid <= 0 {
 		return errs.ErrUserIdInvalid
 	}
@@ -1237,6 +1250,36 @@ func (s *TransactionService) ModifyTransaction(c core.Context, transaction *mode
 
 			if err != nil {
 				log.Errorf(c, "[transactions.ModifyTransaction] failed to update new transaction picture info, because %s", err.Error())
+				return err
+			}
+		}
+
+		// Update transaction notes
+		if notes != nil {
+			oldNotes := &models.TransactionNotes{}
+			has, err := sess.Where("uid=? AND deleted=? AND transaction_id=?", transaction.Uid, false, transaction.TransactionId).Get(oldNotes)
+
+			if err != nil {
+				return err
+			}
+
+			notesUpdateModel := &models.TransactionNotes{
+				Uid:             transaction.Uid,
+				Deleted:         false,
+				TransactionId:   transaction.TransactionId,
+				Content:         []byte(*notes),
+				UpdatedUnixTime: now,
+			}
+
+			if !has && len(*notes) > 0 {
+				notesUpdateModel.CreatedUnixTime = now
+				_, err = sess.Insert(notesUpdateModel)
+			} else if has {
+				_, err = sess.Cols("content", "updated_unix_time").Where("uid=? AND deleted=? AND transaction_id=?", transaction.Uid, false, transaction.TransactionId).Update(notesUpdateModel)
+			}
+
+			if err != nil {
+				log.Errorf(c, "[transactions.ModifyTransaction] failed to save transaction notes, because %s", err.Error())
 				return err
 			}
 		}
@@ -1917,6 +1960,11 @@ func (s *TransactionService) DeleteTransaction(c core.Context, uid int64, transa
 		DeletedUnixTime: now,
 	}
 
+	notesUpdateModel := &models.TransactionNotes{
+		Deleted:         true,
+		DeletedUnixTime: now,
+	}
+
 	return s.UserDataDB(uid).DoTransaction(c, func(sess datastore.DatabaseSession) error {
 		// Get and verify current transaction
 		oldTransaction := &models.Transaction{}
@@ -1971,6 +2019,13 @@ func (s *TransactionService) DeleteTransaction(c core.Context, uid int64, transa
 
 		// Update transaction picture
 		_, err = sess.Cols("deleted", "deleted_unix_time").Where("uid=? AND deleted=? AND transaction_id=?", uid, false, oldTransaction.TransactionId).Update(pictureUpdateModel)
+
+		if err != nil {
+			return err
+		}
+
+		// Update transaction notes
+		_, err = sess.Cols("deleted", "deleted_unix_time").Where("uid=? AND deleted=? AND transaction_id=?", uid, false, oldTransaction.TransactionId).Update(notesUpdateModel)
 
 		if err != nil {
 			return err
@@ -2068,6 +2123,11 @@ func (s *TransactionService) DeleteAllTransactions(c core.Context, uid int64, de
 		DeletedUnixTime: now,
 	}
 
+	notesUpdateModel := &models.TransactionNotes{
+		Deleted:         true,
+		DeletedUnixTime: now,
+	}
+
 	accountUpdateModel := &models.Account{
 		Balance:         0,
 		Deleted:         deleteAccount,
@@ -2091,6 +2151,13 @@ func (s *TransactionService) DeleteAllTransactions(c core.Context, uid int64, de
 
 		// Update all transaction pictures to deleted
 		_, err = sess.Cols("deleted", "deleted_unix_time").Where("uid=? AND deleted=?", uid, false).Update(pictureUpdateModel)
+
+		if err != nil {
+			return err
+		}
+
+		// Update all transaction notes to deleted
+		_, err = sess.Cols("deleted", "deleted_unix_time").Where("uid=? AND deleted=?", uid, false).Update(notesUpdateModel)
 
 		if err != nil {
 			return err
@@ -2615,7 +2682,7 @@ func (s *TransactionService) GetTransactionIds(transactions []*models.Transactio
 	return transactionIds
 }
 
-func (s *TransactionService) doCreateTransaction(c core.Context, database datastore.Database, sess datastore.DatabaseSession, transaction *models.Transaction, transactionTagIndexes []*models.TransactionTagIndex, tagIds []int64, pictureIds []int64, pictureUpdateModel *models.TransactionPictureInfo) error {
+func (s *TransactionService) doCreateTransaction(c core.Context, database datastore.Database, sess datastore.DatabaseSession, transaction *models.Transaction, transactionTagIndexes []*models.TransactionTagIndex, tagIds []int64, pictureIds []int64, pictureUpdateModel *models.TransactionPictureInfo, notesUpdateModel *models.TransactionNotes) error {
 	// Get and verify source and destination account
 	sourceAccount, destinationAccount, err := s.getAccountModels(sess, transaction)
 
@@ -2783,7 +2850,7 @@ func (s *TransactionService) doCreateTransaction(c core.Context, database datast
 			transactionTagIndex := transactionTagIndexes[i]
 			transactionTagIndex.TransactionTime = transaction.TransactionTime
 
-			_, err := sess.Insert(transactionTagIndex)
+			_, err = sess.Insert(transactionTagIndex)
 
 			if err != nil {
 				log.Errorf(c, "[transactions.doCreateTransaction] failed to add transaction tag index, because %s", err.Error())
@@ -2798,6 +2865,16 @@ func (s *TransactionService) doCreateTransaction(c core.Context, database datast
 
 		if err != nil {
 			log.Errorf(c, "[transactions.doCreateTransaction] failed to update transaction picture info, because %s", err.Error())
+			return err
+		}
+	}
+
+	// Update transaction notes
+	if notesUpdateModel != nil && len(notesUpdateModel.Content) > 0 {
+		_, err = sess.Insert(notesUpdateModel)
+
+		if err != nil {
+			log.Errorf(c, "[transactions.doCreateTransaction] failed to add transaction notes, because %s", err.Error())
 			return err
 		}
 	}

@@ -28,7 +28,7 @@
         </template>
 
         <template #content>
-            <v-card min-height="800">
+            <v-card min-height="800" :class="{ 'd-flex flex-column': activeTab === 'chart' }">
                 <template #title>
                     <div class="title-and-toolbar d-flex align-center">
                         <span>{{ tt('Insights Explorer') }}</span>
@@ -138,7 +138,7 @@
                                         <v-divider class="my-2" v-if="!isCurrentDataTableEditable"/>
                                     </template>
 
-                                    <template v-if="(activeTab === 'table' && !isCurrentDataTableEditable) || (activeTab === 'chart' && currentExploration.chartType !== TransactionExplorerChartTypeValue.Custom)">
+                                    <template v-if="(activeTab === 'table' && !isCurrentDataTableEditable) || (activeTab === 'chart' && currentExploration.chartType !== TransactionExplorerChartTypeValue.MapHeatmap && currentExploration.chartType !== TransactionExplorerChartTypeValue.Custom)">
                                         <v-list-item :prepend-icon="mdiExport"
                                                      :title="tt('Export Results')"
                                                      :disabled="loading || updating || (activeTab === 'table' && (!filteredTransactionsInDataTable || filteredTransactionsInDataTable.length < 1))"
@@ -188,8 +188,9 @@
                                                           @update:transactions="onUpdateTransactions"
                                                           v-if="isCurrentDataTableEditable" />
                     </v-window-item>
-                    <v-window-item value="chart">
+                    <v-window-item value="chart" :class="{ 'd-flex flex-column flex-grow-1': activeTab === 'chart' }">
                         <explorer-chart-tab ref="explorerChartTab"
+                                            :active="activeTab === 'chart'"
                                             :loading="loading" :disabled="loading || updating"
                                             @click:transaction="onShowTransaction" />
                     </v-window-item>

@@ -29,6 +29,7 @@ export class Transaction implements TransactionInfoResponse {
     public hideAmount: boolean;
     public tagIds: string[];
     public comment: string;
+    public notes: string;
     public editable: boolean;
 
     private _pictures?: TransactionPicture[];
@@ -43,7 +44,7 @@ export class Transaction implements TransactionInfoResponse {
     private _gregorianCalendarDayOfMonth?: number = undefined; // only for displaying transaction in transaction list
     private _displayDayOfWeek?: WeekDay = undefined; // only for displaying transaction in transaction list
 
-    protected constructor(id: string, timeSequenceId: string, type: number, categoryId: string, time: number, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, tagIds: string[], comment: string, editable: boolean) {
+    protected constructor(id: string, timeSequenceId: string, type: number, categoryId: string, time: number, timeZone: string | undefined, utcOffset: number, sourceAccountId: string, destinationAccountId: string, sourceAmount: number, destinationAmount: number, hideAmount: boolean, tagIds: string[], comment: string, notes: string, editable: boolean) {
         this.id = id;
         this.timeSequenceId = timeSequenceId;
         this.type = type;
@@ -57,6 +58,7 @@ export class Transaction implements TransactionInfoResponse {
         this.hideAmount = hideAmount;
         this.tagIds = tagIds;
         this.comment = comment;
+        this.notes = notes;
         this.editable = editable;
         this.setCategoryId(categoryId);
     }
@@ -244,6 +246,7 @@ export class Transaction implements TransactionInfoResponse {
             tagIds: this.tagIds,
             pictureIds: this.getPictureIds(),
             comment: this.comment,
+            notes: this.notes,
             geoLocation: this.getNormalizedGeoLocation(),
             clientSessionId: clientSessionId
         };
@@ -270,6 +273,7 @@ export class Transaction implements TransactionInfoResponse {
             tagIds: this.tagIds,
             pictureIds: this.getPictureIds(),
             comment: this.comment,
+            notes: this.notes,
             geoLocation: this.getNormalizedGeoLocation()
         };
     }
@@ -292,6 +296,7 @@ export class Transaction implements TransactionInfoResponse {
             tagIds: this.tagIds,
             pictures: this.pictures,
             comment: this.comment,
+            notes: this.notes,
         };
     }
 
@@ -311,6 +316,7 @@ export class Transaction implements TransactionInfoResponse {
             false, // hideAmount
             [], // tagIds
             '', // comment
+            '', // notes
             true // editable
         );
     }
@@ -331,6 +337,7 @@ export class Transaction implements TransactionInfoResponse {
             transactionResponse.hideAmount,
             transactionResponse.tagIds,
             transactionResponse.comment,
+            transactionResponse.notes ?? '',
             transactionResponse.editable
         );
 
@@ -403,6 +410,7 @@ export class Transaction implements TransactionInfoResponse {
             transactionDraft.hideAmount ?? false, // hideAmount
             transactionDraft.tagIds ?? [], // tagIds
             transactionDraft.comment ?? '', // comment
+            transactionDraft.notes ?? '', // notes
             true // editable
         );
 
@@ -523,6 +531,7 @@ export interface TransactionDraft {
     readonly tagIds?: string[];
     readonly pictures?: TransactionPictureInfoBasicResponse[];
     readonly comment?: string;
+    readonly notes?: string;
 }
 
 export interface TransactionGeoLocationRequest {
@@ -543,6 +552,7 @@ export interface TransactionCreateRequest {
     readonly tagIds: string[];
     readonly pictureIds: string[];
     readonly comment: string;
+    readonly notes: string;
     readonly geoLocation?: TransactionGeoLocationRequest;
     readonly clientSessionId: string;
 }
@@ -561,6 +571,7 @@ export interface TransactionModifyRequest {
     readonly tagIds: string[];
     readonly pictureIds: string[];
     readonly comment: string;
+    readonly notes: string;
     readonly geoLocation?: TransactionGeoLocationRequest;
 }
 
@@ -682,6 +693,7 @@ export interface TransactionInfoResponse {
     readonly tags?: TransactionTagInfoResponse[];
     readonly pictures?: TransactionPictureInfoBasicResponse[];
     readonly comment: string;
+    readonly notes?: string;
     readonly geoLocation?: TransactionGeoLocationResponse;
     readonly editable: boolean;
 }

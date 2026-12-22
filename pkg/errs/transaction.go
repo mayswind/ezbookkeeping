@@ -53,4 +53,5 @@ var (
 	ErrGeographicLocationInvalid                                   = NewNormalError(NormalSubcategoryTransaction, 46, http.StatusBadRequest, "geographic location is invalid")
 	ErrTransactionBatchCreateNoTransactions                        = NewNormalError(NormalSubcategoryTransaction, 47, http.StatusBadRequest, "no transactions")
 	ErrTransactionBatchCreateTooManyTransactions                   = NewNormalError(NormalSubcategoryTransaction, 48, http.StatusBadRequest, "too many transactions")
+	ErrTransactionNotesTooLong                                     = NewNormalError(NormalSubcategoryTransaction, 49, http.StatusBadRequest, "transaction notes are too long")
 )

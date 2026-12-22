@@ -70,6 +70,7 @@ export class ImportTransaction implements ImportTransactionResponse {
             tagIds: this.tagIds,
             pictureIds: [],
             comment: this.comment,
+            notes: '',
             geoLocation: this.geoLocation,
             clientSessionId: ''
         };

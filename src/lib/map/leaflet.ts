@@ -4,7 +4,7 @@ import type { Coordinate } from '@/core/coordinate.ts';
 
 import { type LeafletTileSource, type LeafletTileSourceExtraParam, LEAFLET_TILE_SOURCES } from '@/consts/map.ts';
 
-import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions } from './base.ts';
+import type { MapProvider, MapInstance, MapCreateOptions, MapInstanceInitOptions, MapHeatmapRegion } from './base.ts';
 
 import { isFunction, isNumber } from '@/lib/common.ts';
 import {
@@ -72,6 +72,7 @@ export class LeafletMapInstance implements MapInstance {
 
     private readonly mapProvider: string;
     private readonly presetMapTileSource: LeafletTileSource;
+
     private readonly mapCreateOptions: MapCreateOptions;
 
     private leafletInstance: unknown | null;
@@ -80,6 +81,7 @@ export class LeafletMapInstance implements MapInstance {
     private leafletZoomControl: unknown | null;
     private leafletAttribution: unknown | null;
     private leafletCenterMarker: unknown | null;
+    private leafletHeatmapOverlays: unknown[] = [];
 
     public constructor(mapProvider: string, mapTileSource: LeafletTileSource, options: MapCreateOptions) {
         this.dependencyLoaded = !!LeafletMapProvider.Leaflet;
@@ -254,6 +256,45 @@ export class LeafletMapInstance implements MapInstance {
 
         this.leafletCenterMarker.remove();
         this.leafletCenterMarker = null;
+    }
+
+    public setHeatmapRegions(regions: MapHeatmapRegion[], onClick?: (id: string) => void): void {
+        if (!this.leafletInstance) {
+            return;
+        }
+
+        for (const overlay of this.leafletHeatmapOverlays) {
+            overlay.remove();
+        }
+
+        this.leafletHeatmapOverlays = [];
+
+        for (const region of regions) {
+            const polygon = LeafletMapProvider.Leaflet.polygon(region.path.map(point => [point.latitude, point.longitude]), {
+                color: region.color,
+                weight: 1,
+                fillColor: region.color,
+                fillOpacity: 0.55
+            }).addTo(this.leafletInstance);
+
+            if (region.label) {
+                const label = document.createElement('span');
+                label.textContent = region.label;
+                label.style.color = region.labelColor;
+
+                polygon.bindTooltip(label, {
+                    permanent: true,
+                    direction: 'center',
+                    className: 'map-heatmap-label'
+                });
+            }
+
+            if (isFunction(onClick)) {
+                polygon.on('click', () => onClick(region.id));
+            }
+
+            this.leafletHeatmapOverlays.push(polygon);
+        }
     }
 
     public zoomIn(): void {

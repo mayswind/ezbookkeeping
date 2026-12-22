@@ -114,7 +114,6 @@ func (t *aiRecognizedTransactionDataRowIterator) Next(ctx core.Context, user *mo
 
 func (t *aiRecognizedTransactionDataRowIterator) parseTransaction(ctx core.Context, user *models.User, result *models.RecognizedTransactionResult) (map[datatable.TransactionDataTableColumn]string, error) {
 	data := make(map[datatable.TransactionDataTableColumn]string, len(aiTransactionSupportedColumns))
-	data[datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME] = result.Time
 
 	if result == nil || len(result.Type) == 0 {
 		return nil, errs.ErrTransactionTypeInvalid
@@ -130,6 +129,7 @@ func (t *aiRecognizedTransactionDataRowIterator) parseTransaction(ctx core.Conte
 		return nil, errs.ErrTransactionTypeInvalid
 	}
 
+	data[datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME] = t.getLongDateTime(result.Time)
 	data[datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY] = result.CategoryName
 	data[datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME] = result.AccountName
 	data[datatable.TRANSACTION_DATA_TABLE_AMOUNT] = result.Amount

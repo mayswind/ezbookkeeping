@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import moment from 'moment-timezone';
 
 import { useRootStore } from '@/stores/index.ts';
 import { useUserStore } from '@/stores/user.ts';
@@ -8,6 +7,7 @@ import { useOverviewStore } from '@/stores/overview.ts';
 
 import { EMPTY_USER_BASIC_INFO } from '@/models/user.ts';
 
+import { setDefaultTimezone } from '@/lib/datetime.ts';
 import services from '@/lib/services.ts';
 
 // The stores read window.location and localStorage when they are loaded and the test environment is node
@@ -31,7 +31,7 @@ vi.hoisted(() => {
 
 describe('overview store', () => {
     beforeEach(() => {
-        moment.tz.setDefault('UTC');
+        setDefaultTimezone('UTC');
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date('2026-10-18T12:00:00Z')); // Sunday
         localStorage.clear();
@@ -40,7 +40,7 @@ describe('overview store', () => {
 
     afterEach(() => {
         vi.useRealTimers();
-        moment.tz.setDefault();
+        setDefaultTimezone();
     });
 
     it('uses the first day of week of a user known before the store is created', async () => {
@@ -53,8 +53,8 @@ describe('overview store', () => {
 
         await overviewStore.loadTransactionOverview({ force: false });
 
-        const monday = moment.utc('2026-10-12T00:00:00Z').unix();
-        const nextMonday = moment.utc('2026-10-19T00:00:00Z').unix();
+        const monday = Math.floor(new Date('2026-10-12T00:00:00Z').valueOf() / 1000);
+        const nextMonday = Math.floor(new Date('2026-10-19T00:00:00Z').valueOf() / 1000);
 
         expect(getTransactionAmounts.mock.calls[0]?.[0].thisWeek).toEqual({ startTime: monday, endTime: nextMonday - 1 });
     });
@@ -74,8 +74,8 @@ describe('overview store', () => {
         await rootStore.authorize({ loginName: 'test', password: 'password' });
         await overviewStore.loadTransactionOverview({ force: false });
 
-        const monday = moment.utc('2026-10-12T00:00:00Z').unix();
-        const nextMonday = moment.utc('2026-10-19T00:00:00Z').unix();
+        const monday = Math.floor(new Date('2026-10-12T00:00:00Z').valueOf() / 1000);
+        const nextMonday = Math.floor(new Date('2026-10-19T00:00:00Z').valueOf() / 1000);
 
         expect(getTransactionAmounts.mock.calls[0]?.[0].thisWeek).toEqual({ startTime: monday, endTime: nextMonday - 1 });
         expect(overviewStore.transactionDataRange.thisWeek).toEqual({ startTime: monday, endTime: nextMonday - 1 });

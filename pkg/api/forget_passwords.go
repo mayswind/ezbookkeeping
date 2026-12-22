@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"strings"
 	"time"
 
@@ -42,6 +43,10 @@ var (
 
 // UserForgetPasswordRequestHandler generates password reset link and send user an email with this link
 func (a *ForgetPasswordsApi) UserForgetPasswordRequestHandler(c *core.WebContext) (any, *errs.Error) {
+	if !a.CurrentConfig().EnableSMTP {
+		return nil, errs.ErrSMTPServerNotEnabled
+	}
+
 	var request models.ForgetPasswordRequest
 	err := c.ShouldBindJSON(&request)
 
@@ -71,25 +76,25 @@ func (a *ForgetPasswordsApi) UserForgetPasswordRequestHandler(c *core.WebContext
 			return nil, errs.Or(failureCheckErr, errs.ErrFailureCountLimitReached)
 		}
 
+		if errors.Is(err, errs.ErrUserNotFound) {
+			return true, nil
+		}
+
 		return nil, errs.ErrUserNotFound
 	}
 
 	if user.Disabled {
 		log.Warnf(c, "[forget_passwords.UserForgetPasswordRequestHandler] user \"uid:%d\" is disabled", user.Uid)
-		return nil, errs.ErrUserIsDisabled
+		return true, nil
 	}
 
 	if user.FeatureRestriction.Contains(core.USER_FEATURE_RESTRICTION_TYPE_FORGET_PASSWORD) {
-		return nil, errs.ErrNotPermittedToPerformThisAction
+		return true, nil
 	}
 
 	if a.CurrentConfig().ForgetPasswordRequireVerifyEmail && !user.EmailVerified {
 		log.Warnf(c, "[forget_passwords.UserForgetPasswordRequestHandler] user \"uid:%d\" has not verified email", user.Uid)
-		return nil, errs.ErrEmailIsNotVerified
-	}
-
-	if !a.CurrentConfig().EnableSMTP {
-		return nil, errs.ErrSMTPServerNotEnabled
+		return true, nil
 	}
 
 	token, _, err := a.tokens.CreatePasswordResetToken(c, user)

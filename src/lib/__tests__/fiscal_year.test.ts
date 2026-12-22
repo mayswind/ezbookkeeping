@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, expect, it, beforeAll } from 'vitest';
-import moment from 'moment-timezone';
 
 import type { TextualYearMonth } from '@/core/datetime.ts';
 import { FiscalYearStart, FiscalYearUnixTime } from '@/core/fiscalyear.ts';
 
 import {
+    setDefaultTimezone,
     getFiscalYearFromUnixTime,
     getFiscalYearStartUnixTime,
     getFiscalYearEndUnixTime,
@@ -17,7 +17,7 @@ import {
 
 // Set test environment timezone to UTC, since the test data constants are in UTC
 beforeAll(() => {
-    moment.tz.setDefault('UTC');
+    setDefaultTimezone('UTC');
 });
 
 function importTestData(datasetName: string): unknown[] {
@@ -31,7 +31,7 @@ function importTestData(datasetName: string): unknown[] {
 }
 
 function formatUnixTimeISO(unixTime: number): string {
-    return moment.unix(unixTime).format('YYYY-MM-DDTHH:mm:ssZ');
+    return new Date(unixTime * 1000).toISOString().replace('.000Z', '+00:00');
 }
 
 function withISO(data: FiscalYearUnixTime) {
@@ -110,8 +110,8 @@ const TEST_CASES_GET_FISCAL_YEAR_FROM_UNIX_TIME =
 describe('getFiscalYearFromUnixTime', () => {
     Object.values(FISCAL_YEAR_START_PRESETS).forEach(({ id, value }) => {
         TEST_CASES_GET_FISCAL_YEAR_FROM_UNIX_TIME.forEach((testCase) => {
-            it(`should return correct fiscal year for FY_START ${id}, date ${moment(testCase.date).format('MMMM D, YYYY')}`, () => {
-                expect(getFiscalYearFromUnixTime(moment(testCase.date).unix(), value)).toBe(testCase.expected[id]);
+            it(`should return correct fiscal year for FY_START ${id}, date ${testCase.date}`, () => {
+                expect(getFiscalYearFromUnixTime(Math.floor(new Date(testCase.date + 'T00:00:00Z').valueOf() / 1000), value)).toBe(testCase.expected[id]);
             });
         });
     });
@@ -130,8 +130,8 @@ const TEST_CASES_GET_FISCAL_YEAR_START_UNIX_TIME =
 describe('getFiscalYearStartUnixTime', () => {
     Object.values(FISCAL_YEAR_START_PRESETS).forEach(({ id, value }) => {
         TEST_CASES_GET_FISCAL_YEAR_START_UNIX_TIME.forEach((testCase) => {
-            it(`should return correct start unix time for FY_START ${id}, date ${moment(testCase.date).format('MMMM D, YYYY')}`, () => {
-                const startUnixTime = getFiscalYearStartUnixTime(moment(testCase.date).unix(), value);
+            it(`should return correct start unix time for FY_START ${id}, date ${testCase.date}`, () => {
+                const startUnixTime = getFiscalYearStartUnixTime(Math.floor(new Date(testCase.date + 'T00:00:00Z').valueOf() / 1000), value);
                 const expected = testCase.expected[id];
                 expect({ unixTime: startUnixTime, ISO: formatUnixTimeISO(startUnixTime) })
                     .toStrictEqual({ unixTime: expected!.unixTime, ISO: expected!.unixTimeISO });
@@ -153,8 +153,8 @@ const TEST_CASES_GET_FISCAL_YEAR_END_UNIX_TIME =
 describe('getFiscalYearEndUnixTime', () => {
     Object.values(FISCAL_YEAR_START_PRESETS).forEach(({ id, value }) => {
         TEST_CASES_GET_FISCAL_YEAR_END_UNIX_TIME.forEach((testCase) => {
-            it(`should return correct end unix time for FY_START ${id}, date ${moment(testCase.date).format('MMMM D, YYYY')}`, () => {
-                const endUnixTime = getFiscalYearEndUnixTime(moment(testCase.date).unix(), value);
+            it(`should return correct end unix time for FY_START ${id}, date ${testCase.date}`, () => {
+                const endUnixTime = getFiscalYearEndUnixTime(Math.floor(new Date(testCase.date + 'T00:00:00Z').valueOf() / 1000), value);
                 const expected = testCase.expected[id];
                 expect({ unixTime: endUnixTime, ISO: formatUnixTimeISO(endUnixTime) })
                     .toStrictEqual({ unixTime: expected!.unixTime, ISO: expected!.unixTimeISO });
@@ -174,8 +174,8 @@ const TEST_CASES_GET_FISCAL_YEAR_UNIX_TIME_RANGE =
 describe('getFiscalYearTimeRangeFromUnixTime', () => {
     Object.values(FISCAL_YEAR_START_PRESETS).forEach(({ id, value }) => {
         TEST_CASES_GET_FISCAL_YEAR_UNIX_TIME_RANGE.forEach((testCase) => {
-            it(`should return correct fiscal year unix time range for FY_START ${id}, date ${moment(testCase.date).format('MMMM D, YYYY')}`, () => {
-                expect(getFiscalYearTimeRangeFromUnixTime(moment(testCase.date).unix(), value))
+            it(`should return correct fiscal year unix time range for FY_START ${id}, date ${testCase.date}`, () => {
+                expect(getFiscalYearTimeRangeFromUnixTime(Math.floor(new Date(testCase.date + 'T00:00:00Z').valueOf() / 1000), value))
                     .toStrictEqual(testCase.expected[id]);
             });
         });

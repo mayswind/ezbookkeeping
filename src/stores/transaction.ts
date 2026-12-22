@@ -645,6 +645,10 @@ export const useTransactionsStore = defineStore('transactions', () => {
             return true;
         }
 
+        if (transaction.notes && transaction.notes.trim()) {
+            return true;
+        }
+
         return false;
     }
 
@@ -1220,7 +1224,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
 
             services.getTransaction({
                 id: transactionId,
-                withPictures: withPictures
+                withPictures: withPictures,
+                withNotes: true
             }).then(response => {
                 const data = response.data;
 

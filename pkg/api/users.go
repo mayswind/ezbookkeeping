@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"strings"
 	"time"
 
@@ -8,6 +9,7 @@ import (
 
 	"github.com/mayswind/ezbookkeeping/pkg/avatars"
 	"github.com/mayswind/ezbookkeeping/pkg/core"
+	"github.com/mayswind/ezbookkeeping/pkg/duplicatechecker"
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/locales"
 	"github.com/mayswind/ezbookkeeping/pkg/log"
@@ -20,6 +22,7 @@ import (
 // UsersApi represents user api
 type UsersApi struct {
 	ApiUsingConfig
+	ApiUsingDuplicateChecker
 	ApiWithUserInfo
 	users    *services.UserService
 	tokens   *services.TokenService
@@ -31,6 +34,12 @@ var (
 	Users = &UsersApi{
 		ApiUsingConfig: ApiUsingConfig{
 			container: settings.Container,
+		},
+		ApiUsingDuplicateChecker: ApiUsingDuplicateChecker{
+			ApiUsingConfig: ApiUsingConfig{
+				container: settings.Container,
+			},
+			duplicateChecker: duplicatechecker.Container,
 		},
 		ApiWithUserInfo: ApiWithUserInfo{
 			ApiUsingConfig: ApiUsingConfig{
@@ -758,12 +767,28 @@ func (a *UsersApi) UserRemoveAvatarHandler(c *core.WebContext) (any, *errs.Error
 
 // UserSendVerifyEmailByUnloginUserHandler sends unlogin user verify email
 func (a *UsersApi) UserSendVerifyEmailByUnloginUserHandler(c *core.WebContext) (any, *errs.Error) {
+	if !a.CurrentConfig().EnableSMTP {
+		return nil, errs.ErrSMTPServerNotEnabled
+	}
+
 	if !a.CurrentConfig().EnableUserVerifyEmail {
 		return nil, errs.ErrEmailValidationNotAllowed
 	}
 
 	var userResendVerifyEmailReq models.UserResendVerifyEmailRequest
 	err := c.ShouldBindJSON(&userResendVerifyEmailReq)
+
+	if err != nil {
+		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] parse request failed, because %s", err.Error())
+		return nil, errs.NewIncompleteOrIncorrectSubmissionError(err)
+	}
+
+	err = a.CheckFailureCount(c, 0)
+
+	if err != nil {
+		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] cannot send verify email to \"%s\", because %s", userResendVerifyEmailReq.Email, err.Error())
+		return nil, errs.Or(err, errs.ErrFailureCountLimitReached)
+	}
 
 	user, err := a.users.GetUserByEmail(c, userResendVerifyEmailReq.Email)
 
@@ -772,26 +797,48 @@ func (a *UsersApi) UserSendVerifyEmailByUnloginUserHandler(c *core.WebContext) (
 			log.Errorf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] failed to get user, because %s", err.Error())
 		}
 
+		failureCheckErr := a.CheckAndIncreaseFailureCount(c, 0)
+
+		if failureCheckErr != nil {
+			log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] cannot send verify email to \"%s\", because %s", userResendVerifyEmailReq.Email, failureCheckErr.Error())
+			return nil, errs.Or(failureCheckErr, errs.ErrFailureCountLimitReached)
+		}
+
+		if errors.Is(err, errs.ErrUserNotFound) {
+			return true, nil
+		}
+
 		return nil, errs.ErrUserNotFound
+	}
+
+	err = a.CheckFailureCount(c, user.Uid)
+
+	if err != nil {
+		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] cannot send verify email to \"%s\", because %s", userResendVerifyEmailReq.Email, err.Error())
+		return nil, errs.Or(err, errs.ErrFailureCountLimitReached)
 	}
 
 	if !a.users.IsPasswordEqualsUserPassword(userResendVerifyEmailReq.Password, user) {
 		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] request password not equals to the user password")
-		return nil, errs.ErrUserPasswordWrong
+
+		err = a.CheckAndIncreaseFailureCount(c, user.Uid)
+
+		if err != nil {
+			log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] cannot send verify email to \"%s\", because %s", userResendVerifyEmailReq.Email, err.Error())
+			return nil, errs.Or(err, errs.ErrFailureCountLimitReached)
+		}
+
+		return true, nil
 	}
 
 	if user.Disabled {
 		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] user \"uid:%d\" is disabled", user.Uid)
-		return nil, errs.ErrUserIsDisabled
+		return true, nil
 	}
 
 	if user.EmailVerified {
 		log.Warnf(c, "[users.UserSendVerifyEmailByUnloginUserHandler] user \"uid:%d\" email has been verified", user.Uid)
-		return nil, errs.ErrEmailIsVerified
-	}
-
-	if !a.CurrentConfig().EnableSMTP {
-		return nil, errs.ErrSMTPServerNotEnabled
+		return true, nil
 	}
 
 	token, _, err := a.tokens.CreateEmailVerifyToken(c, user)
@@ -814,6 +861,10 @@ func (a *UsersApi) UserSendVerifyEmailByUnloginUserHandler(c *core.WebContext) (
 
 // UserSendVerifyEmailByLoginedUserHandler sends logined user verify email
 func (a *UsersApi) UserSendVerifyEmailByLoginedUserHandler(c *core.WebContext) (any, *errs.Error) {
+	if !a.CurrentConfig().EnableSMTP {
+		return nil, errs.ErrSMTPServerNotEnabled
+	}
+
 	if !a.CurrentConfig().EnableUserVerifyEmail {
 		return nil, errs.ErrEmailValidationNotAllowed
 	}
@@ -832,10 +883,6 @@ func (a *UsersApi) UserSendVerifyEmailByLoginedUserHandler(c *core.WebContext) (
 	if user.EmailVerified {
 		log.Warnf(c, "[users.UserSendVerifyEmailByLoginedUserHandler] user \"uid:%d\" email has been verified", user.Uid)
 		return nil, errs.ErrEmailIsVerified
-	}
-
-	if !a.CurrentConfig().EnableSMTP {
-		return nil, errs.ErrSMTPServerNotEnabled
 	}
 
 	token, _, err := a.tokens.CreateEmailVerifyToken(c, user)

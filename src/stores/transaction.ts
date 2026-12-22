@@ -597,11 +597,17 @@ export const useTransactionsStore = defineStore('transactions', () => {
             return true;
         }
 
-        if (transaction.sourceAccountId && transaction.sourceAccountId !== '0' && transaction.sourceAccountId !== accountsStore.defaultAccountId && transaction.sourceAccountId !== initAccountId) {
+        if (transaction.sourceAccountId && transaction.sourceAccountId !== '0' &&
+            ((userStore.currentUserDefaultAccountId && userStore.currentUserDefaultAccountId !== '0' && transaction.sourceAccountId !== userStore.currentUserDefaultAccountId) ||
+                (!(userStore.currentUserDefaultAccountId && userStore.currentUserDefaultAccountId !== '0') && transaction.sourceAccountId !== accountsStore.fallbackDefaultAccountId)) &&
+            transaction.sourceAccountId !== initAccountId) {
             return true;
         }
 
-        if (transaction.type === TransactionType.Transfer && transaction.destinationAccountId && transaction.destinationAccountId !== '0' && transaction.destinationAccountId !== accountsStore.defaultAccountId && transaction.destinationAccountId !== initAccountId) {
+        if (transaction.type === TransactionType.Transfer && transaction.destinationAccountId && transaction.destinationAccountId !== '0' &&
+            ((userStore.currentUserDefaultAccountId && userStore.currentUserDefaultAccountId !== '0' && transaction.destinationAccountId !== userStore.currentUserDefaultAccountId) ||
+                (!(userStore.currentUserDefaultAccountId && userStore.currentUserDefaultAccountId !== '0') && transaction.destinationAccountId !== accountsStore.fallbackDefaultAccountId)) &&
+            transaction.destinationAccountId !== initAccountId) {
             return true;
         }
 
@@ -1288,7 +1294,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
                 const transaction = Transaction.of(data.result);
 
                 if (!isEdit) {
-                    userStore.setLastUsedAccountId(transaction.sourceAccountId);
+                    settingsStore.setLastUsedAccountId(transaction.sourceAccountId);
 
                     if (!transactionListStateInvalid.value) {
                         updateTransactionListInvalidState(true);
@@ -1339,8 +1345,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     return;
                 }
 
-                if (data.result.length) {
-                    userStore.setLastUsedAccountId(data.result[data.result.length - 1]!.sourceAccountId);
+                if (data.result.length && data.result[data.result.length - 1]) {
+                    settingsStore.setLastUsedAccountId(data.result[data.result.length - 1]!.sourceAccountId);
                 }
 
                 updateStoreInvalidState({

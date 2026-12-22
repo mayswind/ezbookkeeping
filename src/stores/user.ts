@@ -31,9 +31,7 @@ import {
 import {
     getCurrentUserInfo,
     updateCurrentUserInfo,
-    clearCurrentUserInfo,
-    getUserLastUsedAccountId,
-    updateUserLastUsedAccountId
+    clearCurrentUserInfo
 } from '@/lib/userstate.ts';
 
 import { deleteUserAvatarCacheEntry } from '@/lib/cache.ts';
@@ -44,7 +42,6 @@ import services from '@/lib/services.ts';
 export const useUserStore = defineStore('user', () => {
     const settingsStore = useSettingsStore();
     const currentUserBasicInfo = ref<UserBasicInfo | null>(getCurrentUserInfo());
-    const lastUsedAccountId = ref<string>(getUserLastUsedAccountId());
 
     const currentUserNickname = computed<string | null>(() => {
         const userInfo = currentUserBasicInfo.value || EMPTY_USER_BASIC_INFO;
@@ -58,7 +55,7 @@ export const useUserStore = defineStore('user', () => {
 
     const currentUserDefaultAccountId = computed<string>(() => {
         const userInfo = currentUserBasicInfo.value || EMPTY_USER_BASIC_INFO;
-        return userInfo.defaultAccountId === '0' ? lastUsedAccountId.value : userInfo.defaultAccountId;
+        return userInfo.defaultAccountId;
     });
 
     const currentUserLanguage = computed<string>(() => {
@@ -177,22 +174,7 @@ export const useUserStore = defineStore('user', () => {
 
     function resetUserBasicInfo(): void {
         currentUserBasicInfo.value = null;
-        lastUsedAccountId.value = '0';
         clearCurrentUserInfo();
-    }
-
-    function setLastUsedAccountId(accountId: string): void {
-        if (currentUserBasicInfo.value?.defaultAccountId !== '0' || lastUsedAccountId.value === accountId) {
-            return;
-        }
-
-        lastUsedAccountId.value = accountId;
-
-        try {
-            updateUserLastUsedAccountId(accountId);
-        } catch (error) {
-            logger.warn('failed to store last used account id', error);
-        }
     }
 
     function getCurrentUserProfile(): Promise<UserProfileResponse> {
@@ -524,7 +506,6 @@ export const useUserStore = defineStore('user', () => {
         generateNewUserModel,
         storeUserBasicInfo,
         resetUserBasicInfo,
-        setLastUsedAccountId,
         getCurrentUserProfile,
         updateUserTransactionEditScope,
         updateUserAvatar,

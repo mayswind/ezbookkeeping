@@ -118,7 +118,8 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
     const showAccountBalance = computed<boolean>(() => settingsStore.appSettings.showAccountBalance);
     const customAccountCategoryOrder = computed<string>(() => settingsStore.appSettings.accountCategoryOrders);
     const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
-    const defaultAccountId = computed<string>(() => accountsStore.defaultAccountId);
+    const defaultAccountId = computed<string>(() => userStore.currentUserDefaultAccountId);
+    const fallbackDefaultAccountId = computed<string>(() => accountsStore.fallbackDefaultAccountId);
     const firstDayOfWeek = computed<WeekDayValue>(() => userStore.currentUserFirstDayOfWeek);
     const imageUploadQualityType = computed<ImageUploadQualityType>(() => ImageUploadQualityType.valueOf(settingsStore.appSettings.transactionPictureQuality) ?? ImageUploadQualityType.Default);
 
@@ -435,8 +436,10 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
             allCategories.value,
             allCategoriesMap.value,
             allVisibleAccounts.value,
+            allAccountsMap.value,
             allTagsMap.value,
             defaultAccountId.value,
+            fallbackDefaultAccountId.value,
             {
                 time: options?.time,
                 type: options?.type,
@@ -608,6 +611,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         allCategories,
         allCategoriesMap,
         allTagsMap,
+        fallbackDefaultAccountId,
         hasVisibleExpenseCategories,
         hasVisibleIncomeCategories,
         hasVisibleTransferCategories,

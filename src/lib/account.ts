@@ -289,6 +289,20 @@ export function getIncludedAccountsDisplayContent(excludeAccountIds: Record<stri
     return 'Partial';
 }
 
+export function isAccountSuitableForTransaction(accountId: string, allAccountsMap: Record<string, Account>): boolean {
+    const account = allAccountsMap[accountId];
+
+    if (!account || account.hidden || account.type !== AccountType.SingleAccount.type) {
+        return false;
+    }
+
+    if (account.parentId && allAccountsMap[account.parentId] && allAccountsMap[account.parentId]?.hidden) {
+        return false;
+    }
+
+    return true;
+}
+
 export function selectAccountOrSubAccounts(filterAccountIds: Record<string, boolean>, account: Account, value: boolean): void {
     if (account.type === AccountType.SingleAccount.type) {
         filterAccountIds[account.id] = value;

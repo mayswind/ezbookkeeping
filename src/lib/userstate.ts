@@ -16,7 +16,6 @@ const appLockSecretBaseStringPrefix: string = 'EBK_LOCK_SECRET_';
 const tokenLocalStorageKey: string = 'ebk_user_token';
 const webauthnConfigLocalStorageKey: string = 'ebk_user_webauthn_config';
 const userInfoLocalStorageKey: string = 'ebk_user_info';
-const lastUsedAccountIdLocalStorageKey: string = 'ebk_user_last_used_account_id';
 const transactionDraftLocalStorageKey: string = 'ebk_user_draft_transaction';
 
 const tokenSessionStorageKey: string = 'ebk_user_session_token';
@@ -282,15 +281,6 @@ export function updateCurrentUserInfo(user: UserBasicInfo): void {
 
 export function clearCurrentUserInfo(): void {
     localStorage.removeItem(userInfoLocalStorageKey);
-    localStorage.removeItem(lastUsedAccountIdLocalStorageKey);
-}
-
-export function getUserLastUsedAccountId(): string {
-    return localStorage.getItem(lastUsedAccountIdLocalStorageKey) || '0';
-}
-
-export function updateUserLastUsedAccountId(accountId: string): void {
-    localStorage.setItem(lastUsedAccountIdLocalStorageKey, accountId);
 }
 
 export function getUserTransactionDraft(): TransactionDraft | null {

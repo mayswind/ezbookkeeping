@@ -526,8 +526,10 @@ function createNewTransactionModel(): Transaction {
         allCategories.value,
         allCategoriesMap.value,
         allVisibleAccounts.value,
+        allAccountsMap.value,
         allTagsMap.value,
-        accountsStore.defaultAccountId,
+        userStore.currentUserDefaultAccountId,
+        accountsStore.fallbackDefaultAccountId,
         initOptions.value ?? {},
         false
     );
@@ -614,8 +616,10 @@ function updateType(transaction: Transaction, type: number): void {
         allCategories.value,
         allCategoriesMap.value,
         allVisibleAccounts.value,
+        allAccountsMap.value,
         allTagsMap.value,
-        accountsStore.defaultAccountId,
+        userStore.currentUserDefaultAccountId,
+        accountsStore.fallbackDefaultAccountId,
         {
             type: type
         },

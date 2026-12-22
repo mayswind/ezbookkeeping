@@ -104,16 +104,15 @@
                 :title="defaultAccountName"
                 @click="showAccountSheet = true"
             >
-                <two-column-list-item-selection-sheet primary-key-field="category" primary-value-field="category"
+                <two-column-list-item-selection-sheet primary-key-field="type" primary-value-field="type"
                                                       primary-title-field="name"
                                                       primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                                      primary-sub-items-field="accounts"
-                                                      :primary-title-i18n="true"
+                                                      primary-sub-items-field="items"
                                                       secondary-key-field="id" secondary-value-field="id"
                                                       secondary-title-field="name"
                                                       secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
                                                       :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
-                                                      :items="defaultAccountOptions"
+                                                      :items="allAvailableDefaultAccounts"
                                                       v-model:show="showAccountSheet"
                                                       v-model="newProfile.defaultAccountId">
                 </two-column-list-item-selection-sheet>
@@ -625,9 +624,7 @@ const {
     resending,
     saving,
     currentNumeralSystem,
-    defaultAccountName,
     allVisibleAccounts,
-    defaultAccountOptions,
     allWeekDays,
     allCalendarDisplayTypes,
     allDateDisplayTypes,
@@ -646,6 +643,8 @@ const {
     allIncomeAmountColorTypes,
     allTransactionEditScopeTypes,
     enableDisableOptions,
+    allAvailableDefaultAccounts,
+    defaultAccountName,
     languageTitle,
     supportDigitGroupingSymbol,
     inputIsNotChangedProblemMessage,

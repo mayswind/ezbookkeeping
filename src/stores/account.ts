@@ -22,7 +22,7 @@ import {
 
 import { isDefined, isArray, arrayItemToObjectField } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, isBigDecimal, parseBigDecimal } from '@/lib/numeral.ts';
-import { getCategorizedAccountsMap, getAllFilteredAccountsBalance } from '@/lib/account.ts';
+import { getCategorizedAccountsMap, getAllFilteredAccountsBalance, isAccountSuitableForTransaction } from '@/lib/account.ts';
 import services from '@/lib/services.ts';
 import logger from '@/lib/logger.ts';
 
@@ -104,12 +104,6 @@ export const useAccountsStore = defineStore('accounts', () => {
         return Account.sortAccounts(allVisibleAccounts, settingsStore.accountCategoryDisplayOrders, allAccountsMap.value);
     });
 
-    const defaultAccountId = computed<string>(() => {
-        const accounts = allVisiblePlainAccounts.value;
-        const preferredId = userStore.currentUserDefaultAccountId;
-        return accounts.find(account => account.id === preferredId)?.id ?? accounts[0]?.id ?? '';
-    });
-
     const allAvailableAccountsCount = computed<number>(() => {
         let allAccountCount = 0;
 
@@ -148,6 +142,14 @@ export const useAccountsStore = defineStore('accounts', () => {
         }
 
         return maxCount;
+    });
+
+    const fallbackDefaultAccountId = computed<string>(() => {
+        if (settingsStore.appSettings.lastUsedAccountId && isAccountSuitableForTransaction(settingsStore.appSettings.lastUsedAccountId, allAccountsMap.value)) {
+            return settingsStore.appSettings.lastUsedAccountId;
+        }
+
+        return allVisiblePlainAccounts.value && allVisiblePlainAccounts.value[0] ? allVisiblePlainAccounts.value[0].id : '';
     });
 
     function loadAccountList(accounts: Account[]): void {
@@ -1281,10 +1283,10 @@ export const useAccountsStore = defineStore('accounts', () => {
         allPlainAccounts,
         allMixedPlainAccounts,
         allVisiblePlainAccounts,
-        defaultAccountId,
         allAvailableAccountsCount,
         allVisibleAccountsCount,
         maxCategoryAccountCount,
+        fallbackDefaultAccountId,
         // functions
         updateAccountListInvalidState,
         resetAccounts,

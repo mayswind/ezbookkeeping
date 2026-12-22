@@ -69,6 +69,7 @@ export interface ApplicationSettings extends BaseApplicationSetting {
     showPictureIndicatorInTransactionListPage: boolean;
     defaultKeywordMatchModeInTransactionListPage: number;
     // Transaction Edit Page
+    lastUsedAccountId: string;
     autoSaveTransactionDraft: string;
     autoGetCurrentGeoLocation: boolean;
     showSelectedTagsOnTopInMobile: boolean;
@@ -245,6 +246,7 @@ export const DEFAULT_APPLICATION_SETTINGS: ApplicationSettings = {
     // Transaction Edit Page
     quickSaveButtonStyleInMobileTransactionListPage: TransactionQuickSaveButtonStyle.Default.type,
     quickAddButtonActionInMobileTransactionEditPage: TransactionQuickAddButtonActionType.Default.type,
+    lastUsedAccountId: '',
     autoSaveTransactionDraft: 'disabled',
     autoGetCurrentGeoLocation: false,
     showSelectedTagsOnTopInMobile: false,

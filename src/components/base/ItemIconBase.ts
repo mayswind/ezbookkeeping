@@ -4,7 +4,13 @@ import { useUserCustomIconsStore } from '@/stores/userCustomIcon.ts';
 
 import type { CommonIconItemType } from '@/core/icon.ts';
 import type { ColorStyleValue, ColorValue } from '@/core/color.ts';
-import { ALL_ACCOUNT_ICONS, DEFAULT_ACCOUNT_ICON, ALL_CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '@/consts/icon.ts';
+import {
+    ALL_ACCOUNT_ICONS,
+    SPECIAL_ALL_ACCOUNT_ICONS,
+    DEFAULT_ACCOUNT_ICON,
+    ALL_CATEGORY_ICONS,
+    DEFAULT_CATEGORY_ICON,
+} from '@/consts/icon.ts';
 import { DEFAULT_ICON_COLOR, DEFAULT_ACCOUNT_COLOR, DEFAULT_CATEGORY_COLOR, DEFAULT_COLOR_STYLE_VARIABLE } from '@/consts/color.ts';
 
 import { isNumber } from '@/lib/common.ts';
@@ -52,6 +58,12 @@ export function useItemIconBase(props: CommonIconProps) {
     function getAccountIcon(iconId: string | number): string {
         if (isNumber(iconId)) {
             iconId = iconId.toString();
+        }
+
+        const specialIconInfo = SPECIAL_ALL_ACCOUNT_ICONS[iconId];
+
+        if (specialIconInfo) {
+            return specialIconInfo.icon;
         }
 
         const iconInfo = ALL_ACCOUNT_ICONS[iconId];

@@ -191,7 +191,7 @@ type UserProfileUpdateRequest struct {
 	Nickname              string                      `json:"nickname" binding:"omitempty,notBlank,max=64,validNickname"`
 	Password              string                      `json:"password" binding:"omitempty,min=6,max=128"`
 	OldPassword           string                      `json:"oldPassword" binding:"omitempty,min=6,max=128"`
-	DefaultAccountId      int64                       `json:"defaultAccountId,string" binding:"omitempty,min=1"`
+	DefaultAccountId      *int64                      `json:"defaultAccountId,string" binding:"omitempty,min=0"`
 	UseLastReconciledTime *bool                       `json:"useLastReconciledTime" binding:"omitempty"`
 	TransactionEditScope  *TransactionEditScope       `json:"transactionEditScope" binding:"omitempty,min=0,max=7"`
 	Language              string                      `json:"language" binding:"omitempty,min=2,max=16"`

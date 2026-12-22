@@ -14,6 +14,9 @@ import {
     getTimezoneOffsetMinutes
 } from './datetime.ts';
 import {
+    isAccountSuitableForTransaction
+} from './account.ts';
+import {
     categoryTypeToTransactionType,
     isSubCategoryIdAvailable,
     getFirstVisibleCategoryId,
@@ -42,7 +45,7 @@ export function* allTransactionPictures(transactions: Transaction[]): Iterable<[
     }
 }
 
-export function setTransactionModelByTransaction(transaction: Transaction, transaction2: Transaction | null | undefined, allCategories: Record<number, TransactionCategory[]>, allCategoriesMap: Record<string, TransactionCategory>, allVisibleAccounts: Account[], allAccountsMap: Record<string, Account>, allTagsMap: Record<string, TransactionTag>, defaultAccountId: string, options: SetTransactionOptions, setContextData: boolean): void {
+export function setTransactionModelByTransaction(transaction: Transaction, transaction2: Transaction | null | undefined, allCategories: Record<number, TransactionCategory[]>, allCategoriesMap: Record<string, TransactionCategory>, allVisibleAccounts: Account[], allAccountsMap: Record<string, Account>, allTagsMap: Record<string, TransactionTag>, defaultAccountId: string, fallbackDefaultAccountId: string, options: SetTransactionOptions, setContextData: boolean): void {
     if (isDefined(options.time)) {
         transaction.time = options.time;
         transaction.utcOffset = getTimezoneOffsetMinutes(transaction.time, transaction.timeZone);
@@ -133,16 +136,20 @@ export function setTransactionModelByTransaction(transaction: Transaction, trans
         }
 
         if (!transaction.sourceAccountId) {
-            if (defaultAccountId && allAccountsMap[defaultAccountId] && !allAccountsMap[defaultAccountId].hidden) {
+            if (defaultAccountId && defaultAccountId !== '0' && isAccountSuitableForTransaction(defaultAccountId, allAccountsMap)) {
                 transaction.sourceAccountId = defaultAccountId;
+            } else if (fallbackDefaultAccountId && fallbackDefaultAccountId !== '0' && isAccountSuitableForTransaction(fallbackDefaultAccountId, allAccountsMap)) {
+                transaction.sourceAccountId = fallbackDefaultAccountId;
             } else {
                 transaction.sourceAccountId = allVisibleAccounts[0]!.id;
             }
         }
 
         if (!transaction.destinationAccountId) {
-            if (defaultAccountId && allAccountsMap[defaultAccountId] && !allAccountsMap[defaultAccountId].hidden) {
+            if (defaultAccountId && defaultAccountId !== '0' && isAccountSuitableForTransaction(defaultAccountId, allAccountsMap)) {
                 transaction.destinationAccountId = defaultAccountId;
+            } else if (fallbackDefaultAccountId && fallbackDefaultAccountId !== '0' && isAccountSuitableForTransaction(fallbackDefaultAccountId, allAccountsMap)) {
+                transaction.destinationAccountId = fallbackDefaultAccountId;
             } else {
                 transaction.destinationAccountId = allVisibleAccounts[0]!.id;
             }

@@ -50,6 +50,7 @@ import {
     labQq,
     labWeixin,
     labLine,
+    lasHistory,
     lasUtensils,
     lasConciergeBell,
     lasHamburger,
@@ -445,6 +446,20 @@ export const ALL_ACCOUNT_ICONS: Record<string, SystemIconInfo> = {
     },
     '8303': {
         icon: toSvgString(labLine)
+    }
+};
+
+export enum SpecialAccountIcon {
+    SystemPreset = 'system-preset',
+    LastUsedAccount = 'last-used-account',
+};
+
+export const SPECIAL_ALL_ACCOUNT_ICONS: Record<string, SystemIconInfo> = {
+    [SpecialAccountIcon.SystemPreset]: {
+        icon: toSvgString(lasTools)
+    },
+    [SpecialAccountIcon.LastUsedAccount]: {
+        icon: toSvgString(lasHistory)
     }
 };
 

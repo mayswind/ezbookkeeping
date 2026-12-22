@@ -88,11 +88,10 @@
                             <span>{{ tt('Default Account') }}</span>
                             <v-spacer/>
                             <two-column-select class="ms-4" density="compact" max-width="600px"
-                                               primary-key-field="id" primary-value-field="category"
+                                               primary-key-field="type" primary-value-field="type"
                                                primary-title-field="name"
                                                primary-icon-field="icon" primary-icon-type-field="iconType" primary-icon-type="account"
-                                               primary-sub-items-field="accounts"
-                                               :primary-title-i18n="true"
+                                               primary-sub-items-field="items"
                                                secondary-key-field="id" secondary-value-field="id"
                                                secondary-title-field="name"
                                                secondary-icon-field="icon" secondary-icon-type-field="iconType" secondary-icon-type="account" secondary-color-field="color"
@@ -100,8 +99,8 @@
                                                :disabled="loading || saving || !allVisibleAccounts.length"
                                                :enable-filter="true" :filter-placeholder="tt('Find account')" :filter-no-items-text="tt('No available account')"
                                                :placeholder="tt('Default Account')"
-                                               :items="allVisibleCategorizedAccounts"
-                                               :no-item-text="Account.findAccountNameById(allAccounts, newProfile.defaultAccountId, tt('Unspecified'))"
+                                               :items="allAvailableDefaultAccounts"
+                                               :no-item-text="defaultAccountName"
                                                v-model="newProfile.defaultAccountId">
                             </two-column-select>
                         </div>
@@ -514,7 +513,6 @@ import { useDesktopPageStore } from '@/stores/desktopPage.ts';
 import { TransactionEditScopeType } from '@/core/transaction.ts';
 import { SUPPORTED_IMAGE_EXTENSIONS } from '@/consts/file.ts';
 import type { UserProfileResponse } from '@/models/user.ts';
-import { Account } from '@/models/account.ts';
 
 import { isUserVerifyEmailEnabled } from '@/lib/server_settings.ts';
 
@@ -535,9 +533,7 @@ const {
     resending,
     saving,
     currentNumeralSystem,
-    allAccounts,
     allVisibleAccounts,
-    allVisibleCategorizedAccounts,
     allWeekDays,
     allCalendarDisplayTypes,
     allDateDisplayTypes,
@@ -556,6 +552,8 @@ const {
     allIncomeAmountColorTypes,
     allTransactionEditScopeTypes,
     enableDisableOptions,
+    allAvailableDefaultAccounts,
+    defaultAccountName,
     languageTitle,
     supportDigitGroupingSymbol,
     inputIsNotChangedProblemMessage,

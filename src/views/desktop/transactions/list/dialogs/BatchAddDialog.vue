@@ -331,7 +331,6 @@ const allVisibleCategorizedAccounts = computed<CategorizedAccountWithDisplayBala
 const allCategories = computed<Record<number, TransactionCategory[]>>(() => transactionCategoriesStore.allTransactionCategories);
 const allCategoriesMap = computed<Record<string, TransactionCategory>>(() => transactionCategoriesStore.allTransactionCategoriesMap);
 const allTagsMap = computed<Record<string, TransactionTag>>(() => transactionTagsStore.allTransactionTagsMap);
-const firstVisibleAccountId = computed<string | undefined>(() => allVisibleAccounts.value && allVisibleAccounts.value[0] ? allVisibleAccounts.value[0].id : undefined);
 
 const hasVisibleExpenseCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleExpenseCategories);
 const hasVisibleIncomeCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleIncomeCategories);
@@ -346,7 +345,7 @@ const isModified = computed<boolean>(() => {
         return true;
     }
 
-    return transactionsStore.isTransactionDraftModified(rows.value[0]?.transaction, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds, firstVisibleAccountId.value);
+    return transactionsStore.isTransactionDraftModified(rows.value[0]?.transaction, initOptions.value?.amount, initOptions.value?.categoryId, initOptions.value?.accountId, initOptions.value?.tagIds);
 });
 
 const allTransactionSameType = computed<boolean>(() => {
@@ -530,6 +529,7 @@ function createNewTransactionModel(): Transaction {
         allAccountsMap.value,
         allTagsMap.value,
         userStore.currentUserDefaultAccountId,
+        accountsStore.fallbackDefaultAccountId,
         initOptions.value ?? {},
         false
     );
@@ -619,6 +619,7 @@ function updateType(transaction: Transaction, type: number): void {
         allAccountsMap.value,
         allTagsMap.value,
         userStore.currentUserDefaultAccountId,
+        accountsStore.fallbackDefaultAccountId,
         {
             type: type
         },

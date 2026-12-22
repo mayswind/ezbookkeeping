@@ -308,6 +308,11 @@ export const useSettingsStore = defineStore('settings', () => {
         updateUserApplicationCloudSettingValue('quickAddButtonActionInMobileTransactionEditPage', value);
     }
 
+    function setLastUsedAccountId(value: string): void {
+        updateApplicationSettingsValue('lastUsedAccountId', value);
+        appSettings.value.lastUsedAccountId = value;
+    }
+
     function setAutoSaveTransactionDraft(value: string): void {
         updateApplicationSettingsValue('autoSaveTransactionDraft', value);
         appSettings.value.autoSaveTransactionDraft = value;
@@ -679,6 +684,7 @@ export const useSettingsStore = defineStore('settings', () => {
         // -- Transaction Edit Page
         setQuickSaveButtonStyleInMobileTransactionListPage,
         setQuickAddButtonActionInMobileTransactionEditPage,
+        setLastUsedAccountId,
         setAutoSaveTransactionDraft,
         setAutoGetCurrentGeoLocation,
         setShowSelectedTagsOnTopInMobile,

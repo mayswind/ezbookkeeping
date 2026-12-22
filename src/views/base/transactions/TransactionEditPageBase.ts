@@ -119,6 +119,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
     const customAccountCategoryOrder = computed<string>(() => settingsStore.appSettings.accountCategoryOrders);
     const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
     const defaultAccountId = computed<string>(() => userStore.currentUserDefaultAccountId);
+    const fallbackDefaultAccountId = computed<string>(() => accountsStore.fallbackDefaultAccountId);
     const firstDayOfWeek = computed<WeekDayValue>(() => userStore.currentUserFirstDayOfWeek);
     const imageUploadQualityType = computed<ImageUploadQualityType>(() => ImageUploadQualityType.valueOf(settingsStore.appSettings.transactionPictureQuality) ?? ImageUploadQualityType.Default);
 
@@ -136,7 +137,6 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
     const allCategories = computed<Record<number, TransactionCategory[]>>(() => transactionCategoriesStore.allTransactionCategories);
     const allCategoriesMap = computed<Record<string, TransactionCategory>>(() => transactionCategoriesStore.allTransactionCategoriesMap);
     const allTagsMap = computed<Record<string, TransactionTag>>(() => transactionTagsStore.allTransactionTagsMap);
-    const firstVisibleAccountId = computed<string | undefined>(() => allVisibleAccounts.value && allVisibleAccounts.value[0] ? allVisibleAccounts.value[0].id : undefined);
 
     const hasVisibleExpenseCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleExpenseCategories);
     const hasVisibleIncomeCategories = computed<boolean>(() => transactionCategoriesStore.hasVisibleIncomeCategories);
@@ -439,6 +439,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
             allAccountsMap.value,
             allTagsMap.value,
             defaultAccountId.value,
+            fallbackDefaultAccountId.value,
             {
                 time: options?.time,
                 type: options?.type,
@@ -610,7 +611,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
         allCategories,
         allCategoriesMap,
         allTagsMap,
-        firstVisibleAccountId,
+        fallbackDefaultAccountId,
         hasVisibleExpenseCategories,
         hasVisibleIncomeCategories,
         hasVisibleTransferCategories,

@@ -10,13 +10,31 @@ import type { TypeAndDisplayName, LocalizedSwitchOption } from '@/core/base.ts';
 import { DateDisplayType } from '@/core/calendar.ts';
 import { WeekDay } from '@/core/datetime.ts';
 import { type LocalizedDigitGroupingType, NumeralSystem, DecimalSeparator, DigitGroupingSymbol } from '@/core/numeral.ts';
+import { IconType } from '@/core/icon.ts';
 import { TransactionEditScopeType } from '@/core/transaction.ts';
+import { SpecialAccountIcon } from '@/consts/icon.ts';
 
 import { type UserBasicInfo, User } from '@/models/user.ts';
 import { type CategorizedAccount, Account} from '@/models/account.ts';
 
 import { setExpenseAndIncomeAmountColor } from '@/lib/ui/common.ts';
 import { getCategorizedAccounts } from '@/lib/account.ts';
+
+export interface AvailableDefaultAccountCategory {
+    type: number;
+    name: string;
+    icon: string;
+    iconType: IconType;
+    items: AvailableDefaultAccount[];
+}
+
+export interface AvailableDefaultAccount {
+    id: string;
+    name: string;
+    icon: string;
+    iconType: IconType;
+    color: string;
+}
 
 export function useUserProfilePageBase() {
     const {
@@ -70,7 +88,6 @@ export function useUserProfilePageBase() {
 
     const allAccounts = computed<Account[]>(() => accountsStore.allPlainAccounts);
     const allVisibleAccounts = computed<Account[]>(() => accountsStore.allVisiblePlainAccounts);
-    const allVisibleCategorizedAccounts = computed<CategorizedAccount[]>(() => getCategorizedAccounts(allVisibleAccounts.value, settingsStore.appSettings.accountCategoryOrders));
     const allWeekDays = computed<TypeAndDisplayName[]>(() => getAllWeekDays());
     const allCalendarDisplayTypes = computed<TypeAndDisplayName[]>(() => getAllCalendarDisplayTypes());
     const allDateDisplayTypes = computed<TypeAndDisplayName[]>(() => getAllDateDisplayTypes());
@@ -89,6 +106,57 @@ export function useUserProfilePageBase() {
     const allIncomeAmountColorTypes = computed<TypeAndDisplayName[]>(() => getAllIncomeAmountColors());
     const allTransactionEditScopeTypes = computed<TypeAndDisplayName[]>(() => getAllTransactionEditScopeTypes(newProfile.value.useLastReconciledTime || (TransactionEditScopeType.valueOf(newProfile.value.transactionEditScope)?.needLastReconciledTime ?? false)));
     const enableDisableOptions = computed<LocalizedSwitchOption[]>(() => getAllEnableDisableOptions());
+
+    const allAvailableDefaultAccounts = computed<AvailableDefaultAccountCategory[]>(() => {
+        const result: AvailableDefaultAccountCategory[] = [];
+        const categorizedAccounts: CategorizedAccount[] = getCategorizedAccounts(allVisibleAccounts.value, settingsStore.appSettings.accountCategoryOrders);
+
+        result.push({
+            type: 0,
+            name: tt('System Preset'),
+            icon: SpecialAccountIcon.SystemPreset,
+            iconType: IconType.System,
+            items: [{
+                id: '0',
+                name: tt('Last Used Account'),
+                icon: SpecialAccountIcon.LastUsedAccount,
+                iconType: IconType.System,
+                color: ''
+            }]
+        });
+
+        for (const categorizedAccount of categorizedAccounts) {
+            const category: AvailableDefaultAccountCategory = {
+                type: categorizedAccount.category,
+                name: tt(categorizedAccount.name),
+                icon: categorizedAccount.icon,
+                iconType: IconType.System,
+                items: []
+            };
+
+            for (const account of categorizedAccount.accounts) {
+                category.items.push({
+                    id: account.id,
+                    name: account.name,
+                    icon: account.icon,
+                    iconType: account.iconType,
+                    color: account.color
+                });
+            }
+
+            result.push(category);
+        }
+
+        return result;
+    });
+
+    const defaultAccountName = computed<string>(() => {
+        if (newProfile.value.defaultAccountId === '0') {
+            return tt('Last Used Account');
+        }
+
+        return Account.findAccountNameById(allAccounts.value, newProfile.value.defaultAccountId, tt('Unspecified')) ?? '';
+    });
 
     const languageTitle = computed<string>(() => {
         const languageInCurrentLanguage = tt('Language');
@@ -219,7 +287,6 @@ export function useUserProfilePageBase() {
         currentNumeralSystem,
         allAccounts,
         allVisibleAccounts,
-        allVisibleCategorizedAccounts,
         allWeekDays,
         allCalendarDisplayTypes,
         allDateDisplayTypes,
@@ -238,7 +305,9 @@ export function useUserProfilePageBase() {
         allIncomeAmountColorTypes,
         allTransactionEditScopeTypes,
         enableDisableOptions,
+        allAvailableDefaultAccounts,
         languageTitle,
+        defaultAccountName,
         supportDigitGroupingSymbol,
         inputIsNotChangedProblemMessage,
         inputInvalidProblemMessage,

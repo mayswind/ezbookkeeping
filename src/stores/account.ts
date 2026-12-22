@@ -22,7 +22,7 @@ import {
 
 import { isDefined, isArray, arrayItemToObjectField } from '@/lib/common.ts';
 import { BIG_DECIMAL_ZERO, isBigDecimal, parseBigDecimal } from '@/lib/numeral.ts';
-import { getCategorizedAccountsMap, getAllFilteredAccountsBalance } from '@/lib/account.ts';
+import { getCategorizedAccountsMap, getAllFilteredAccountsBalance, isAccountSuitableForTransaction } from '@/lib/account.ts';
 import services from '@/lib/services.ts';
 import logger from '@/lib/logger.ts';
 
@@ -142,6 +142,14 @@ export const useAccountsStore = defineStore('accounts', () => {
         }
 
         return maxCount;
+    });
+
+    const fallbackDefaultAccountId = computed<string>(() => {
+        if (settingsStore.appSettings.lastUsedAccountId && isAccountSuitableForTransaction(settingsStore.appSettings.lastUsedAccountId, allAccountsMap.value)) {
+            return settingsStore.appSettings.lastUsedAccountId;
+        }
+
+        return allVisiblePlainAccounts.value && allVisiblePlainAccounts.value[0] ? allVisiblePlainAccounts.value[0].id : '';
     });
 
     function loadAccountList(accounts: Account[]): void {
@@ -1278,6 +1286,7 @@ export const useAccountsStore = defineStore('accounts', () => {
         allAvailableAccountsCount,
         allVisibleAccountsCount,
         maxCategoryAccountCount,
+        fallbackDefaultAccountId,
         // functions
         updateAccountListInvalidState,
         resetAccounts,

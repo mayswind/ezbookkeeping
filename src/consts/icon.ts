@@ -454,7 +454,7 @@ export enum SpecialAccountIcon {
     LastUsedAccount = 'last-used-account',
 };
 
-export const SPECIAL_ALL_ACCOUNT_ICONS: Record<string, SystemIconInfo> = {
+export const ALL_SPECIAL_ACCOUNT_ICONS: Record<string, SystemIconInfo> = {
     [SpecialAccountIcon.SystemPreset]: {
         icon: toSvgString(lasTools)
     },

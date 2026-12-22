@@ -6,7 +6,7 @@ import type { CommonIconItemType } from '@/core/icon.ts';
 import type { ColorStyleValue, ColorValue } from '@/core/color.ts';
 import {
     ALL_ACCOUNT_ICONS,
-    SPECIAL_ALL_ACCOUNT_ICONS,
+    ALL_SPECIAL_ACCOUNT_ICONS,
     DEFAULT_ACCOUNT_ICON,
     ALL_CATEGORY_ICONS,
     DEFAULT_CATEGORY_ICON,
@@ -60,7 +60,7 @@ export function useItemIconBase(props: CommonIconProps) {
             iconId = iconId.toString();
         }
 
-        const specialIconInfo = SPECIAL_ALL_ACCOUNT_ICONS[iconId];
+        const specialIconInfo = ALL_SPECIAL_ACCOUNT_ICONS[iconId];
 
         if (specialIconInfo) {
             return specialIconInfo.icon;

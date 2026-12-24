@@ -10,16 +10,6 @@
         "licenseUrlTemplate": "https://github.com/gin-gonic/gin/blob/{version}/LICENSE"
     },
     {
-        "name": "Cache gin's middleware",
-        "type": "go",
-        "package": "github.com/gin-contrib/cache",
-        "version": "v1.4.11",
-        "copyright": "Copyright (c) 2016 Gin-Gonic",
-        "url": "https://github.com/gin-contrib/cache",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/gin-contrib/cache/blob/{version}/LICENSE"
-    },
-    {
         "name": "GZIP gin's middleware",
         "type": "go",
         "package": "github.com/gin-contrib/gzip",
@@ -514,15 +504,6 @@
         "licenseUrlTemplate": "https://github.com/invopop/jsonschema/blob/{version}/COPYING"
     },
     {
-        "name": "go-ordered-map",
-        "type": "go",
-        "package": "github.com/wk8/go-ordered-map/v2",
-        "version": "v2.1.8",
-        "url": "https://github.com/wk8/go-ordered-map",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/wk8/go-ordered-map/blob/{version}/LICENSE"
-    },
-    {
         "name": "Ordered Maps",
         "type": "go",
         "package": "github.com/pb33f/ordered-map/v2",
@@ -542,24 +523,41 @@
         "licenseUrlTemplate": "https://github.com/patrickmn/go-cache/blob/{version}/LICENSE"
     },
     {
-        "name": "go-cache",
+        "name": "cron",
         "type": "go",
-        "package": "github.com/robfig/go-cache",
-        "version": "v0.0.0-20130306151617-9fc39e0dbf62",
-        "copyright": "Copyright (c) 2012 Patrick Mylund Nielsen and the go-cache contributors",
-        "url": "https://github.com/robfig/go-cache",
+        "package": "github.com/robfig/cron/v3",
+        "version": "v3.0.1",
+        "copyright": "Copyright (C) 2012 Rob Figueiredo All Rights Reserved.",
+        "url": "https://github.com/robfig/cron",
         "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/robfig/go-cache/blob/{version}/LICENSE"
+        "licenseUrlTemplate": "https://github.com/robfig/cron/blob/{version}/LICENSE"
     },
     {
-        "name": "uuid",
+        "name": "Go JOSE",
         "type": "go",
-        "package": "github.com/google/uuid",
-        "version": "v1.6.0",
-        "copyright": "Copyright (c) 2009,2014 Google Inc. All rights reserved.",
-        "url": "https://github.com/google/uuid",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrlTemplate": "https://github.com/google/uuid/blob/{version}/LICENSE"
+        "package": "github.com/go-jose/go-jose/v4",
+        "version": "v4.1.8",
+        "url": "https://github.com/go-jose/go-jose",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/go-jose/go-jose/blob/{version}/LICENSE"
+    },
+    {
+        "name": "mscfb",
+        "type": "go",
+        "package": "github.com/richardlehane/mscfb",
+        "version": "v1.0.9",
+        "url": "https://github.com/richardlehane/mscfb",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/richardlehane/mscfb/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "msoleps",
+        "type": "go",
+        "package": "github.com/richardlehane/msoleps",
+        "version": "v1.0.6",
+        "url": "https://github.com/richardlehane/msoleps",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/richardlehane/msoleps/blob/{version}/LICENSE.txt"
     },
     {
         "name": "generic-list-go",
@@ -572,32 +570,153 @@
         "licenseUrlTemplate": "https://github.com/bahlo/generic-list-go/blob/{version}/LICENSE"
     },
     {
-        "name": "Redigo",
+        "name": "mongo-go-driver",
         "type": "go",
-        "package": "github.com/gomodule/redigo",
-        "version": "v1.9.3",
-        "url": "https://github.com/gomodule/redigo",
+        "package": "go.mongodb.org/mongo-driver/v2",
+        "version": "v2.8.0",
+        "url": "https://github.com/mongodb/mongo-go-driver",
         "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/gomodule/redigo/blob/{version}/LICENSE"
+        "licenseUrlTemplate": "https://github.com/mongodb/mongo-go-driver/blob/{version}/LICENSE"
     },
     {
-        "name": "gomemcache",
+        "name": "goleveldb",
         "type": "go",
-        "package": "github.com/bradfitz/gomemcache",
-        "version": "v0.0.0-20260422231931-4d751bb6e37c",
-        "url": "https://github.com/bradfitz/gomemcache",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/bradfitz/gomemcache/blob/{version}/LICENSE"
+        "package": "github.com/syndtr/goleveldb",
+        "version": "v1.0.0",
+        "copyright": "Copyright 2012 Suryandaru Triandana <syndtr@gmail.com> All rights reserved.",
+        "url": "https://github.com/syndtr/goleveldb",
+        "license": "BSD 2-Clause \"Simplified\" License",
+        "licenseUrlTemplate": "https://github.com/syndtr/goleveldb/blob/{version}/LICENSE"
     },
     {
-        "name": "mc.go",
+        "name": "go-yaml",
         "type": "go",
-        "package": "github.com/memcachier/mc/v3",
-        "version": "v3.0.3",
-        "copyright": "Copyright (C) 2015 by David Terei Copyright (C) 2011 by Blake Mizerany",
-        "url": "https://github.com/memcachier/mc",
+        "package": "github.com/goccy/go-yaml",
+        "version": "v1.19.2",
+        "copyright": "Copyright (c) 2019 Masaaki Goshima",
+        "url": "https://github.com/goccy/go-yaml",
         "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/memcachier/mc/blob/{version}/LICENSE"
+        "licenseUrlTemplate": "https://github.com/goccy/go-yaml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-yaml",
+        "type": "go",
+        "package": "go.yaml.in/yaml/v4",
+        "version": "v4.0.0-rc.2",
+        "copyright": "Copyright (c) 2006-2010 Kirill Simonov Copyright (c) 2006-2011 Kirill Simonov Copyright (c) 2011-2019 Canonical Ltd",
+        "url": "https://github.com/yaml/go-yaml",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/yaml/go-yaml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-toml",
+        "type": "go",
+        "package": "github.com/pelletier/go-toml/v2",
+        "version": "v2.4.3",
+        "copyright": "Copyright (c) 2021 - 2023 Thomas Pelletier",
+        "url": "https://github.com/pelletier/go-toml",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/pelletier/go-toml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "compress",
+        "type": "go",
+        "package": "github.com/klauspost/compress",
+        "version": "v1.20.2",
+        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved. Copyright (c) 2019 Klaus Post. All rights reserved. Copyright 2016-2017 The New York Times Company Copyright (c) 2015 Klaus Post Copyright (c) 2011 The Snappy-Go Authors. All rights reserved. Copyright 2016 The filepathx Authors",
+        "url": "https://github.com/klauspost/compress",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License and MIT License and Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/klauspost/compress/blob/{version}/LICENSE"
+    },
+    {
+        "name": "xxhash",
+        "type": "go",
+        "package": "github.com/cespare/xxhash/v2",
+        "version": "v2.3.0",
+        "copyright": "Copyright (c) 2016 Caleb Spare",
+        "url": "https://github.com/cespare/xxhash",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/cespare/xxhash/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "XXH3",
+        "type": "go",
+        "package": "github.com/zeebo/xxh3",
+        "version": "v1.1.0",
+        "copyright": "Copyright (c) 2012-2014, Yann Collet Copyright (c) 2019, Jeff Wendling All rights reserved.",
+        "url": "https://github.com/zeebo/xxh3",
+        "license": "BSD 2-Clause \"Simplified\" License",
+        "licenseUrlTemplate": "https://github.com/zeebo/xxh3/blob/{version}/LICENSE"
+    },
+    {
+        "name": "crc32",
+        "type": "go",
+        "package": "github.com/klauspost/crc32",
+        "version": "v1.3.0",
+        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved.",
+        "url": "https://github.com/klauspost/crc32",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/klauspost/crc32/blob/{version}/LICENSE"
+    },
+    {
+        "name": "filippo.io/edwards25519",
+        "type": "go",
+        "package": "filippo.io/edwards25519",
+        "version": "v1.2.0",
+        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "url": "https://github.com/FiloSottile/edwards25519",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/FiloSottile/edwards25519/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-codec",
+        "type": "go",
+        "package": "github.com/ugorji/go/codec",
+        "version": "v1.3.1",
+        "copyright": "Copyright (c) 2012-2020 Ugorji Nwoke. All rights reserved.",
+        "url": "https://github.com/ugorji/go",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/ugorji/go/blob/codec/{version}/LICENSE"
+    },
+    {
+        "name": "uuid",
+        "type": "go",
+        "package": "github.com/google/uuid",
+        "version": "v1.6.0",
+        "copyright": "Copyright (c) 2009,2014 Google Inc. All rights reserved.",
+        "url": "https://github.com/google/uuid",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/google/uuid/blob/{version}/LICENSE"
+    },
+    {
+        "name": "xid",
+        "type": "go",
+        "package": "github.com/rs/xid",
+        "version": "v1.6.0",
+        "copyright": "Copyright (c) 2015 Olivier Poitrey <rs@dailymotion.com>",
+        "url": "https://github.com/rs/xid",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/rs/xid/blob/{version}/LICENSE"
+    },
+    {
+        "name": "protobuf-go",
+        "type": "go",
+        "package": "google.golang.org/protobuf",
+        "version": "v1.36.12",
+        "copyright": "Copyright (c) 2018 The Go Authors. All rights reserved.",
+        "url": "https://github.com/protocolbuffers/protobuf-go",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/protocolbuffers/protobuf-go/blob/{version}/LICENSE"
+    },
+    {
+        "name": "snappy",
+        "type": "go",
+        "package": "github.com/golang/snappy",
+        "version": "v0.0.4",
+        "copyright": "Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.",
+        "url": "https://github.com/golang/snappy",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/golang/snappy/blob/{version}/LICENSE"
     },
     {
         "name": "jsonparser",
@@ -630,64 +749,6 @@
         "licenseUrlTemplate": "https://github.com/gabriel-vasile/mimetype/blob/{version}/LICENSE"
     },
     {
-        "name": "xxhash",
-        "type": "go",
-        "package": "github.com/cespare/xxhash/v2",
-        "version": "v2.3.0",
-        "copyright": "Copyright (c) 2016 Caleb Spare",
-        "url": "https://github.com/cespare/xxhash",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/cespare/xxhash/blob/{version}/LICENSE.txt"
-    },
-    {
-        "name": "crc32",
-        "type": "go",
-        "package": "github.com/klauspost/crc32",
-        "version": "v1.3.0",
-        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved.",
-        "url": "https://github.com/klauspost/crc32",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrlTemplate": "https://github.com/klauspost/crc32/blob/{version}/LICENSE"
-    },
-    {
-        "name": "filippo.io/edwards25519",
-        "type": "go",
-        "package": "filippo.io/edwards25519",
-        "version": "v1.2.0",
-        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
-        "url": "https://github.com/FiloSottile/edwards25519",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrlTemplate": "https://github.com/FiloSottile/edwards25519/blob/{version}/LICENSE"
-    },
-    {
-        "name": "Go JOSE",
-        "type": "go",
-        "package": "github.com/go-jose/go-jose/v4",
-        "version": "v4.1.8",
-        "url": "https://github.com/go-jose/go-jose",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/go-jose/go-jose/blob/{version}/LICENSE"
-    },
-    {
-        "name": "clockwork",
-        "type": "go",
-        "package": "github.com/jonboulle/clockwork",
-        "version": "v0.5.0",
-        "url": "https://github.com/jonboulle/clockwork",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/jonboulle/clockwork/blob/{version}/LICENSE"
-    },
-    {
-        "name": "compress",
-        "type": "go",
-        "package": "github.com/klauspost/compress",
-        "version": "v1.20.2",
-        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved. Copyright (c) 2019 Klaus Post. All rights reserved. Copyright 2016-2017 The New York Times Company Copyright (c) 2015 Klaus Post Copyright (c) 2011 The Snappy-Go Authors. All rights reserved. Copyright 2016 The filepathx Authors",
-        "url": "https://github.com/klauspost/compress",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License and MIT License and Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/klauspost/compress/blob/{version}/LICENSE"
-    },
-    {
         "name": "cpuid",
         "type": "go",
         "package": "github.com/klauspost/cpuid/v2",
@@ -708,16 +769,6 @@
         "licenseUrlTemplate": "https://github.com/leodido/go-urn/blob/{version}/LICENSE"
     },
     {
-        "name": "easyjson",
-        "type": "go",
-        "package": "github.com/mailru/easyjson",
-        "version": "v0.7.7",
-        "copyright": "Copyright (c) 2016 Mail.Ru Group",
-        "url": "https://github.com/mailru/easyjson",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/mailru/easyjson/blob/{version}/LICENSE"
-    },
-    {
         "name": "go-isatty",
         "type": "go",
         "package": "github.com/mattn/go-isatty",
@@ -726,64 +777,6 @@
         "url": "https://github.com/mattn/go-isatty",
         "license": "MIT License",
         "licenseUrlTemplate": "https://github.com/mattn/go-isatty/blob/{version}/LICENSE"
-    },
-    {
-        "name": "mscfb",
-        "type": "go",
-        "package": "github.com/richardlehane/mscfb",
-        "version": "v1.0.9",
-        "url": "https://github.com/richardlehane/mscfb",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/richardlehane/mscfb/blob/{version}/LICENSE.txt"
-    },
-    {
-        "name": "msoleps",
-        "type": "go",
-        "package": "github.com/richardlehane/msoleps",
-        "version": "v1.0.6",
-        "url": "https://github.com/richardlehane/msoleps",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/richardlehane/msoleps/blob/{version}/LICENSE.txt"
-    },
-    {
-        "name": "cron",
-        "type": "go",
-        "package": "github.com/robfig/cron/v3",
-        "version": "v3.0.1",
-        "copyright": "Copyright (C) 2012 Rob Figueiredo All Rights Reserved.",
-        "url": "https://github.com/robfig/cron",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/robfig/cron/blob/{version}/LICENSE"
-    },
-    {
-        "name": "xid",
-        "type": "go",
-        "package": "github.com/rs/xid",
-        "version": "v1.6.0",
-        "copyright": "Copyright (c) 2015 Olivier Poitrey <rs@dailymotion.com>",
-        "url": "https://github.com/rs/xid",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/rs/xid/blob/{version}/LICENSE"
-    },
-    {
-        "name": "goleveldb",
-        "type": "go",
-        "package": "github.com/syndtr/goleveldb",
-        "version": "v1.0.0",
-        "copyright": "Copyright 2012 Suryandaru Triandana <syndtr@gmail.com> All rights reserved.",
-        "url": "https://github.com/syndtr/goleveldb",
-        "license": "BSD 2-Clause \"Simplified\" License",
-        "licenseUrlTemplate": "https://github.com/syndtr/goleveldb/blob/{version}/LICENSE"
-    },
-    {
-        "name": "go-deepcopy",
-        "type": "go",
-        "package": "github.com/tiendc/go-deepcopy",
-        "version": "v1.7.2",
-        "copyright": "Copyright (c) 2023 tiendc",
-        "url": "https://github.com/tiendc/go-deepcopy",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/tiendc/go-deepcopy/blob/{version}/LICENSE"
     },
     {
         "name": "MessagePack Code Generator",
@@ -796,6 +789,16 @@
         "licenseUrlTemplate": "https://github.com/tinylib/msgp/blob/{version}/LICENSE"
     },
     {
+        "name": "go-deepcopy",
+        "type": "go",
+        "package": "github.com/tiendc/go-deepcopy",
+        "version": "v1.7.2",
+        "copyright": "Copyright (c) 2023 tiendc",
+        "url": "https://github.com/tiendc/go-deepcopy",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/tiendc/go-deepcopy/blob/{version}/LICENSE"
+    },
+    {
         "name": "fwd",
         "type": "go",
         "package": "github.com/philhofer/fwd",
@@ -806,93 +809,13 @@
         "licenseUrlTemplate": "https://github.com/philhofer/fwd/blob/{version}/LICENSE.md"
     },
     {
-        "name": "go-codec",
+        "name": "clockwork",
         "type": "go",
-        "package": "github.com/ugorji/go/codec",
-        "version": "v1.3.1",
-        "copyright": "Copyright (c) 2012-2020 Ugorji Nwoke. All rights reserved.",
-        "url": "https://github.com/ugorji/go",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/ugorji/go/blob/codec/{version}/LICENSE"
-    },
-    {
-        "name": "XXH3",
-        "type": "go",
-        "package": "github.com/zeebo/xxh3",
-        "version": "v1.1.0",
-        "copyright": "Copyright (c) 2012-2014, Yann Collet Copyright (c) 2019, Jeff Wendling All rights reserved.",
-        "url": "https://github.com/zeebo/xxh3",
-        "license": "BSD 2-Clause \"Simplified\" License",
-        "licenseUrlTemplate": "https://github.com/zeebo/xxh3/blob/{version}/LICENSE"
-    },
-    {
-        "name": "mongo-go-driver",
-        "type": "go",
-        "package": "go.mongodb.org/mongo-driver/v2",
-        "version": "v2.8.0",
-        "url": "https://github.com/mongodb/mongo-go-driver",
+        "package": "github.com/jonboulle/clockwork",
+        "version": "v0.5.0",
+        "url": "https://github.com/jonboulle/clockwork",
         "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/mongodb/mongo-go-driver/blob/{version}/LICENSE"
-    },
-    {
-        "name": "go-yaml",
-        "type": "go",
-        "package": "github.com/goccy/go-yaml",
-        "version": "v1.19.2",
-        "copyright": "Copyright (c) 2019 Masaaki Goshima",
-        "url": "https://github.com/goccy/go-yaml",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/goccy/go-yaml/blob/{version}/LICENSE"
-    },
-    {
-        "name": "go-yaml",
-        "type": "go",
-        "package": "go.yaml.in/yaml/v4",
-        "version": "v4.0.0-rc.2",
-        "copyright": "Copyright (c) 2006-2010 Kirill Simonov Copyright (c) 2006-2011 Kirill Simonov Copyright (c) 2011-2019 Canonical Ltd",
-        "url": "https://github.com/yaml/go-yaml",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/yaml/go-yaml/blob/{version}/LICENSE"
-    },
-    {
-        "name": "go-yaml",
-        "type": "go",
-        "package": "gopkg.in/yaml.v3",
-        "version": "v3.0.1",
-        "copyright": "Copyright (c) 2006-2010 Kirill Simonov Copyright (c) 2006-2011 Kirill Simonov Copyright (c) 2011-2019 Canonical Ltd",
-        "url": "https://github.com/go-yaml/yaml",
-        "license": "Apache License 2.0",
-        "licenseUrlTemplate": "https://github.com/go-yaml/yaml/blob/{version}/LICENSE"
-    },
-    {
-        "name": "go-toml",
-        "type": "go",
-        "package": "github.com/pelletier/go-toml/v2",
-        "version": "v2.4.3",
-        "copyright": "Copyright (c) 2021 - 2023 Thomas Pelletier",
-        "url": "https://github.com/pelletier/go-toml",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/pelletier/go-toml/blob/{version}/LICENSE"
-    },
-    {
-        "name": "snappy",
-        "type": "go",
-        "package": "github.com/golang/snappy",
-        "version": "v0.0.4",
-        "copyright": "Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.",
-        "url": "https://github.com/golang/snappy",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrlTemplate": "https://github.com/golang/snappy/blob/{version}/LICENSE"
-    },
-    {
-        "name": "protobuf-go",
-        "type": "go",
-        "package": "google.golang.org/protobuf",
-        "version": "v1.36.12",
-        "copyright": "Copyright (c) 2018 The Go Authors. All rights reserved.",
-        "url": "https://github.com/protocolbuffers/protobuf-go",
-        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrlTemplate": "https://github.com/protocolbuffers/protobuf-go/blob/{version}/LICENSE"
+        "licenseUrlTemplate": "https://github.com/jonboulle/clockwork/blob/{version}/LICENSE"
     },
     {
         "name": "vuejs/core",

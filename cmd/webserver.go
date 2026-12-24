@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/gin-contrib/cache"
-	"github.com/gin-contrib/cache/persistence"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
@@ -130,7 +128,7 @@ func startWebServer(c *core.CliContext) error {
 	router.NoRoute(bindApi(api.Default.ApiNotFound, config))
 	router.NoMethod(bindApi(api.Default.MethodNotAllowed, config))
 
-	serverSettingsCacheStore := persistence.NewInMemoryStore(time.Minute)
+	serverSettingsCache := middlewares.ResponseCache(time.Minute)
 
 	router.StaticFile("/", filepath.Join(config.StaticRootPath, "index.html"))
 	router.Static("/js", filepath.Join(config.StaticRootPath, "js"))
@@ -144,7 +142,7 @@ func startWebServer(c *core.CliContext) error {
 	router.StaticFile("touchicon.png", filepath.Join(config.StaticRootPath, "touchicon.png"))
 	router.StaticFile("manifest.json", filepath.Join(config.StaticRootPath, "manifest.json"))
 	router.StaticFile("sw.js", filepath.Join(config.StaticRootPath, "sw.js"))
-	router.GET("/server_settings.js", bindCachedJs(api.ServerSettings.ServerSettingsJavascriptHandler, config, serverSettingsCacheStore))
+	router.GET("/server_settings.js", bindMiddleware(serverSettingsCache, config), bindJs(api.ServerSettings.ServerSettingsJavascriptHandler, config))
 
 	for i := 0; i < len(workboxFileNames); i++ {
 		router.StaticFile("/"+workboxFileNames[i], filepath.Join(config.StaticRootPath, workboxFileNames[i]))
@@ -162,7 +160,7 @@ func startWebServer(c *core.CliContext) error {
 	router.StaticFile("/mobile/touchicon.png", filepath.Join(config.StaticRootPath, "touchicon.png"))
 	router.StaticFile("/mobile/manifest.json", filepath.Join(config.StaticRootPath, "manifest.json"))
 	router.StaticFile("/mobile/sw.js", filepath.Join(config.StaticRootPath, "sw.js"))
-	router.GET("/mobile/server_settings.js", bindCachedJs(api.ServerSettings.ServerSettingsJavascriptHandler, config, serverSettingsCacheStore))
+	router.GET("/mobile/server_settings.js", bindMiddleware(serverSettingsCache, config), bindJs(api.ServerSettings.ServerSettingsJavascriptHandler, config))
 
 	for i := 0; i < len(workboxFileNames); i++ {
 		router.StaticFile("/mobile/"+workboxFileNames[i], filepath.Join(config.StaticRootPath, workboxFileNames[i]))
@@ -179,7 +177,7 @@ func startWebServer(c *core.CliContext) error {
 	router.StaticFile("/desktop/touchicon.png", filepath.Join(config.StaticRootPath, "touchicon.png"))
 	router.StaticFile("/desktop/manifest.json", filepath.Join(config.StaticRootPath, "manifest.json"))
 	router.StaticFile("/desktop/sw.js", filepath.Join(config.StaticRootPath, "sw.js"))
-	router.GET("/desktop/server_settings.js", bindCachedJs(api.ServerSettings.ServerSettingsJavascriptHandler, config, serverSettingsCacheStore))
+	router.GET("/desktop/server_settings.js", bindMiddleware(serverSettingsCache, config), bindJs(api.ServerSettings.ServerSettingsJavascriptHandler, config))
 
 	for i := 0; i < len(workboxFileNames); i++ {
 		router.StaticFile("/desktop/"+workboxFileNames[i], filepath.Join(config.StaticRootPath, workboxFileNames[i]))
@@ -235,8 +233,8 @@ func startWebServer(c *core.CliContext) error {
 	qrCodeRoute := router.Group("/qrcode")
 	qrCodeRoute.Use(bindMiddleware(middlewares.RequestId(config), config))
 	{
-		qrCodeCacheStore := persistence.NewInMemoryStore(time.Minute)
-		qrCodeRoute.GET("/mobile_url.png", bindCachedImage(api.QrCodes.MobileUrlQrCodeHandler, config, qrCodeCacheStore))
+		qrCodeCache := middlewares.ResponseCache(time.Minute)
+		qrCodeRoute.GET("/mobile_url.png", bindMiddleware(qrCodeCache, config), bindImage(api.QrCodes.MobileUrlQrCodeHandler, config))
 	}
 
 	if config.EnableMCPServer {
@@ -663,8 +661,8 @@ func bindEventStreamApi(fn core.EventStreamApiHandlerFunc, config *settings.Conf
 	}
 }
 
-func bindCachedJs(fn core.DataHandlerFunc, config *settings.Config, store persistence.CacheStore) gin.HandlerFunc {
-	return cache.CachePage(store, time.Minute, func(ginCtx *gin.Context) {
+func bindJs(fn core.DataHandlerFunc, config *settings.Config) gin.HandlerFunc {
+	return func(ginCtx *gin.Context) {
 		c := core.WrapWebContext(ginCtx, config.TrustedProxyIPs)
 		result, _, err := fn(c)
 
@@ -673,7 +671,7 @@ func bindCachedJs(fn core.DataHandlerFunc, config *settings.Config, store persis
 		} else {
 			utils.PrintDataSuccessResult(c, "text/javascript; charset=utf-8", "", result)
 		}
-	})
+	}
 }
 
 func bindCsv(fn core.DataHandlerFunc, config *settings.Config) gin.HandlerFunc {
@@ -713,19 +711,6 @@ func bindImage(fn core.ImageHandlerFunc, config *settings.Config) gin.HandlerFun
 			utils.PrintDataSuccessResult(c, contentType, "", result)
 		}
 	}
-}
-
-func bindCachedImage(fn core.ImageHandlerFunc, config *settings.Config, store persistence.CacheStore) gin.HandlerFunc {
-	return cache.CachePage(store, time.Minute, func(ginCtx *gin.Context) {
-		c := core.WrapWebContext(ginCtx, config.TrustedProxyIPs)
-		result, contentType, err := fn(c)
-
-		if err != nil {
-			utils.PrintDataErrorResult(c, "text/text", err)
-		} else {
-			utils.PrintDataSuccessResult(c, contentType, "", result)
-		}
-	})
 }
 
 func bindProxy(fn core.ProxyHandlerFunc, config *settings.Config) gin.HandlerFunc {

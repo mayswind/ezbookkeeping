@@ -3,6 +3,7 @@
 set "TYPE="
 set "NO_LINT=0"
 set "NO_TEST=0"
+set "NO_DEPENDENCY_CHECK=0"
 set "SKIP_TESTS=%SKIP_TESTS%"
 set "RELEASE=%RELEASE_BUILD%"
 set "RELEASE_TYPE=unknown"
@@ -49,42 +50,48 @@ goto :pre_parse_args
     echo     build.cmd type [options]
     echo.
     echo Types:
-    echo     backend                 Build backend binary file
-    echo     frontend                Build frontend files
-    echo     package                 Build package archive
+    echo     backend                     Build backend binary file
+    echo     frontend                    Build frontend files
+    echo     package                     Build package archive
+    echo     check-backend-dependencies  Check backend third-party dependencies
+    echo     check-frontend-dependencies Check frontend third-party dependencies
     echo.
     echo Options:
-    echo     /r, --release           Build release (The script will use environment variable "RELEASE_BUILD" to detect whether this is release building by default)
-    echo     /o, --output ^<filename^> Package file name (For "package" type only)
-    echo     --no-lint               Do not execute lint check before building
-    echo     --no-test               Do not execute unit testing before building (You can use environment variable "SKIP_TESTS" to skip specified tests)
-    echo     /h, --help              Show help
+    echo     /r, --release               Build release (The script will use environment variable "RELEASE_BUILD" to detect whether this is release building by default)
+    echo     /o, --output ^<filename^>     Package file name (For "package" type only)
+    echo     --no-lint                   Do not execute lint check before building
+    echo     --no-test                   Do not execute unit testing before building (You can use environment variable "SKIP_TESTS" to skip specified tests)
+    echo     --no-dependency-check       Do not execute third-party dependency checking before building
+    echo     /h, --help                  Show help
     goto :eof
 
 :pre_parse_args
     if "%~1"=="" goto :post_parse_args
 
-    if /i "%~1"=="backend"   set "TYPE=%~1" & shift
-    if /i "%~1"=="frontend"  set "TYPE=%~1" & shift
-    if /i "%~1"=="package"   set "TYPE=%~1" & shift
+    if /i "%~1"=="backend"                     set "TYPE=%~1" & shift
+    if /i "%~1"=="frontend"                    set "TYPE=%~1" & shift
+    if /i "%~1"=="package"                     set "TYPE=%~1" & shift
+    if /i "%~1"=="check-backend-dependencies"  set "TYPE=%~1" & shift
+    if /i "%~1"=="check-frontend-dependencies" set "TYPE=%~1" & shift
 
 :parse_args
     if "%~1"=="" goto :post_parse_args
 
-    if /i "%~1"=="/r"        set "RELEASE=1" & shift & goto :parse_args
-    if /i "%~1"=="-r"        set "RELEASE=1" & shift & goto :parse_args
-    if /i "%~1"=="--release" set "RELEASE=1" & shift & goto :parse_args
+    if /i "%~1"=="/r"                    set "RELEASE=1" & shift & goto :parse_args
+    if /i "%~1"=="-r"                    set "RELEASE=1" & shift & goto :parse_args
+    if /i "%~1"=="--release"             set "RELEASE=1" & shift & goto :parse_args
 
-    if /i "%~1"=="/o"        set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
-    if /i "%~1"=="-o"        set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
-    if /i "%~1"=="--output"  set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
+    if /i "%~1"=="/o"                    set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
+    if /i "%~1"=="-o"                    set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
+    if /i "%~1"=="--output"              set "PACKAGE_FILENAME=%~2" & shift & shift & goto :parse_args
 
-    if /i "%~1"=="--no-lint" set "NO_LINT=1" & shift & goto :parse_args
-    if /i "%~1"=="--no-test" set "NO_TEST=1" & shift & goto :parse_args
+    if /i "%~1"=="--no-lint"             set "NO_LINT=1" & shift & goto :parse_args
+    if /i "%~1"=="--no-test"             set "NO_TEST=1" & shift & goto :parse_args
+    if /i "%~1"=="--no-dependency-check" set "NO_DEPENDENCY_CHECK=1" & shift & goto :parse_args
 
-    if /i "%~1"=="/h"        call :show_help & goto :end
-    if /i "%~1"=="-h"        call :show_help & goto :end
-    if /i "%~1"=="--help"    call :show_help & goto :end
+    if /i "%~1"=="/h"                    call :show_help & goto :end
+    if /i "%~1"=="-h"                    call :show_help & goto :end
+    if /i "%~1"=="--help"                call :show_help & goto :end
 
     call :echo_red "Invalid argument: %~1" & call :show_help & goto :end
 
@@ -101,9 +108,11 @@ goto :pre_parse_args
     if not defined TYPE call :echo_red "Error: No specified type" & call :show_help & goto :end
 
     call :check_dependency "git"
-    if "%TYPE%"=="backend"  call :check_dependency "go" "gcc"
-    if "%TYPE%"=="frontend" call :check_dependency "node" "npm"
-    if "%TYPE%"=="package"  call :check_dependency "go" "gcc" "node" "npm" "7z"
+    if "%TYPE%"=="backend"                     call :check_dependency "go" "gcc"
+    if "%TYPE%"=="frontend"                    call :check_dependency "node" "npm"
+    if "%TYPE%"=="package"                     call :check_dependency "go" "gcc" "node" "npm" "7z"
+    if "%TYPE%"=="check-backend-dependencies"  call :check_dependency "go"
+    if "%TYPE%"=="check-frontend-dependencies" call :check_dependency "node"
 
     if not "%errorlevel%"=="0" goto :end
 
@@ -123,15 +132,25 @@ goto :pre_parse_args
     )
 
 :main
-    if "%TYPE%"=="backend"  call :build_backend & goto :end
-    if "%TYPE%"=="frontend" call :build_frontend & goto :end
-    if "%TYPE%"=="package"  call :build_package & goto :end
+    if "%TYPE%"=="backend"                     call :build_backend & goto :end
+    if "%TYPE%"=="frontend"                    call :build_frontend & goto :end
+    if "%TYPE%"=="package"                     call :build_package & goto :end
+    if "%TYPE%"=="check-backend-dependencies"  call :check_backend_dependencies & goto :end
+    if "%TYPE%"=="check-frontend-dependencies" call :check_frontend_dependencies & goto :end
     goto :end
 
 :build_backend
     setlocal enabledelayedexpansion
     echo Pulling backend dependencies...
     call go get .
+
+    if "%NO_DEPENDENCY_CHECK%"=="0" (
+        call :check_backend_dependencies
+
+        if !errorlevel! neq 0 (
+            goto :end
+        )
+    )
 
     if "%NO_LINT%"=="0" (
         echo Executing backend lint checking...
@@ -210,16 +229,27 @@ goto :pre_parse_args
 
     endlocal
 
+    setlocal
+    set "frontend_build_extra_arguments="
+
+    if "%NO_DEPENDENCY_CHECK%"=="1" set "frontend_build_extra_arguments=--no-dependency-check"
+
     echo Building frontend files(%RELEASE_TYPE%)...
 
     if "%RELEASE%"=="0" (
         set "buildUnixTime=%BUILD_UNIXTIME%"
-        call npm run build
+        call npm run build -- %frontend_build_extra_arguments%
         set "buildUnixTime="
     ) else (
-        call npm run build
+        call npm run build -- %frontend_build_extra_arguments%
     )
 
+    if not "%errorlevel%"=="0" (
+        call :echo_red "Error: Failed to build frontend files"
+        goto :end
+    )
+
+    endlocal
     goto :eof
 
 :build_package
@@ -274,10 +304,37 @@ goto :pre_parse_args
 
     goto :eof
 
+:check_backend_dependencies
+    setlocal enabledelayedexpansion
+    echo Executing backend third-party dependency checking...
+    call go run third-party-dependencies.go check
+
+    if !errorlevel! neq 0 (
+        call :echo_red "Error: Failed to pass third-party dependency checking"
+        goto :end
+    )
+
+    endlocal
+    goto :eof
+
+:check_frontend_dependencies
+    setlocal enabledelayedexpansion
+    echo Executing frontend third-party dependency checking...
+    call node third-party-dependencies.mjs check --frontend
+
+    if !errorlevel! neq 0 (
+        call :echo_red "Error: Failed to pass third-party dependency checking"
+        goto :end
+    )
+
+    endlocal
+    goto :eof
+
 :end
     set "TYPE="
     set "NO_LINT="
     set "NO_TEST="
+    set "NO_DEPENDENCY_CHECK="
     set "RELEASE="
     set "RELEASE_TYPE="
     set "VERSION="

@@ -1,6 +1,8 @@
 import fs from 'fs';
-import { resolve } from 'path';
+import { dirname, isAbsolute, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { constants, gzipSync } from 'zlib';
+import { execFileSync } from 'child_process';
 
 import { type UserConfig, type Plugin, defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue';
@@ -12,11 +14,120 @@ import git from 'git-rev-sync';
 
 import packageFile from './package.json';
 import contributorsFile from './contributors.json';
-import thirdPartyLicenseFile from './third-party-dependencies.json';
 
 const SRC_DIR = resolve(__dirname, './src');
 const PUBLIC_DIR = resolve(__dirname, './public');
 const BUILD_DIR = resolve(__dirname, './dist',);
+
+interface ThirdPartyDependenciesBuildOptions {
+    outDir: string;
+    reportFile: string;
+    check: boolean;
+}
+
+function collectThirdPartyDependencies(options: ThirdPartyDependenciesBuildOptions): { plugin: () => Plugin; verify: Plugin } {
+    const dependencies = new Map<string, { name: string; version: string }>();
+    const packageCache = new Map<string, { name: string; version: string }>();
+    const styleSources = new Set<string>();
+
+    function collectFile(filename: string): void {
+        const normalizedFilename = (filename.startsWith('file:') ? fileURLToPath(filename) : filename).replace(/\\/g, '/');
+
+        if (!isAbsolute(normalizedFilename)) {
+            return;
+        }
+
+        const match = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)(?:\/|$)/.exec(normalizedFilename);
+
+        if (!match) {
+            return;
+        }
+
+        const packageDirectory = match[1]!;
+        let dependency = packageCache.get(packageDirectory);
+
+        if (!dependency) {
+            const manifest = JSON.parse(fs.readFileSync(resolve(packageDirectory, 'package.json'), { encoding: 'utf-8' }));
+
+            if (!manifest.name || !manifest.version) {
+                throw new Error(`Cannot determine the package and version for ${filename}.`);
+            }
+
+            dependency = { name: manifest.name, version: manifest.version };
+            packageCache.set(packageDirectory, dependency);
+        }
+
+        dependencies.set(`${dependency.name}@${dependency.version}`, dependency);
+    }
+
+    function plugin(): Plugin {
+        return {
+            name: 'collect-third-party-dependencies',
+            apply: 'build',
+            transform(code, id): void {
+                const filename = id.split('?')[0]!;
+
+                if (/\.(css|scss|sass|less|styl|stylus)$/i.test(filename) && code.trim()) {
+                    styleSources.add(filename);
+
+                    for (const source of this.getCombinedSourcemap().sources) {
+                        if (source) {
+                            styleSources.add(source.startsWith('file:') ? source : resolve(dirname(filename), source));
+                        }
+                    }
+                }
+            },
+            generateBundle(_, bundle): void {
+                let hasStyles = false;
+
+                for (const output of Object.values(bundle)) {
+                    if (output.type === 'chunk') {
+                        for (const [id, module] of Object.entries(output.modules)) {
+                            if (module.renderedLength > 0) {
+                                collectFile(id);
+                            }
+                        }
+                    } else {
+                        hasStyles = hasStyles || output.fileName.endsWith('.css');
+
+                        for (const filename of output.originalFileNames) {
+                            collectFile(filename);
+                        }
+                    }
+                }
+
+                // Sass imports are recorded in Vite's CSS source maps, not JavaScript chunks.
+                if (hasStyles) {
+                    for (const filename of styleSources) {
+                        collectFile(filename);
+                    }
+                }
+            }
+        };
+    }
+
+    const verify: Plugin = {
+        name: 'verify-third-party-dependencies',
+        apply: 'build',
+        closeBundle: {
+            order: 'post',
+            sequential: true,
+            handler(error): void {
+                if (error) {
+                    return;
+                }
+
+                fs.writeFileSync(options.reportFile, JSON.stringify(Array.from(dependencies.values())));
+
+                if (options.check) {
+                    execFileSync(process.execPath, [resolve(__dirname, './third-party-dependencies.mjs'), 'check', '--frontend', options.reportFile], { stdio: 'inherit' });
+                }
+            }
+        }
+    };
+
+    return { plugin, verify };
+}
 
 function injectFramework7CssFile({ htmlFileName, placeHolders }: { htmlFileName: string, placeHolders: { name: string, srcFileName: string, distFileNamePrefix: string }[] }): Plugin[] {
     return [
@@ -103,7 +214,7 @@ function minifyWorkerWithTerser(): Plugin {
     };
 }
 
-function compressStaticFiles(): Plugin {
+function compressStaticFiles(outDir: string): Plugin {
     function compressDirectory(directory: string): void {
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const filePath = resolve(directory, entry.name);
@@ -124,14 +235,18 @@ function compressStaticFiles(): Plugin {
             order: 'post',
             sequential: true,
             handler(): void {
-                compressDirectory(BUILD_DIR);
+                compressDirectory(outDir);
             }
         }
     };
 }
 
-export default defineConfig(() => {
+export default defineConfig(environment => {
+    const dependencyBuildOptions = (environment as typeof environment & { thirdPartyDependencies?: ThirdPartyDependenciesBuildOptions }).thirdPartyDependencies;
+    const buildDirectory = dependencyBuildOptions?.outDir || BUILD_DIR;
+    const dependencyCollector = dependencyBuildOptions ? collectThirdPartyDependencies(dependencyBuildOptions) : undefined;
     const licenseContent = fs.readFileSync('./LICENSE', { encoding: 'utf-8' });
+    const thirdPartyLicenseContent = execFileSync(process.execPath, [resolve(__dirname, './third-party-dependencies.mjs'), 'licenses'], { encoding: 'utf-8' });
     const buildUnixTime = process.env['buildUnixTime'] || '';
 
     const options: UserConfig = {
@@ -142,10 +257,10 @@ export default defineConfig(() => {
             __EZBOOKKEEPING_IS_PRODUCTION__: process.env['NODE_ENV'] === 'production',
             __EZBOOKKEEPING_VERSION__: JSON.stringify(packageFile.version),
             __EZBOOKKEEPING_BUILD_UNIX_TIME__: JSON.stringify(buildUnixTime),
-            __EZBOOKKEEPING_BUILD_COMMIT_HASH__: JSON.stringify(git.short()),
+            __EZBOOKKEEPING_BUILD_COMMIT_HASH__: JSON.stringify(git.short(__dirname)),
             __EZBOOKKEEPING_CONTRIBUTORS__: JSON.stringify(contributorsFile),
             __EZBOOKKEEPING_LICENSE__: JSON.stringify(licenseContent),
-            __EZBOOKKEEPING_THIRD_PARTY_LICENSES__: JSON.stringify(thirdPartyLicenseFile)
+            __EZBOOKKEEPING_THIRD_PARTY_LICENSES__: thirdPartyLicenseContent
         },
         plugins: [
             vue({
@@ -178,6 +293,7 @@ export default defineConfig(() => {
             Checker({
                 vueTsc: true
             }),
+            dependencyCollector?.plugin(),
             VitePWA({
                 strategies: 'injectManifest',
                 srcDir: './',
@@ -222,7 +338,7 @@ export default defineConfig(() => {
                     }
                 },
                 injectManifest: {
-                    globDirectory: 'dist/',
+                    globDirectory: buildDirectory,
                     globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,gif,tiff,bmp,ttf,woff,woff2,svg,eot}'],
                     globIgnores: [
                         'index.html',
@@ -238,12 +354,17 @@ export default defineConfig(() => {
                         'js/*.js'
                     ],
                     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
+                    buildPlugins: {
+                        vite: dependencyCollector ? [dependencyCollector.plugin()] : []
+                    }
                 }
             }),
-            compressStaticFiles()
+            dependencyCollector?.verify,
+            compressStaticFiles(buildDirectory)
         ],
         worker: {
             plugins: () => [
+                ...(dependencyCollector ? [dependencyCollector.plugin()] : []),
                 minifyWorkerWithTerser()
             ],
             rolldownOptions: {
@@ -261,6 +382,11 @@ export default defineConfig(() => {
                 }
             }
         },
+        dev: {
+            sourcemap: {
+                css: Boolean(dependencyCollector)
+            }
+        },
         build: {
             target: [
                 'chrome119',
@@ -269,7 +395,7 @@ export default defineConfig(() => {
                 'safari16.4'
             ],
             minify: 'terser',
-            outDir: BUILD_DIR,
+            outDir: buildDirectory,
             sourcemap: false,
             assetsInlineLimit: 0,
             emptyOutDir: true,

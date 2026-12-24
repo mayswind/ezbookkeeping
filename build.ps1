@@ -2,6 +2,7 @@ param(
     [string]$Type,
     [switch]$NoLint,
     [switch]$NoTest,
+    [switch]$NoDependencyCheck,
     [string]$Output,
     [switch]$Release,
     [switch]$Help
@@ -35,16 +36,19 @@ function Show-Help {
     Write-Host "    build.ps1 type [options]"
     Write-Host ""
     Write-Host "Types:"
-    Write-Host "    backend            Build backend binary file"
-    Write-Host "    frontend           Build frontend files"
-    Write-Host "    package            Build package archive"
+    Write-Host "    backend                     Build backend binary file"
+    Write-Host "    frontend                    Build frontend files"
+    Write-Host "    package                     Build package archive"
+    Write-Host "    check-backend-dependencies  Check backend third-party dependencies"
+    Write-Host "    check-frontend-dependencies Check frontend third-party dependencies"
     Write-Host ""
     Write-Host "Options:"
-    Write-Host "    -Release           Build release (The script will use environment variable `"RELEASE_BUILD`" to detect whether this is release building by default)"
-    Write-Host "    -Output <filename> Package file name (for `"package`" type only)"
-    Write-Host "    -NoLint            Do not execute lint check before building"
-    Write-Host "    -NoTest            Do not execute unit testing before building (You can use environment variable `"SKIP_TESTS`" to skip specified tests)"
-    Write-Host "    -Help              Show help"
+    Write-Host "    -Release                    Build release (The script will use environment variable `"RELEASE_BUILD`" to detect whether this is release building by default)"
+    Write-Host "    -Output <filename>          Package file name (for `"package`" type only)"
+    Write-Host "    -NoLint                     Do not execute lint check before building"
+    Write-Host "    -NoTest                     Do not execute unit testing before building (You can use environment variable `"SKIP_TESTS`" to skip specified tests)"
+    Write-Host "    -NoDependencyCheck          Do not execute third-party dependency checking before building"
+    Write-Host "    -Help                       Show help"
 }
 
 function Parse-Args {
@@ -73,6 +77,12 @@ function Check-Type-Dependencies {
         "package"  {
             Check-Dependency "go","gcc","node","npm","7z"
         }
+        "check-backend-dependencies" {
+            Check-Dependency "go"
+        }
+        "check-frontend-dependencies" {
+            Check-Dependency "node"
+        }
     }
 }
 
@@ -92,6 +102,10 @@ function Set-Build-Parameters {
 function Build-Backend {
     Write-Host "Pulling backend dependencies..."
     go get .
+
+    if (-not $NoDependencyCheck) {
+        Check-Backend-Dependencies
+    }
 
     if (-not $NoLint) {
         Write-Host "Executing backend lint checking..."
@@ -160,14 +174,25 @@ function Build-Frontend {
         }
     }
 
+    $frontend_build_extra_arguments = @()
+
+    if ($NoDependencyCheck) {
+        $frontend_build_extra_arguments = @("--no-dependency-check")
+    }
+
     Write-Host "Building frontend files ($ReleaseType)..."
 
     if (-not $Release) {
         $env:buildUnixTime = $BuildUnixTime
-        npm run build
+        npm run build -- @frontend_build_extra_arguments
         Remove-Item Env:\buildUnixTime -ErrorAction SilentlyContinue
     } else {
-        npm run build
+        npm run build -- @frontend_build_extra_arguments
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Red "Error: Failed to build frontend files"
+        exit 1
     }
 }
 
@@ -206,6 +231,26 @@ function Build-Package {
     Pop-Location
 }
 
+function Check-Backend-Dependencies {
+    Write-Host "Executing backend third-party dependency checking..."
+    go run third-party-dependencies.go check
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Red "Error: Failed to pass third-party dependency checking"
+        exit 1
+    }
+}
+
+function Check-Frontend-Dependencies {
+    Write-Host "Executing frontend third-party dependency checking..."
+    node third-party-dependencies.mjs check --frontend
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Red "Error: Failed to pass third-party dependency checking"
+        exit 1
+    }
+}
+
 function Main {
     if ($Help) {
         Show-Help
@@ -225,6 +270,12 @@ function Main {
         }
         "package"  {
             Build-Package
+        }
+        "check-backend-dependencies" {
+            Check-Backend-Dependencies
+        }
+        "check-frontend-dependencies" {
+            Check-Frontend-Dependencies
         }
         default    {
             Write-Red "Invalid type: $Type"

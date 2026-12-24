@@ -3,6 +3,7 @@
 TYPE=""
 NO_LINT="0"
 NO_TEST="0"
+NO_DEPENDENCY_CHECK="0"
 SKIP_TESTS="${SKIP_TESTS}"
 RELEASE=${RELEASE_BUILD:-"0"}
 RELEASE_TYPE="unknown"
@@ -35,23 +36,26 @@ Usage:
     build.sh type [options]
 
 Types:
-    backend                 Build backend binary file
-    frontend                Build frontend files
-    package                 Build package archive
-    docker                  Build docker image
+    backend                     Build backend binary file
+    frontend                    Build frontend files
+    package                     Build package archive
+    docker                      Build docker image
+    check-backend-dependencies  Check backend third-party dependencies
+    check-frontend-dependencies Check frontend third-party dependencies
 
 Options:
-    -r, --release           Build release (The script will use environment variable "RELEASE_BUILD" to detect whether this is release building by default)
-    -o, --output <filename> Package file name (For "package" type only)
-    -t, --tag               Docker tag (For "docker" type only)
-    --no-lint               Do not execute lint check before building
-    --no-test               Do not execute unit testing before building (You can use environment variable "SKIP_TESTS" to skip specified tests)
-    -h, --help              Show help
+    -r, --release               Build release (The script will use environment variable "RELEASE_BUILD" to detect whether this is release building by default)
+    -o, --output <filename>     Package file name (For "package" type only)
+    -t, --tag                   Docker tag (For "docker" type only)
+    --no-lint                   Do not execute lint check before building
+    --no-test                   Do not execute unit testing before building (You can use environment variable "SKIP_TESTS" to skip specified tests)
+    --no-dependency-check       Do not execute third-party dependency checking before building
+    -h, --help                  Show help
 EOF
 }
 
 parse_args() {
-    if [ "$1" = "backend" ] || [ "$1" = "frontend" ] || [ "$1" = "package" ] || [ "$1" = "docker" ]; then
+    if [ "$1" = "backend" ] || [ "$1" = "frontend" ] || [ "$1" = "package" ] || [ "$1" = "docker" ] || [ "$1" = "check-backend-dependencies" ] || [ "$1" = "check-frontend-dependencies" ]; then
         TYPE="$1"
         shift 1
     fi
@@ -74,6 +78,9 @@ parse_args() {
                 ;;
             --no-test)
                 NO_TEST="1"
+                ;;
+            --no-dependency-check)
+                NO_DEPENDENCY_CHECK="1"
                 ;;
             --help | -h)
                 show_help
@@ -126,6 +133,14 @@ check_type_dependencies() {
     if [ "$TYPE" = "docker" ]; then
         check_dependency "docker"
     fi
+
+    if [ "$TYPE" = "check-backend-dependencies" ]; then
+        check_dependency "go"
+    fi
+
+    if [ "$TYPE" = "check-frontend-dependencies" ]; then
+        check_dependency "node"
+    fi
 }
 
 set_build_parameters() {
@@ -144,6 +159,10 @@ set_build_parameters() {
 build_backend() {
     echo "Pulling backend dependencies..."
     go get .
+
+    if [ "$NO_DEPENDENCY_CHECK" = "0" ]; then
+        check_backend_dependencies
+    fi
 
     if [ "$NO_LINT" = "0" ]; then
         echo "Executing backend lint checking..."
@@ -216,12 +235,23 @@ build_frontend() {
         fi
     fi
 
+    frontend_build_extra_arguments=""
+
+    if [ "$NO_DEPENDENCY_CHECK" = "1" ]; then
+        frontend_build_extra_arguments="--no-dependency-check"
+    fi
+
     echo "Building frontend files ($RELEASE_TYPE)..."
 
     if [ "$RELEASE" = "0" ]; then
-        buildUnixTime=$BUILD_UNIXTIME npm run build
+        buildUnixTime=$BUILD_UNIXTIME npm run build -- $frontend_build_extra_arguments
     else
-        npm run build
+        npm run build -- $frontend_build_extra_arguments
+    fi
+
+    if [ "$?" != "0" ]; then
+        echo_red "Error: Failed to build frontend files"
+        exit 1
     fi
 }
 
@@ -277,6 +307,26 @@ build_docker() {
     docker build . -t "$docker_tag" --build-arg RELEASE_BUILD=$RELEASE
 }
 
+check_backend_dependencies() {
+    echo "Executing backend third-party dependency checking..."
+    go run third-party-dependencies.go check
+
+    if [ "$?" != "0" ]; then
+        echo_red "Error: Failed to pass third-party dependency checking"
+        exit 1
+    fi
+}
+
+check_frontend_dependencies() {
+    echo "Executing frontend third-party dependency checking..."
+    node third-party-dependencies.mjs check --frontend
+
+    if [ "$?" != "0" ]; then
+        echo_red "Error: Failed to pass third-party dependency checking"
+        exit 1
+    fi
+}
+
 main() {
     if [ -z "$1" ]; then
         show_help
@@ -295,6 +345,10 @@ main() {
         build_package
     elif [ "$TYPE" = "docker" ]; then
         build_docker
+    elif [ "$TYPE" = "check-backend-dependencies" ]; then
+        check_backend_dependencies
+    elif [ "$TYPE" = "check-frontend-dependencies" ]; then
+        check_frontend_dependencies
     fi
 }
 

@@ -118,10 +118,10 @@
                                         <v-divider/>
                                         <br/>
                                         <div>
-                                            <span>ezBookkeeping's codebase and localization translation rely on contributions from the community. The following people have contributed to ezBookkeeping:</span>
+                                            <span>ezBookkeeping is built, maintained and translated by its community. We thank the following contributors:</span>
                                         </div>
                                         <div class="mt-4">
-                                            <strong>Project Maintainer</strong>
+                                            <strong>Lead Contributor and Maintainer</strong>
                                             <div class="mt-2">
                                                 <a target="_blank" href="https://github.com/mayswind">@mayswind</a>
                                             </div>
@@ -176,7 +176,7 @@
 
                                         <div class="my-4">
                                             <span>ezBookkeeping also contains additional third party software and illustration.</span><br/>
-                                            <span>All the third party software / illustration included or linked is redistributed under the terms and conditions of their original licenses.</span>
+                                            <span>The following third-party libraries are used by and distributed with ezBookkeeping under their respective licenses.</span>
                                         </div>
                                         <div class="py-2" :key="licenseInfo.name" v-for="licenseInfo in thirdPartyLicenses">
                                             <strong>{{ licenseInfo.name }}</strong>

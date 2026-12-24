@@ -1,403 +1,1515 @@
 [
     {
         "name": "Gin",
+        "type": "go",
+        "package": "github.com/gin-gonic/gin",
+        "version": "v1.12.0",
         "copyright": "Copyright (c) 2014 Manuel Martínez-Almeida",
         "url": "https://github.com/gin-gonic/gin",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/gin-gonic/gin/blob/v1.12.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/gin-gonic/gin/blob/{version}/LICENSE"
     },
     {
         "name": "Cache gin's middleware",
+        "type": "go",
+        "package": "github.com/gin-contrib/cache",
+        "version": "v1.4.11",
         "copyright": "Copyright (c) 2016 Gin-Gonic",
         "url": "https://github.com/gin-contrib/cache",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/gin-contrib/cache/blob/v1.4.11/LICENSE"
+        "licenseUrlTemplate": "https://github.com/gin-contrib/cache/blob/{version}/LICENSE"
     },
     {
         "name": "GZIP gin's middleware",
+        "type": "go",
+        "package": "github.com/gin-contrib/gzip",
+        "version": "v1.2.11",
         "copyright": "Copyright (c) 2017 Gin-Gonic",
         "url": "https://github.com/gin-contrib/gzip",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/gin-contrib/gzip/blob/v1.2.11/LICENSE"
+        "licenseUrlTemplate": "https://github.com/gin-contrib/gzip/blob/{version}/LICENSE"
+    },
+    {
+        "name": "sse",
+        "type": "go",
+        "package": "github.com/gin-contrib/sse",
+        "version": "v1.1.1",
+        "copyright": "Copyright (c) 2014 Manuel Martínez-Almeida",
+        "url": "https://github.com/gin-contrib/sse",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/gin-contrib/sse/blob/{version}/LICENSE"
+    },
+    {
+        "name": "quic-go",
+        "type": "go",
+        "package": "github.com/quic-go/quic-go",
+        "version": "v0.60.0",
+        "copyright": "Copyright (c) 2016 the quic-go authors & Google, Inc.",
+        "url": "https://github.com/quic-go/quic-go",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/quic-go/quic-go/blob/{version}/LICENSE"
+    },
+    {
+        "name": "QPACK",
+        "type": "go",
+        "package": "github.com/quic-go/qpack",
+        "version": "v0.6.0",
+        "copyright": "Copyright 2019 Marten Seemann",
+        "url": "https://github.com/quic-go/qpack",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/quic-go/qpack/blob/{version}/LICENSE.md"
     },
     {
         "name": "xorm",
-        "copyright": "Copyright (c) 2013 - 2015 The Xorm Authors",
+        "type": "go",
+        "package": "xorm.io/xorm",
+        "version": "v1.4.3",
+        "copyright": "Copyright (c) 2013 - 2015 The Xorm Authors All rights reserved.",
         "url": "https://xorm.io/xorm",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://gitea.com/xorm/xorm/src/tag/v1.4.3/LICENSE"
+        "licenseUrlTemplate": "https://gitea.com/xorm/xorm/src/tag/{version}/LICENSE"
     },
     {
         "name": "SQL builder",
-        "copyright": "Copyright (c) 2016 The Xorm Authors",
+        "type": "go",
+        "package": "xorm.io/builder",
+        "version": "v0.3.13",
+        "copyright": "Copyright (c) 2016 The Xorm Authors All rights reserved.",
         "url": "https://gitea.com/xorm/builder",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://gitea.com/xorm/builder/src/tag/v0.3.13/LICENSE"
+        "licenseUrlTemplate": "https://gitea.com/xorm/builder/src/tag/{version}/LICENSE"
     },
     {
         "name": "Logrus",
+        "type": "go",
+        "package": "github.com/sirupsen/logrus",
+        "version": "v1.10.2",
         "copyright": "Copyright (c) 2014 Simon Eskildsen",
         "url": "https://github.com/sirupsen/logrus",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/sirupsen/logrus/blob/v1.10.2/LICENSE"
+        "licenseUrlTemplate": "https://github.com/sirupsen/logrus/blob/{version}/LICENSE"
     },
     {
         "name": "cli",
+        "type": "go",
+        "package": "github.com/urfave/cli/v3",
+        "version": "v3.16.0",
         "copyright": "Copyright (c) 2023 urfave/cli maintainers",
         "url": "https://github.com/urfave/cli",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/urfave/cli/blob/v3.16.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/urfave/cli/blob/{version}/LICENSE"
     },
     {
         "name": "INI",
+        "type": "go",
+        "package": "gopkg.in/ini.v1",
+        "version": "v1.68.0",
         "copyright": "Copyright 2014 Unknwon",
         "url": "https://gopkg.in/ini.v1",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/go-ini/ini/blob/v1.68.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/go-ini/ini/blob/{version}/LICENSE"
     },
     {
         "name": "Package validator",
+        "type": "go",
+        "package": "github.com/go-playground/validator/v10",
+        "version": "v10.30.6",
         "copyright": "Copyright (c) 2015 Dean Karn",
         "url": "https://github.com/go-playground/validator",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/go-playground/validator/blob/v10.30.6/LICENSE"
+        "licenseUrlTemplate": "https://github.com/go-playground/validator/blob/{version}/LICENSE"
+    },
+    {
+        "name": "universal-translator",
+        "type": "go",
+        "package": "github.com/go-playground/universal-translator",
+        "version": "v0.18.2",
+        "copyright": "Copyright (c) 2016 Go Playground",
+        "url": "https://github.com/go-playground/universal-translator",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/go-playground/universal-translator/blob/{version}/LICENSE"
+    },
+    {
+        "name": "locales",
+        "type": "go",
+        "package": "github.com/go-playground/locales",
+        "version": "v0.14.2",
+        "copyright": "Copyright (c) 2016 Go Playground",
+        "url": "https://github.com/go-playground/locales",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/go-playground/locales/blob/{version}/LICENSE"
     },
     {
         "name": "otp",
+        "type": "go",
+        "package": "github.com/pquerna/otp",
+        "version": "v1.5.0",
         "url": "https://github.com/pquerna/otp",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/pquerna/otp/blob/v1.5.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/pquerna/otp/blob/{version}/LICENSE"
     },
     {
         "name": "Go-MySQL-Driver",
+        "type": "go",
+        "package": "github.com/go-sql-driver/mysql",
+        "version": "v1.10.1",
         "url": "https://github.com/go-sql-driver/mysql",
         "license": "Mozilla Public License 2.0",
-        "licenseUrl": "https://github.com/go-sql-driver/mysql/blob/v1.10.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/go-sql-driver/mysql/blob/{version}/LICENSE"
     },
     {
         "name": "pq",
+        "type": "go",
+        "package": "github.com/lib/pq",
+        "version": "v1.12.3",
         "copyright": "Copyright (c) 2011-2013, 'pq' Contributors. Portions Copyright (c) 2011 Blake Mizerany",
         "url": "https://github.com/lib/pq",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/lib/pq/blob/v1.12.3/LICENSE"
+        "licenseUrlTemplate": "https://github.com/lib/pq/blob/{version}/LICENSE"
     },
     {
         "name": "go-sqlite3",
+        "type": "go",
+        "package": "github.com/mattn/go-sqlite3",
+        "version": "v1.14.52",
         "copyright": "Copyright (c) 2014 Yasuhiro Matsumoto",
         "url": "https://github.com/mattn/go-sqlite3",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/mattn/go-sqlite3/blob/v1.14.52/LICENSE"
+        "licenseUrlTemplate": "https://github.com/mattn/go-sqlite3/blob/{version}/LICENSE"
     },
     {
         "name": "Go Cryptography",
-        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "type": "go",
+        "package": "golang.org/x/crypto",
+        "version": "v0.62.0",
+        "copyright": "Copyright 2009 The Go Authors.",
         "url": "https://golang.org/x/crypto",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://cs.opensource.google/go/x/crypto/+/refs/tags/v0.62.0:LICENSE"
+        "licenseUrlTemplate": "https://cs.opensource.google/go/x/crypto/+/refs/tags/{version}:LICENSE"
     },
     {
         "name": "Go Networking",
-        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "type": "go",
+        "package": "golang.org/x/net",
+        "version": "v0.65.0",
+        "copyright": "Copyright 2009 The Go Authors.",
         "url": "https://golang.org/x/net",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://cs.opensource.google/go/x/net/+/refs/tags/v0.65.0:LICENSE"
+        "licenseUrlTemplate": "https://cs.opensource.google/go/x/net/+/refs/tags/{version}:LICENSE"
     },
     {
         "name": "Go Text",
-        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "type": "go",
+        "package": "golang.org/x/text",
+        "version": "v0.45.0",
+        "copyright": "Copyright 2009 The Go Authors.",
         "url": "https://golang.org/x/text",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://cs.opensource.google/go/x/text/+/refs/tags/v0.45.0:LICENSE"
+        "licenseUrlTemplate": "https://cs.opensource.google/go/x/text/+/refs/tags/{version}:LICENSE"
     },
     {
         "name": "Go OAuth2",
-        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "type": "go",
+        "package": "golang.org/x/oauth2",
+        "version": "v0.38.0",
+        "copyright": "Copyright 2009 The Go Authors.",
         "url": "https://golang.org/x/oauth2",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://cs.opensource.google/go/x/oauth2/+/refs/tags/v0.38.0:LICENSE"
+        "licenseUrlTemplate": "https://cs.opensource.google/go/x/oauth2/+/refs/tags/{version}:LICENSE"
+    },
+    {
+        "name": "Go Sys",
+        "type": "go",
+        "package": "golang.org/x/sys",
+        "version": "v0.51.0",
+        "copyright": "Copyright 2009 The Go Authors.",
+        "url": "https://golang.org/x/sys",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://cs.opensource.google/go/x/sys/+/refs/tags/{version}:LICENSE"
     },
     {
         "name": "go-oidc",
-        "copyright": "Copyright 2014 CoreOS, Inc",
+        "type": "go",
+        "package": "github.com/coreos/go-oidc/v3",
+        "version": "v3.22.0",
         "url": "https://github.com/coreos/go-oidc",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/coreos/go-oidc/blob/v3.22.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/coreos/go-oidc/blob/{version}/LICENSE"
     },
     {
         "name": "Gomail",
+        "type": "go",
+        "package": "gopkg.in/mail.v2",
+        "version": "v2.3.1",
         "copyright": "Copyright (c) 2014 Alexandre Cesaro",
         "url": "https://github.com/go-mail/mail",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/go-mail/mail/blob/v2.3.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/go-mail/mail/blob/{version}/LICENSE"
     },
     {
         "name": "AWS SDK for Go v2",
-        "copyright": "Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved. Copyright 2014-2015 Stripe, Inc.",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2",
+        "version": "v1.51.1",
         "url": "https://github.com/aws/aws-sdk-go-v2",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/aws/aws-sdk-go-v2/blob/v1.51.1/LICENSE.txt"
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/config",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/config",
+        "version": "v1.34.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/config/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/credentials",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/credentials",
+        "version": "v1.22.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/credentials/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/s3",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/s3",
+        "version": "v1.119.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/s3/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream",
+        "version": "v1.8.1",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/aws/protocol/eventstream/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+        "version": "v1.20.16",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/feature/ec2/imds/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+        "version": "v1.5.19",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/internal/configsources/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+        "version": "v2.8.19",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/internal/endpoints/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+        "version": "v1.5.19",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/internal/v4a/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+        "version": "v1.13.31",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/internal/accept-encoding/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/internal/checksum",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/internal/checksum",
+        "version": "v1.11.20",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/internal/checksum/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+        "version": "v1.14.19",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/internal/presigned-url/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/internal/s3shared",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/internal/s3shared",
+        "version": "v1.21.1",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/internal/s3shared/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/signin",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/signin",
+        "version": "v1.16.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/signin/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/sso",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/sso",
+        "version": "v1.41.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/sso/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/ssooidc",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/ssooidc",
+        "version": "v1.46.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/ssooidc/{version}/LICENSE.txt"
+    },
+    {
+        "name": "github.com/aws/aws-sdk-go-v2/service/sts",
+        "type": "go",
+        "package": "github.com/aws/aws-sdk-go-v2/service/sts",
+        "version": "v1.57.2",
+        "url": "https://github.com/aws/aws-sdk-go-v2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/aws/aws-sdk-go-v2/blob/service/sts/{version}/LICENSE.txt"
     },
     {
         "name": "Smithy Go",
-        "copyright": "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.",
+        "type": "go",
+        "package": "github.com/aws/smithy-go",
+        "version": "v1.31.2",
         "url": "https://github.com/aws/smithy-go",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/aws/smithy-go/blob/v1.31.2/LICENSE"
+        "licenseUrlTemplate": "https://github.com/aws/smithy-go/blob/{version}/LICENSE"
     },
     {
         "name": "MinIO Go Client SDK",
-        "copyright": "MinIO Cloud Storage, (C) 2014-2020 MinIO, Inc.",
+        "type": "go",
+        "package": "github.com/minio/minio-go/v7",
+        "version": "v7.4.1",
         "url": "https://github.com/minio/minio-go",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/minio/minio-go/blob/v7.4.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/minio/minio-go/blob/{version}/LICENSE"
+    },
+    {
+        "name": "crc64nvme",
+        "type": "go",
+        "package": "github.com/minio/crc64nvme",
+        "version": "v1.1.1",
+        "url": "https://github.com/minio/crc64nvme",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/minio/crc64nvme/blob/{version}/LICENSE"
+    },
+    {
+        "name": "md5-simd",
+        "type": "go",
+        "package": "github.com/minio/md5-simd",
+        "version": "v1.1.2",
+        "url": "https://github.com/minio/md5-simd",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/minio/md5-simd/blob/{version}/LICENSE"
     },
     {
         "name": "gocron",
+        "type": "go",
+        "package": "github.com/go-co-op/gocron/v2",
+        "version": "v2.23.2",
         "copyright": "Copyright (c) 2014, 辣椒面",
         "url": "https://github.com/go-co-op/gocron",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/go-co-op/gocron/blob/v2.23.2/LICENSE"
+        "licenseUrlTemplate": "https://github.com/go-co-op/gocron/blob/{version}/LICENSE"
     },
     {
         "name": "barcode",
+        "type": "go",
+        "package": "github.com/boombuler/barcode",
+        "version": "v1.2.0",
         "copyright": "Copyright (c) 2014 Florian Sundermann",
         "url": "https://github.com/boombuler/barcode",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/boombuler/barcode/blob/v1.2.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/boombuler/barcode/blob/{version}/LICENSE"
     },
     {
         "name": "Excelize",
-        "copyright": "Copyright (c) 2016-2026 The excelize Authors. Copyright (c) 2011-2017 Geoffrey J. Teale",
+        "type": "go",
+        "package": "github.com/xuri/excelize/v2",
+        "version": "v2.11.1",
+        "copyright": "Copyright (c) 2016-2026 The excelize Authors. Copyright (c) 2011-2017 Geoffrey J. Teale All rights reserved.",
         "url": "https://github.com/qax-os/excelize",
         "license": "BSD 3-Clause \"New\" or \"Revised\" License",
-        "licenseUrl": "https://github.com/qax-os/excelize/blob/v2.11.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/qax-os/excelize/blob/{version}/LICENSE"
+    },
+    {
+        "name": "EFP (Excel Formula Parser)",
+        "type": "go",
+        "package": "github.com/xuri/efp",
+        "version": "v0.0.3-0.20260924042702-217b81952dec",
+        "copyright": "Copyright (c) 2017 - 2026 Ri Xu All rights reserved.",
+        "url": "https://github.com/xuri/efp",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/xuri/efp/blob/{version}/LICENSE"
+    },
+    {
+        "name": "NFP (Number Format Parser)",
+        "type": "go",
+        "package": "github.com/xuri/nfp",
+        "version": "v0.0.2-0.20250530014748-2ddeb826f9a9",
+        "copyright": "Copyright (c) 2022-2025 Ri Xu All rights reserved.",
+        "url": "https://github.com/xuri/nfp",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/xuri/nfp/blob/{version}/LICENSE"
     },
     {
         "name": "xls",
+        "type": "go",
+        "package": "github.com/extrame/xls",
+        "version": "v0.10.0",
         "url": "https://github.com/extrame/xls",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/extrame/xls/blob/v0.10.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/extrame/xls/blob/{version}/LICENSE"
+    },
+    {
+        "name": "ole2",
+        "type": "go",
+        "package": "github.com/extrame/ole2",
+        "version": "v0.11.1",
+        "url": "https://github.com/extrame/ole2",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/extrame/ole2/blob/{version}/LICENSE"
     },
     {
         "name": "jsonschema",
+        "type": "go",
+        "package": "github.com/invopop/jsonschema",
+        "version": "v0.14.0",
         "copyright": "Copyright (C) 2014 Alec Thomas",
         "url": "https://github.com/invopop/jsonschema",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/invopop/jsonschema/blob/v0.14.0/COPYING"
+        "licenseUrlTemplate": "https://github.com/invopop/jsonschema/blob/{version}/COPYING"
     },
     {
         "name": "go-ordered-map",
+        "type": "go",
+        "package": "github.com/wk8/go-ordered-map/v2",
+        "version": "v2.1.8",
         "url": "https://github.com/wk8/go-ordered-map",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/wk8/go-ordered-map/blob/v2.1.8/LICENSE"
+        "licenseUrlTemplate": "https://github.com/wk8/go-ordered-map/blob/{version}/LICENSE"
+    },
+    {
+        "name": "Ordered Maps",
+        "type": "go",
+        "package": "github.com/pb33f/ordered-map/v2",
+        "version": "v2.3.1",
+        "url": "https://github.com/pb33f/ordered-map",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/pb33f/ordered-map/blob/{version}/LICENSE"
     },
     {
         "name": "go-cache",
+        "type": "go",
+        "package": "github.com/patrickmn/go-cache",
+        "version": "v2.1.0+incompatible",
         "copyright": "Copyright (c) 2012-2017 Patrick Mylund Nielsen and the go-cache contributors",
         "url": "https://github.com/patrickmn/go-cache",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/patrickmn/go-cache/blob/v2.1.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/patrickmn/go-cache/blob/{version}/LICENSE"
     },
     {
-        "name": "Testify",
-        "copyright": "Copyright (c) 2012-2020 Mat Ryer, Tyler Bunnell and contributors.",
-        "url": "https://github.com/stretchr/testify",
+        "name": "go-cache",
+        "type": "go",
+        "package": "github.com/robfig/go-cache",
+        "version": "v0.0.0-20130306151617-9fc39e0dbf62",
+        "copyright": "Copyright (c) 2012 Patrick Mylund Nielsen and the go-cache contributors",
+        "url": "https://github.com/robfig/go-cache",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/stretchr/testify/blob/v1.12.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/robfig/go-cache/blob/{version}/LICENSE"
+    },
+    {
+        "name": "uuid",
+        "type": "go",
+        "package": "github.com/google/uuid",
+        "version": "v1.6.0",
+        "copyright": "Copyright (c) 2009,2014 Google Inc. All rights reserved.",
+        "url": "https://github.com/google/uuid",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/google/uuid/blob/{version}/LICENSE"
+    },
+    {
+        "name": "generic-list-go",
+        "type": "go",
+        "package": "github.com/bahlo/generic-list-go",
+        "version": "v0.2.0",
+        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "url": "https://github.com/bahlo/generic-list-go",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/bahlo/generic-list-go/blob/{version}/LICENSE"
+    },
+    {
+        "name": "Redigo",
+        "type": "go",
+        "package": "github.com/gomodule/redigo",
+        "version": "v1.9.3",
+        "url": "https://github.com/gomodule/redigo",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/gomodule/redigo/blob/{version}/LICENSE"
+    },
+    {
+        "name": "gomemcache",
+        "type": "go",
+        "package": "github.com/bradfitz/gomemcache",
+        "version": "v0.0.0-20260422231931-4d751bb6e37c",
+        "url": "https://github.com/bradfitz/gomemcache",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/bradfitz/gomemcache/blob/{version}/LICENSE"
+    },
+    {
+        "name": "mc.go",
+        "type": "go",
+        "package": "github.com/memcachier/mc/v3",
+        "version": "v3.0.3",
+        "copyright": "Copyright (C) 2015 by David Terei Copyright (C) 2011 by Blake Mizerany",
+        "url": "https://github.com/memcachier/mc",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/memcachier/mc/blob/{version}/LICENSE"
+    },
+    {
+        "name": "jsonparser",
+        "type": "go",
+        "package": "github.com/buger/jsonparser",
+        "version": "v1.1.2",
+        "copyright": "Copyright (c) 2016 Leonid Bugaev",
+        "url": "https://github.com/buger/jsonparser",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/buger/jsonparser/blob/{version}/LICENSE"
+    },
+    {
+        "name": "Humane Units",
+        "type": "go",
+        "package": "github.com/dustin/go-humanize",
+        "version": "v1.0.1",
+        "copyright": "Copyright (c) 2005-2008  Dustin Sallings <dustin@spy.net>",
+        "url": "https://github.com/dustin/go-humanize",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/dustin/go-humanize/blob/{version}/LICENSE"
+    },
+    {
+        "name": "mimetype",
+        "type": "go",
+        "package": "github.com/gabriel-vasile/mimetype",
+        "version": "v1.4.16",
+        "copyright": "Copyright (c) 2018 Gabriel Vasile",
+        "url": "https://github.com/gabriel-vasile/mimetype",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/gabriel-vasile/mimetype/blob/{version}/LICENSE"
+    },
+    {
+        "name": "xxhash",
+        "type": "go",
+        "package": "github.com/cespare/xxhash/v2",
+        "version": "v2.3.0",
+        "copyright": "Copyright (c) 2016 Caleb Spare",
+        "url": "https://github.com/cespare/xxhash",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/cespare/xxhash/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "crc32",
+        "type": "go",
+        "package": "github.com/klauspost/crc32",
+        "version": "v1.3.0",
+        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved.",
+        "url": "https://github.com/klauspost/crc32",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/klauspost/crc32/blob/{version}/LICENSE"
+    },
+    {
+        "name": "filippo.io/edwards25519",
+        "type": "go",
+        "package": "filippo.io/edwards25519",
+        "version": "v1.2.0",
+        "copyright": "Copyright (c) 2009 The Go Authors. All rights reserved.",
+        "url": "https://github.com/FiloSottile/edwards25519",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/FiloSottile/edwards25519/blob/{version}/LICENSE"
+    },
+    {
+        "name": "Go JOSE",
+        "type": "go",
+        "package": "github.com/go-jose/go-jose/v4",
+        "version": "v4.1.8",
+        "url": "https://github.com/go-jose/go-jose",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/go-jose/go-jose/blob/{version}/LICENSE"
+    },
+    {
+        "name": "clockwork",
+        "type": "go",
+        "package": "github.com/jonboulle/clockwork",
+        "version": "v0.5.0",
+        "url": "https://github.com/jonboulle/clockwork",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/jonboulle/clockwork/blob/{version}/LICENSE"
+    },
+    {
+        "name": "compress",
+        "type": "go",
+        "package": "github.com/klauspost/compress",
+        "version": "v1.20.2",
+        "copyright": "Copyright (c) 2012 The Go Authors. All rights reserved. Copyright (c) 2019 Klaus Post. All rights reserved. Copyright 2016-2017 The New York Times Company Copyright (c) 2015 Klaus Post Copyright (c) 2011 The Snappy-Go Authors. All rights reserved. Copyright 2016 The filepathx Authors",
+        "url": "https://github.com/klauspost/compress",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License and MIT License and Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/klauspost/compress/blob/{version}/LICENSE"
+    },
+    {
+        "name": "cpuid",
+        "type": "go",
+        "package": "github.com/klauspost/cpuid/v2",
+        "version": "v2.4.0",
+        "copyright": "Copyright (c) 2015 Klaus Post",
+        "url": "https://github.com/klauspost/cpuid",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/klauspost/cpuid/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-urn",
+        "type": "go",
+        "package": "github.com/leodido/go-urn",
+        "version": "v1.5.0",
+        "copyright": "Copyright (c) 2018 Leonardo Di Donato",
+        "url": "https://github.com/leodido/go-urn",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/leodido/go-urn/blob/{version}/LICENSE"
+    },
+    {
+        "name": "easyjson",
+        "type": "go",
+        "package": "github.com/mailru/easyjson",
+        "version": "v0.7.7",
+        "copyright": "Copyright (c) 2016 Mail.Ru Group",
+        "url": "https://github.com/mailru/easyjson",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/mailru/easyjson/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-isatty",
+        "type": "go",
+        "package": "github.com/mattn/go-isatty",
+        "version": "v0.0.23",
+        "copyright": "Copyright (c) Yasuhiro MATSUMOTO <mattn.jp@gmail.com>",
+        "url": "https://github.com/mattn/go-isatty",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/mattn/go-isatty/blob/{version}/LICENSE"
+    },
+    {
+        "name": "mscfb",
+        "type": "go",
+        "package": "github.com/richardlehane/mscfb",
+        "version": "v1.0.9",
+        "url": "https://github.com/richardlehane/mscfb",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/richardlehane/mscfb/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "msoleps",
+        "type": "go",
+        "package": "github.com/richardlehane/msoleps",
+        "version": "v1.0.6",
+        "url": "https://github.com/richardlehane/msoleps",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/richardlehane/msoleps/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "cron",
+        "type": "go",
+        "package": "github.com/robfig/cron/v3",
+        "version": "v3.0.1",
+        "copyright": "Copyright (C) 2012 Rob Figueiredo All Rights Reserved.",
+        "url": "https://github.com/robfig/cron",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/robfig/cron/blob/{version}/LICENSE"
+    },
+    {
+        "name": "xid",
+        "type": "go",
+        "package": "github.com/rs/xid",
+        "version": "v1.6.0",
+        "copyright": "Copyright (c) 2015 Olivier Poitrey <rs@dailymotion.com>",
+        "url": "https://github.com/rs/xid",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/rs/xid/blob/{version}/LICENSE"
+    },
+    {
+        "name": "goleveldb",
+        "type": "go",
+        "package": "github.com/syndtr/goleveldb",
+        "version": "v1.0.0",
+        "copyright": "Copyright 2012 Suryandaru Triandana <syndtr@gmail.com> All rights reserved.",
+        "url": "https://github.com/syndtr/goleveldb",
+        "license": "BSD 2-Clause \"Simplified\" License",
+        "licenseUrlTemplate": "https://github.com/syndtr/goleveldb/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-deepcopy",
+        "type": "go",
+        "package": "github.com/tiendc/go-deepcopy",
+        "version": "v1.7.2",
+        "copyright": "Copyright (c) 2023 tiendc",
+        "url": "https://github.com/tiendc/go-deepcopy",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/tiendc/go-deepcopy/blob/{version}/LICENSE"
+    },
+    {
+        "name": "MessagePack Code Generator",
+        "type": "go",
+        "package": "github.com/tinylib/msgp",
+        "version": "v1.6.4",
+        "copyright": "Copyright (c) 2014 Philip Hofer Portions Copyright (c) 2009 The Go Authors (license at http://golang.org) where indicated",
+        "url": "https://github.com/tinylib/msgp",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/tinylib/msgp/blob/{version}/LICENSE"
+    },
+    {
+        "name": "fwd",
+        "type": "go",
+        "package": "github.com/philhofer/fwd",
+        "version": "v1.2.0",
+        "copyright": "Copyright (c) 2014-2015, Philip Hofer",
+        "url": "https://github.com/philhofer/fwd",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/philhofer/fwd/blob/{version}/LICENSE.md"
+    },
+    {
+        "name": "go-codec",
+        "type": "go",
+        "package": "github.com/ugorji/go/codec",
+        "version": "v1.3.1",
+        "copyright": "Copyright (c) 2012-2020 Ugorji Nwoke. All rights reserved.",
+        "url": "https://github.com/ugorji/go",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/ugorji/go/blob/codec/{version}/LICENSE"
+    },
+    {
+        "name": "XXH3",
+        "type": "go",
+        "package": "github.com/zeebo/xxh3",
+        "version": "v1.1.0",
+        "copyright": "Copyright (c) 2012-2014, Yann Collet Copyright (c) 2019, Jeff Wendling All rights reserved.",
+        "url": "https://github.com/zeebo/xxh3",
+        "license": "BSD 2-Clause \"Simplified\" License",
+        "licenseUrlTemplate": "https://github.com/zeebo/xxh3/blob/{version}/LICENSE"
+    },
+    {
+        "name": "mongo-go-driver",
+        "type": "go",
+        "package": "go.mongodb.org/mongo-driver/v2",
+        "version": "v2.8.0",
+        "url": "https://github.com/mongodb/mongo-go-driver",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/mongodb/mongo-go-driver/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-yaml",
+        "type": "go",
+        "package": "github.com/goccy/go-yaml",
+        "version": "v1.19.2",
+        "copyright": "Copyright (c) 2019 Masaaki Goshima",
+        "url": "https://github.com/goccy/go-yaml",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/goccy/go-yaml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-yaml",
+        "type": "go",
+        "package": "go.yaml.in/yaml/v4",
+        "version": "v4.0.0-rc.2",
+        "copyright": "Copyright (c) 2006-2010 Kirill Simonov Copyright (c) 2006-2011 Kirill Simonov Copyright (c) 2011-2019 Canonical Ltd",
+        "url": "https://github.com/yaml/go-yaml",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/yaml/go-yaml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-yaml",
+        "type": "go",
+        "package": "gopkg.in/yaml.v3",
+        "version": "v3.0.1",
+        "copyright": "Copyright (c) 2006-2010 Kirill Simonov Copyright (c) 2006-2011 Kirill Simonov Copyright (c) 2011-2019 Canonical Ltd",
+        "url": "https://github.com/go-yaml/yaml",
+        "license": "Apache License 2.0",
+        "licenseUrlTemplate": "https://github.com/go-yaml/yaml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "go-toml",
+        "type": "go",
+        "package": "github.com/pelletier/go-toml/v2",
+        "version": "v2.4.3",
+        "copyright": "Copyright (c) 2021 - 2023 Thomas Pelletier",
+        "url": "https://github.com/pelletier/go-toml",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/pelletier/go-toml/blob/{version}/LICENSE"
+    },
+    {
+        "name": "snappy",
+        "type": "go",
+        "package": "github.com/golang/snappy",
+        "version": "v0.0.4",
+        "copyright": "Copyright (c) 2011 The Snappy-Go Authors. All rights reserved.",
+        "url": "https://github.com/golang/snappy",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/golang/snappy/blob/{version}/LICENSE"
+    },
+    {
+        "name": "protobuf-go",
+        "type": "go",
+        "package": "google.golang.org/protobuf",
+        "version": "v1.36.12",
+        "copyright": "Copyright (c) 2018 The Go Authors. All rights reserved.",
+        "url": "https://github.com/protocolbuffers/protobuf-go",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/protocolbuffers/protobuf-go/blob/{version}/LICENSE"
     },
     {
         "name": "vuejs/core",
+        "type": "npm",
+        "package": "vue",
+        "version": "3.5.48",
         "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors",
         "url": "https://github.com/vuejs/core",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/vuejs/core/blob/v3.5.48/LICENSE"
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@vue/compiler-core",
+        "type": "npm",
+        "package": "@vue/compiler-core",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/compiler-core/LICENSE"
+    },
+    {
+        "name": "@vue/compiler-dom",
+        "type": "npm",
+        "package": "@vue/compiler-dom",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/compiler-dom/LICENSE"
+    },
+    {
+        "name": "@vue/devtools-api",
+        "type": "npm",
+        "package": "@vue/devtools-api",
+        "version": "8.2.1",
+        "copyright": "Copyright (c) 2023 webfansplz",
+        "url": "https://github.com/vuejs/devtools",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@vue/devtools-kit",
+        "type": "npm",
+        "package": "@vue/devtools-kit",
+        "version": "8.2.1",
+        "copyright": "Copyright (c) 2023 webfansplz",
+        "url": "https://github.com/vuejs/devtools",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@vue/devtools-shared",
+        "type": "npm",
+        "package": "@vue/devtools-shared",
+        "version": "8.2.1",
+        "copyright": "Copyright (c) 2023 webfansplz",
+        "url": "https://github.com/vuejs/devtools",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@vue/reactivity",
+        "type": "npm",
+        "package": "@vue/reactivity",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/reactivity/LICENSE"
+    },
+    {
+        "name": "@vue/runtime-core",
+        "type": "npm",
+        "package": "@vue/runtime-core",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/runtime-core/LICENSE"
+    },
+    {
+        "name": "@vue/runtime-dom",
+        "type": "npm",
+        "package": "@vue/runtime-dom",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/runtime-dom/LICENSE"
+    },
+    {
+        "name": "@vue/shared",
+        "type": "npm",
+        "package": "@vue/shared",
+        "version": "3.5.48",
+        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
+        "url": "https://github.com/vuejs/core",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/shared/LICENSE"
     },
     {
         "name": "Pinia",
+        "type": "npm",
+        "package": "pinia",
+        "version": "4.1.1",
         "copyright": "Copyright (c) 2019-present Eduardo San Martin Morote",
         "url": "https://github.com/vuejs/pinia",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/vuejs/pinia/blob/v4.1.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/vuejs/pinia/blob/v{version}/LICENSE"
     },
     {
         "name": "vue-router",
+        "type": "npm",
+        "package": "vue-router",
+        "version": "5.7.6",
         "copyright": "Copyright (c) 2019-present Eduardo San Martin Morote",
         "url": "https://github.com/vuejs/router",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/vuejs/router/blob/v5.7.6/LICENSE"
+        "licenseUrlTemplate": "https://github.com/vuejs/router/blob/v{version}/LICENSE"
     },
     {
         "name": "vue-i18n",
+        "type": "npm",
+        "package": "vue-i18n",
+        "version": "11.5.2",
         "copyright": "Copyright (c) 2016 kazuya kawaguchi",
         "url": "https://github.com/intlify/vue-i18n-next",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/intlify/vue-i18n-next/blob/v11.5.2/LICENSE"
+        "licenseUrlTemplate": "https://github.com/intlify/vue-i18n-next/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@intlify/core-base",
+        "type": "npm",
+        "package": "@intlify/core-base",
+        "version": "11.5.2",
+        "copyright": "Copyright (c) 2020 kazuya kawaguchi",
+        "url": "https://github.com/intlify/vue-i18n",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/intlify/vue-i18n/blob/v{version}/packages/core/LICENSE"
+    },
+    {
+        "name": "@intlify/message-compiler",
+        "type": "npm",
+        "package": "@intlify/message-compiler",
+        "version": "11.5.2",
+        "copyright": "Copyright (c) 2020 kazuya kawaguchi",
+        "url": "https://github.com/intlify/vue-i18n",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/intlify/vue-i18n/blob/v{version}/packages/message-compiler/LICENSE"
+    },
+    {
+        "name": "@intlify/shared",
+        "type": "npm",
+        "package": "@intlify/shared",
+        "version": "11.5.2",
+        "copyright": "Copyright (c) 2020 kazuya kawaguchi",
+        "url": "https://github.com/intlify/vue-i18n",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/intlify/vue-i18n/blob/v{version}/packages/shared/LICENSE"
     },
     {
         "name": "vuetify",
+        "type": "npm",
+        "package": "vuetify",
+        "version": "4.4.1",
         "copyright": "Copyright (c) 2016-now Vuetify, LLC",
         "url": "https://vuetifyjs.com",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/vuetifyjs/vuetify/blob/v4.4.1/packages/vuetify/LICENSE.md"
+        "licenseUrlTemplate": "https://github.com/vuetifyjs/vuetify/blob/v{version}/packages/vuetify/LICENSE.md"
+    },
+    {
+        "name": "@vuetify/v0",
+        "type": "npm",
+        "package": "@vuetify/v0",
+        "version": "1.5.0",
+        "copyright": "Copyright (c) 2016-now Vuetify, LLC",
+        "url": "https://github.com/vuetifyjs/0",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vuetifyjs/0/blob/v{version}/packages/0/LICENSE.md"
     },
     {
         "name": "register-service-worker",
+        "type": "npm",
+        "package": "register-service-worker",
+        "version": "1.7.2",
         "copyright": "Copyright (c) 2013-present, Yuxi (Evan) You",
         "url": "https://github.com/yyx990803/register-service-worker",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/yyx990803/register-service-worker/blob/v1.7.2/LICENSE"
+        "licenseUrlTemplate": "https://github.com/yyx990803/register-service-worker/blob/v{version}/LICENSE"
     },
     {
         "name": "Framework7",
+        "type": "npm",
+        "package": "framework7",
+        "version": "9.4.0",
         "copyright": "Copyright (c) 2014 Vladimir Kharlampidi",
         "url": "https://framework7.io/",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/framework7io/framework7/blob/v9.4.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/framework7io/framework7/blob/v{version}/LICENSE"
     },
     {
         "name": "Framework7-vue",
+        "type": "npm",
+        "package": "framework7-vue",
+        "version": "9.4.0",
         "copyright": "Copyright (c) 2014 Vladimir Kharlampidi",
         "url": "https://framework7.io/vue/",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/framework7io/framework7/blob/v9.4.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/framework7io/framework7/blob/v{version}/LICENSE"
     },
     {
         "name": "Framework7-icons",
+        "type": "npm",
+        "package": "framework7-icons",
+        "version": "5.0.5",
         "copyright": "Copyright (c) 2016 Vladimir Kharlampidi",
         "url": "https://framework7.io/icons/",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/framework7io/framework7-icons/blob/v5.0.5/LICENSE"
+        "licenseUrlTemplate": "https://github.com/framework7io/framework7-icons/blob/v{version}/LICENSE"
     },
     {
         "name": "Dom7",
+        "type": "npm",
+        "package": "dom7",
+        "version": "4.0.6",
         "copyright": "Copyright (c) 2017 Vladimir Kharlampidi",
         "url": "https://framework7.io/docs/dom7.html",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/nolimits4web/dom7/blob/v4.0.6/LICENSE"
+        "licenseUrlTemplate": "https://github.com/nolimits4web/dom7/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "ssr-window",
+        "type": "npm",
+        "package": "ssr-window",
+        "version": "5.0.1",
+        "copyright": "Copyright (c) 2018 Vladimir Kharlampidi",
+        "url": "https://github.com/nolimits4web/ssr-window",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/nolimits4web/ssr-window/blob/v{version}/LICENSE"
     },
     {
         "name": "Swiper",
+        "type": "npm",
+        "package": "swiper",
+        "version": "12.2.0",
         "copyright": "Copyright (c) 2019 Vladimir Kharlampidi",
         "url": "https://swiperjs.com",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/nolimits4web/swiper/blob/v12.2.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/nolimits4web/swiper/blob/v{version}/LICENSE"
     },
     {
         "name": "Skeleton Elements",
+        "type": "npm",
+        "package": "skeleton-elements",
+        "version": "4.0.1",
         "copyright": "Copyright (c) 2020 Vladimir Kharlampidi",
         "url": "https://github.com/nolimits4web/skeleton-elements",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/nolimits4web/skeleton-elements/blob/v4.0.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/nolimits4web/skeleton-elements/blob/v{version}/LICENSE"
     },
     {
         "name": "Apache ECharts",
-        "copyright": "Copyright © 2017-2025, The Apache Software Foundation Apache ECharts, ECharts, Apache, the Apache feather, and the Apache ECharts project logo are either registered trademarks or trademarks of the Apache Software Foundation.",
+        "type": "npm",
+        "package": "echarts",
+        "version": "6.1.0",
         "url": "https://echarts.apache.org/",
         "license": "Apache License 2.0",
-        "licenseUrl": "https://github.com/apache/echarts/blob/6.1.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/apache/echarts/blob/{version}/LICENSE"
+    },
+    {
+        "name": "zrender",
+        "type": "npm",
+        "package": "zrender",
+        "version": "6.1.0",
+        "copyright": "Copyright (c) 2017, Baidu Inc. All rights reserved.",
+        "url": "https://github.com/ecomfe/zrender",
+        "license": "BSD 3-Clause \"New\" or \"Revised\" License",
+        "licenseUrlTemplate": "https://github.com/ecomfe/zrender/blob/{version}/LICENSE"
     },
     {
         "name": "vue-echarts",
+        "type": "npm",
+        "package": "vue-echarts",
+        "version": "8.4.0",
         "copyright": "Copyright (c) 2016-present GU Yiling & ECOMFE",
         "url": "https://github.com/ecomfe/vue-echarts",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/ecomfe/vue-echarts/blob/v8.4.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/ecomfe/vue-echarts/blob/v{version}/LICENSE"
     },
     {
         "name": "Monaco Editor",
+        "type": "npm",
+        "package": "monaco-editor",
+        "version": "0.58.0",
         "copyright": "Copyright (c) 2016 - present Microsoft Corporation",
         "url": "https://microsoft.github.io/monaco-editor/",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/microsoft/monaco-editor/blob/v0.58.0/LICENSE.txt"
+        "licenseUrlTemplate": "https://github.com/microsoft/monaco-editor/blob/v{version}/LICENSE.txt"
     },
     {
         "name": "@vuepic/vue-datepicker",
+        "type": "npm",
+        "package": "@vuepic/vue-datepicker",
+        "version": "14.1.0",
         "copyright": "Copyright (c) 2021-present Vuepic",
         "url": "https://vue3datepicker.com/",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/Vuepic/vue-datepicker/blob/v14.1.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/Vuepic/vue-datepicker/blob/v{version}/LICENSE"
     },
     {
         "name": "axios",
+        "type": "npm",
+        "package": "axios",
+        "version": "1.22.0",
         "copyright": "Copyright (c) 2014-present Matt Zabriskie & Collaborators",
         "url": "https://axios-http.com",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/axios/axios/blob/v1.22.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/axios/axios/blob/v{version}/LICENSE"
     },
     {
         "name": "decimal.js",
+        "type": "npm",
+        "package": "decimal.js",
+        "version": "10.6.0",
         "copyright": "Copyright (c) 2025 Michael Mclaughlin",
         "url": "https://github.com/MikeMcl/decimal.js",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/MikeMcl/decimal.js/blob/v10.6.0/LICENCE.md"
+        "licenseUrlTemplate": "https://github.com/MikeMcl/decimal.js/blob/v{version}/LICENCE.md"
     },
     {
         "name": "Leaflet",
-        "copyright": "Copyright (c) 2010-2023, Volodymyr Agafonkin, Copyright (c) 2010-2011, CloudMade, All rights reserved.",
+        "type": "npm",
+        "package": "leaflet",
+        "version": "1.9.4",
+        "copyright": "Copyright (c) 2010-2023, Volodymyr Agafonkin Copyright (c) 2010-2011, CloudMade All rights reserved.",
         "url": "https://leafletjs.com/",
         "license": "BSD 2-Clause \"Simplified\" License",
-        "licenseUrl": "https://github.com/Leaflet/Leaflet/blob/v1.9.4/LICENSE"
+        "licenseUrlTemplate": "https://github.com/Leaflet/Leaflet/blob/v{version}/LICENSE"
     },
     {
         "name": "Chardet",
+        "type": "npm",
+        "package": "chardet",
+        "version": "2.2.0",
         "copyright": "Copyright (C) 2024 Dmitry Shirokov",
         "url": "https://github.com/runk/node-chardet",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/runk/node-chardet/blob/v2.2.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/runk/node-chardet/blob/v{version}/LICENSE"
     },
     {
         "name": "crypto-js",
-        "copyright": "Copyright (c) 2009-2013 Jeff Mott, Copyright (c) 2013-2016 Evan Vosberg",
+        "type": "npm",
+        "package": "crypto-js",
+        "version": "4.2.0",
+        "copyright": "Copyright (c) 2009-2013 Jeff Mott Copyright (c) 2013-2016 Evan Vosberg",
         "url": "https://github.com/brix/crypto-js",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/brix/crypto-js/blob/4.2.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/brix/crypto-js/blob/{version}/LICENSE"
     },
     {
         "name": "vuedraggable",
+        "type": "npm",
+        "package": "vuedraggable",
+        "version": "4.1.0",
         "copyright": "Copyright (c) 2016-2019 David Desmaisons",
         "url": "https://github.com/SortableJS/vue.draggable.next",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/SortableJS/vue.draggable.next/blob/fae4944e7227f8f0ca06e19be01b14b584cfa973/LICENSE"
+        "licenseUrlTemplate": "https://github.com/SortableJS/vue.draggable.next/blob/fae4944e7227f8f0ca06e19be01b14b584cfa973/LICENSE"
+    },
+    {
+        "name": "sortablejs",
+        "type": "npm",
+        "package": "sortablejs",
+        "version": "1.14.0",
+        "copyright": "Copyright (c) 2019 All contributors to Sortable",
+        "url": "https://github.com/SortableJS/Sortable",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/SortableJS/Sortable/blob/{version}/LICENSE"
     },
     {
         "name": "cbor-js",
+        "type": "npm",
+        "package": "cbor-js",
+        "version": "0.1.0",
         "copyright": "Copyright (c) 2014 Patrick Gansterer <paroga@paroga.com>",
         "url": "https://github.com/paroga/cbor-js",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/paroga/cbor-js/blob/v0.1.0/LICENSE"
+        "licenseUrlTemplate": "https://github.com/paroga/cbor-js/blob/v{version}/LICENSE"
     },
     {
         "name": "clipboard.js",
+        "type": "npm",
+        "package": "clipboard",
+        "version": "2.0.11",
         "copyright": "Copyright (c) Zeno Rocha",
         "url": "https://clipboardjs.com",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/zenorocha/clipboard.js/blob/v2.0.11/LICENSE"
+        "licenseUrlTemplate": "https://github.com/zenorocha/clipboard.js/blob/v{version}/LICENSE"
     },
     {
         "name": "UAParser.js",
-        "copyright": "Copyright (c) 2012-2025 Faisal Salman <f@faisalman.com>",
+        "type": "npm",
+        "package": "ua-parser-js",
+        "version": "1.0.42",
+        "copyright": "Copyright (c) 2012-2025 Faisal Salman <<f@faisalman.com>>",
         "url": "https://github.com/faisalman/ua-parser-js",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/faisalman/ua-parser-js/blob/1.0.42/license.md"
+        "licenseUrlTemplate": "https://github.com/faisalman/ua-parser-js/blob/{version}/license.md"
     },
     {
         "name": "Jalaali JavaScript",
+        "type": "npm",
+        "package": "jalaali-js",
+        "version": "2.0.1",
         "copyright": "Copyright (c) 2020 Behrang Norouzinia",
         "url": "https://github.com/jalaali/jalaali-js",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/jalaali/jalaali-js/blob/v2.0.1/LICENSE"
+        "licenseUrlTemplate": "https://github.com/jalaali/jalaali-js/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@floating-ui/vue",
+        "type": "npm",
+        "package": "@floating-ui/vue",
+        "version": "2.0.2",
+        "copyright": "Copyright (c) 2021 Floating UI contributors",
+        "url": "https://github.com/floating-ui/floating-ui",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/floating-ui/floating-ui/blob/@floating-ui/vue@{version}/packages/vue/LICENSE"
+    },
+    {
+        "name": "@floating-ui/dom",
+        "type": "npm",
+        "package": "@floating-ui/dom",
+        "version": "1.8.1",
+        "copyright": "Copyright (c) 2021-present Floating UI contributors",
+        "url": "https://github.com/floating-ui/floating-ui",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/floating-ui/floating-ui/blob/@floating-ui/dom@{version}/packages/dom/LICENSE"
+    },
+    {
+        "name": "@floating-ui/core",
+        "type": "npm",
+        "package": "@floating-ui/core",
+        "version": "1.8.1",
+        "copyright": "Copyright (c) 2021-present Floating UI contributors",
+        "url": "https://github.com/floating-ui/floating-ui",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/floating-ui/floating-ui/blob/@floating-ui/core@{version}/packages/core/LICENSE"
+    },
+    {
+        "name": "@floating-ui/utils",
+        "type": "npm",
+        "package": "@floating-ui/utils",
+        "version": "0.2.13",
+        "copyright": "Copyright (c) 2021-present Floating UI contributors",
+        "url": "https://github.com/floating-ui/floating-ui",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/floating-ui/floating-ui/blob/@floating-ui/utils@{version}/packages/utils/LICENSE"
+    },
+    {
+        "name": "@vueuse/core",
+        "type": "npm",
+        "package": "@vueuse/core",
+        "version": "15.1.0",
+        "copyright": "Copyright (c) 2019-PRESENT Anthony Fu<https://github.com/antfu>",
+        "url": "https://github.com/vueuse/vueuse",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vueuse/vueuse/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "@vueuse/shared",
+        "type": "npm",
+        "package": "@vueuse/shared",
+        "version": "15.1.0",
+        "copyright": "Copyright (c) 2019-PRESENT Anthony Fu<https://github.com/antfu>",
+        "url": "https://github.com/vueuse/vueuse",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vueuse/vueuse/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "birpc",
+        "type": "npm",
+        "package": "birpc",
+        "version": "2.9.0",
+        "copyright": "Copyright (c) 2021 Anthony Fu <https://github.com/antfu>",
+        "url": "https://github.com/antfu-collective/birpc",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/antfu-collective/birpc/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "date-fns",
+        "type": "npm",
+        "package": "date-fns",
+        "version": "4.4.0",
+        "copyright": "Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org",
+        "url": "https://github.com/date-fns/date-fns",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/date-fns/date-fns/blob/v{version}/pkgs/core/LICENSE.md"
+    },
+    {
+        "name": "@date-fns/tz",
+        "type": "npm",
+        "package": "@date-fns/tz",
+        "version": "1.5.0",
+        "copyright": "Copyright © 2024 Sasha Koss",
+        "url": "https://github.com/date-fns/date-fns",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://unpkg.com/@date-fns/tz@{version}/LICENSE.md"
+    },
+    {
+        "name": "hookable",
+        "type": "npm",
+        "package": "hookable",
+        "version": "5.5.3",
+        "copyright": "Copyright (c) Pooya Parsa <pooya@pi0.io>",
+        "url": "unjs/hookable",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/unjs/hookable/blob/v{version}/LICENSE.md"
+    },
+    {
+        "name": "nostics",
+        "type": "npm",
+        "package": "nostics",
+        "version": "1.4.0",
+        "copyright": "Copyright (c) 2026-present Vercel Inc.",
+        "url": "https://github.com/vercel-labs/nostics",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/vercel-labs/nostics/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "path-to-regexp",
+        "type": "npm",
+        "package": "path-to-regexp",
+        "version": "6.3.0",
+        "copyright": "Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)",
+        "url": "https://github.com/pillarjs/path-to-regexp",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/pillarjs/path-to-regexp/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "perfect-debounce",
+        "type": "npm",
+        "package": "perfect-debounce",
+        "version": "2.1.0",
+        "copyright": "Copyright (c) Pooya Parsa <pooya@pi0.io>",
+        "url": "unjs/perfect-debounce",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/unjs/perfect-debounce/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "tslib",
+        "type": "npm",
+        "package": "tslib",
+        "version": "2.3.0",
+        "copyright": "Copyright (c) Microsoft Corporation.",
+        "url": "https://github.com/Microsoft/tslib",
+        "license": "BSD Zero Clause License",
+        "licenseUrlTemplate": "https://github.com/Microsoft/tslib/blob/{version}/LICENSE.txt"
+    },
+    {
+        "name": "workbox-core",
+        "type": "npm",
+        "package": "workbox-core",
+        "version": "7.4.1",
+        "copyright": "Copyright 2018 Google LLC",
+        "url": "https://github.com/GoogleChrome/workbox",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/googlechrome/workbox/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "workbox-precaching",
+        "type": "npm",
+        "package": "workbox-precaching",
+        "version": "7.4.1",
+        "copyright": "Copyright 2018 Google LLC",
+        "url": "https://github.com/GoogleChrome/workbox",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/googlechrome/workbox/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "workbox-routing",
+        "type": "npm",
+        "package": "workbox-routing",
+        "version": "7.4.1",
+        "copyright": "Copyright 2018 Google LLC",
+        "url": "https://github.com/GoogleChrome/workbox",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/googlechrome/workbox/blob/v{version}/LICENSE"
+    },
+    {
+        "name": "workbox-strategies",
+        "type": "npm",
+        "package": "workbox-strategies",
+        "version": "7.4.1",
+        "copyright": "Copyright 2018 Google LLC",
+        "url": "https://github.com/GoogleChrome/workbox",
+        "license": "MIT License",
+        "licenseUrlTemplate": "https://github.com/googlechrome/workbox/blob/v{version}/LICENSE"
     },
     {
         "name": "Icons8 Line Awesome",
+        "type": "npm",
+        "package": "line-awesome",
+        "version": "2.1.0",
         "copyright": "Copyright (c) Icons8",
         "url": "https://icons8.com/line-awesome",
         "license": "MIT License",
-        "licenseUrl": "https://github.com/icons8/line-awesome/blob/v2.1.0/LICENSE.md"
+        "licenseUrlTemplate": "https://github.com/icons8/line-awesome/blob/v{version}/LICENSE.md"
     },
     {
         "name": "Material Design Icons for JS/TypeScript",
+        "type": "npm",
+        "package": "@mdi/js",
+        "version": "7.4.47",
         "url": "https://materialdesignicons.com",
         "license": "MIT License (Code) and Apache License 2.0 (Icons & Fonts)",
-        "licenseUrl": "https://github.com/Templarian/MaterialDesign-JS/blob/v7.4.47/LICENSE"
+        "licenseUrlTemplate": "https://github.com/Templarian/MaterialDesign-JS/blob/v{version}/LICENSE"
     }
 ]

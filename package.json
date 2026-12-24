@@ -12,6 +12,7 @@
     "url": "https://github.com/mayswind/ezbookkeeping/issues"
   },
   "scripts": {
+    "update:third-party-dependencies": "node third-party-dependencies.mjs update",
     "serve": "cross-env NODE_ENV=development vite",
     "build": "cross-env NODE_ENV=production vite build",
     "serve:dist": "vite preview",

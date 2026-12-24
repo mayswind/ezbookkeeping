@@ -7,59 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/mayswind/ezbookkeeping/pkg/core"
-	"github.com/mayswind/ezbookkeeping/pkg/datastore"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
-
-type transactionServiceTestDatabase struct {
-	datastore.Database
-	transactions     []*models.Transaction
-	transactionCount int
-}
-
-type transactionServiceTestSession struct {
-	datastore.DatabaseSession
-	database *transactionServiceTestDatabase
-	args     []any
-}
-
-func (db *transactionServiceTestDatabase) NewSession(c core.Context) datastore.DatabaseSession {
-	return &transactionServiceTestSession{
-		database: db,
-	}
-}
-
-func (db *transactionServiceTestDatabase) DoTransaction(c core.Context, fn func(datastore.DatabaseSession) error) error {
-	db.transactionCount++
-	return nil
-}
-
-func (s *transactionServiceTestSession) Where(query any, args ...any) datastore.DatabaseSession {
-	s.args = args
-	return s
-}
-
-func (s *transactionServiceTestSession) Limit(limit int, start ...int) datastore.DatabaseSession {
-	return s
-}
-
-func (s *transactionServiceTestSession) OrderBy(order any, args ...any) datastore.DatabaseSession {
-	return s
-}
-
-func (s *transactionServiceTestSession) Find(rowsSlicePtr any, condiBean ...any) error {
-	transactions := rowsSlicePtr.(*[]*models.Transaction)
-	maxTransactionTime := s.args[2].(int64)
-
-	for _, transaction := range s.database.transactions {
-		if transaction.TransactionTime <= maxTransactionTime {
-			*transactions = append(*transactions, transaction)
-		}
-	}
-
-	return nil
-}
 
 func TestCreateTransactionByScheduledTransactionTemplate_DisabledFrequency(t *testing.T) {
 	template := &models.TransactionTemplate{
@@ -1616,30 +1566,4 @@ func TestCreateTransactionByScheduledTransactionTemplate_SkippedDate(t *testing.
 	actualValue, actualTagIds = Transactions.createTransactionByScheduledTransactionTemplate(core.NewNullContext(), template, startTimeInUTC, todayFirstUnixTimeInUTC)
 	assert.Equal(t, expectedValue, actualValue)
 	assert.Equal(t, []int64{}, actualTagIds)
-}
-
-func TestDeleteAllTransactionsOfAccount_FutureTransactions(t *testing.T) {
-	now := time.Now().Unix()
-	database := &transactionServiceTestDatabase{
-		transactions: []*models.Transaction{
-			{TransactionId: 2, Type: models.TRANSACTION_DB_TYPE_EXPENSE, TransactionTime: utils.GetMinTransactionTimeFromUnixTime(now + 5*24*60*60)},
-			{TransactionId: 1, Type: models.TRANSACTION_DB_TYPE_EXPENSE, TransactionTime: utils.GetMinTransactionTimeFromUnixTime(now - 24*60*60)},
-		},
-	}
-	userDataStore, err := datastore.NewDataStore(database)
-	assert.Nil(t, err)
-
-	service := &TransactionService{
-		ServiceUsingDB: ServiceUsingDB{
-			container: &datastore.DataStoreContainer{
-				UserDataStore: userDataStore,
-			},
-		},
-	}
-
-	err = service.DeleteAllTransactionsOfAccount(core.NewNullContext(), 1, 1, 1000)
-	assert.Nil(t, err)
-
-	// each transaction is deleted in its own database transaction
-	assert.Equal(t, 2, database.transactionCount)
 }

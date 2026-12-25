@@ -497,13 +497,13 @@ export default defineConfig(environment => {
                                 test: id => {
                                     if (/[\\/]node_modules[\\/](vue|pinia|vue-i18n)[\\/]/i.test(id)) {
                                         return true;
-                                    } else if (/[\\/]node_modules[\\/]@vue[\\/](runtime-core|runtime-dom|reactivity|shared|devtools-api|devtools-kit|devtools-shared)[\\/]/i.test(id)) {
+                                    } else if (/[\\/]node_modules[\\/]@vue[\\/](runtime-core|runtime-dom|reactivity|shared)[\\/]/i.test(id)) {
                                         return true;
                                     } else if (/[\\/]node_modules[\\/](@vuepic[\\/]vue-datepicker|@vueuse[\\/](core|shared)|date-fns|@date-fns[\\/]tz|@floating-ui[\\/](core|dom|utils|vue))[\\/]/i.test(id)) {
                                         return true;
                                     } else if (/[\\/]node_modules[\\/]@intlify[\\/](core-base|message-compiler|shared)[\\/]/i.test(id)) {
                                         return true;
-                                    } else if (/[\\/]node_modules[\\/](axios|cbor-js|clipboard|crypto-js|decimal\.js|jalaali-js|birpc|hookable|nostics|perfect-debounce)[\\/]/i.test(id)) {
+                                    } else if (/[\\/]node_modules[\\/](axios|cbor-js|clipboard|crypto-js|decimal\.js|jalaali-js)[\\/]/i.test(id)) {
                                         return true;
                                     } else if (id === '\0vite/preload-helper.js' || id === '__vite-browser-external') {
                                         return true;
@@ -535,7 +535,7 @@ export default defineConfig(environment => {
                         ]
                     }
                 },
-                treeshake: false
+                treeshake: true
             },
         },
         resolve: {

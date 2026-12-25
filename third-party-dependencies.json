@@ -828,36 +828,6 @@
         "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/LICENSE"
     },
     {
-        "name": "@vue/devtools-api",
-        "type": "npm",
-        "package": "@vue/devtools-api",
-        "version": "8.2.1",
-        "copyright": "Copyright (c) 2023 webfansplz",
-        "url": "https://github.com/vuejs/devtools",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
-    },
-    {
-        "name": "@vue/devtools-kit",
-        "type": "npm",
-        "package": "@vue/devtools-kit",
-        "version": "8.2.1",
-        "copyright": "Copyright (c) 2023 webfansplz",
-        "url": "https://github.com/vuejs/devtools",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
-    },
-    {
-        "name": "@vue/devtools-shared",
-        "type": "npm",
-        "package": "@vue/devtools-shared",
-        "version": "8.2.1",
-        "copyright": "Copyright (c) 2023 webfansplz",
-        "url": "https://github.com/vuejs/devtools",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vuejs/devtools/blob/v{version}/LICENSE"
-    },
-    {
         "name": "@vue/reactivity",
         "type": "npm",
         "package": "@vue/reactivity",
@@ -1277,16 +1247,6 @@
         "licenseUrlTemplate": "https://github.com/vueuse/vueuse/blob/v{version}/LICENSE"
     },
     {
-        "name": "birpc",
-        "type": "npm",
-        "package": "birpc",
-        "version": "2.9.0",
-        "copyright": "Copyright (c) 2021 Anthony Fu <https://github.com/antfu>",
-        "url": "https://github.com/antfu-collective/birpc",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/antfu-collective/birpc/blob/v{version}/LICENSE"
-    },
-    {
         "name": "date-fns",
         "type": "npm",
         "package": "date-fns",
@@ -1307,26 +1267,6 @@
         "licenseUrlTemplate": "https://unpkg.com/@date-fns/tz@{version}/LICENSE.md"
     },
     {
-        "name": "hookable",
-        "type": "npm",
-        "package": "hookable",
-        "version": "5.5.3",
-        "copyright": "Copyright (c) Pooya Parsa <pooya@pi0.io>",
-        "url": "unjs/hookable",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/unjs/hookable/blob/v{version}/LICENSE.md"
-    },
-    {
-        "name": "nostics",
-        "type": "npm",
-        "package": "nostics",
-        "version": "1.4.0",
-        "copyright": "Copyright (c) 2026-present Vercel Inc.",
-        "url": "https://github.com/vercel-labs/nostics",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vercel-labs/nostics/blob/v{version}/LICENSE"
-    },
-    {
         "name": "path-to-regexp",
         "type": "npm",
         "package": "path-to-regexp",
@@ -1335,16 +1275,6 @@
         "url": "https://github.com/pillarjs/path-to-regexp",
         "license": "MIT License",
         "licenseUrlTemplate": "https://github.com/pillarjs/path-to-regexp/blob/v{version}/LICENSE"
-    },
-    {
-        "name": "perfect-debounce",
-        "type": "npm",
-        "package": "perfect-debounce",
-        "version": "2.1.0",
-        "copyright": "Copyright (c) Pooya Parsa <pooya@pi0.io>",
-        "url": "unjs/perfect-debounce",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/unjs/perfect-debounce/blob/v{version}/LICENSE"
     },
     {
         "name": "tslib",

@@ -828,26 +828,6 @@
         "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/LICENSE"
     },
     {
-        "name": "@vue/compiler-core",
-        "type": "npm",
-        "package": "@vue/compiler-core",
-        "version": "3.5.48",
-        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
-        "url": "https://github.com/vuejs/core",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/compiler-core/LICENSE"
-    },
-    {
-        "name": "@vue/compiler-dom",
-        "type": "npm",
-        "package": "@vue/compiler-dom",
-        "version": "3.5.48",
-        "copyright": "Copyright (c) 2018-present, Yuxi (Evan) You",
-        "url": "https://github.com/vuejs/core",
-        "license": "MIT License",
-        "licenseUrlTemplate": "https://github.com/vuejs/core/blob/v{version}/packages/compiler-dom/LICENSE"
-    },
-    {
         "name": "@vue/devtools-api",
         "type": "npm",
         "package": "@vue/devtools-api",

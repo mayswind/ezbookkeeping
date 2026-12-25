@@ -461,18 +461,6 @@ export default defineConfig(environment => {
                                 test: /[\\/]node_modules[\\/](monaco-editor|monaco-editor-core)[\\/]/i
                             },
                             {
-                                name:  'vue-compiler',
-                                test: id => {
-                                    if (/[\\/]node_modules[\\/]@vue[\\/](compiler-core|compiler-dom)[\\/]/i.test(id)) {
-                                        return true;
-                                    } else if (/[\\/]node_modules[\\/]vue[\\/](index\.js|dist[\\/]vue\.cjs(?:\.prod)?\.js)$/i.test(id)) {
-                                        return true;
-                                    } else {
-                                        return false;
-                                    }
-                                }
-                            },
-                            {
                                 name:  'vendor-core',
                                 test: id => {
                                     if (/[\\/]node_modules[\\/]ua-parser-js[\\/]/i.test(id)) {
@@ -551,9 +539,10 @@ export default defineConfig(environment => {
             },
         },
         resolve: {
-            alias: {
-                '@': SRC_DIR,
-            },
+            alias: [
+                { find: '@', replacement: SRC_DIR },
+                { find: /^vue$/, replacement: resolve(__dirname, 'node_modules/vue/dist/vue.runtime.esm-bundler.js') },
+            ],
         },
         server: {
             host: '0.0.0.0',

@@ -217,7 +217,7 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 
 	if queryTransactionsRequest.ResponseFields != "" {
 		for _, field := range strings.Split(queryTransactionsRequest.ResponseFields, ",") {
-			filteredFields[field] = true
+			filteredFields[strings.TrimSpace(field)] = true
 		}
 	}
 

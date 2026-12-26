@@ -19,6 +19,7 @@ const mcpServerName = core.ApplicationName + "-mcp"
 type ModelContextProtocolAPI struct {
 	ApiUsingConfig
 	transactions          *services.TransactionService
+	transactionNotes      *services.TransactionNotesService
 	transactionCategories *services.TransactionCategoryService
 	transactionTags       *services.TransactionTagService
 	accounts              *services.AccountService
@@ -33,6 +34,7 @@ var (
 			container: settings.Container,
 		},
 		transactions:          services.Transactions,
+		transactionNotes:      services.TransactionNotes,
 		transactionCategories: services.TransactionCategories,
 		transactionTags:       services.TransactionTags,
 		accounts:              services.Accounts,
@@ -258,6 +260,11 @@ func (a *ModelContextProtocolAPI) PingHandler(c *core.WebContext, jsonRPCRequest
 // GetTransactionService implements the MCPAvailableServices interface
 func (a *ModelContextProtocolAPI) GetTransactionService() *services.TransactionService {
 	return a.transactions
+}
+
+// GetTransactionNotesService implements the MCPAvailableServices interface
+func (a *ModelContextProtocolAPI) GetTransactionNotesService() *services.TransactionNotesService {
+	return a.transactionNotes
 }
 
 // GetTransactionCategoryService implements the MCPAvailableServices interface

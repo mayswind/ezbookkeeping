@@ -1218,7 +1218,7 @@ func (a *TransactionsApi) TransactionGetHandler(c *core.WebContext) (any, *errs.
 	var notes *models.TransactionNotes
 
 	if transactionGetReq.WithNotes {
-		notes, err = a.transactionNotes.GetTransactionNotes(c, uid, transaction.TransactionId)
+		notes, err = a.transactionNotes.GetTransactionNotesByTransactionId(c, uid, transaction.TransactionId)
 
 		if err != nil {
 			log.Errorf(c, "[transactions.TransactionGetHandler] failed to get transaction notes for transaction \"id:%d\" of user \"uid:%d\", because %s", transaction.TransactionId, uid, err.Error())
@@ -1554,7 +1554,7 @@ func (a *TransactionsApi) TransactionModifyHandler(c *core.WebContext) (any, *er
 
 	transactionPictureIds := a.transactionPictures.GetTransactionPictureIds(transactionPictureInfos)
 
-	oldNotes, err := a.transactionNotes.GetTransactionNotes(c, uid, transaction.TransactionId)
+	oldNotes, err := a.transactionNotes.GetTransactionNotesByTransactionId(c, uid, transaction.TransactionId)
 
 	if err != nil {
 		log.Errorf(c, "[transactions.TransactionModifyHandler] failed to get transaction notes for user \"uid:%d\", because %s", uid, err.Error())

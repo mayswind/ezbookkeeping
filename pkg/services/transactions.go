@@ -2676,7 +2676,11 @@ func (s *TransactionService) GetTransactionIds(transactions []*models.Transactio
 	transactionIds := make([]int64, len(transactions))
 
 	for i := 0; i < len(transactions); i++ {
-		transactionIds[i] = transactions[i].TransactionId
+		if transactions[i].Type == models.TRANSACTION_DB_TYPE_TRANSFER_IN {
+			transactionIds[i] = transactions[i].RelatedId
+		} else {
+			transactionIds[i] = transactions[i].TransactionId
+		}
 	}
 
 	return transactionIds

@@ -1567,3 +1567,71 @@ func TestCreateTransactionByScheduledTransactionTemplate_SkippedDate(t *testing.
 	assert.Equal(t, expectedValue, actualValue)
 	assert.Equal(t, []int64{}, actualTagIds)
 }
+
+func TestGetTransactionIds_EmptyTransactions(t *testing.T) {
+	service := &TransactionService{}
+
+	actualValue := service.GetTransactionIds([]*models.Transaction{})
+	assert.Equal(t, []int64{}, actualValue)
+}
+
+func TestGetTransactionIds_NonTransferInTransactions(t *testing.T) {
+	service := &TransactionService{}
+	transactions := []*models.Transaction{
+		{
+			TransactionId: 1,
+			Type:          models.TRANSACTION_DB_TYPE_EXPENSE,
+			RelatedId:     0,
+		},
+		{
+			TransactionId: 2,
+			Type:          models.TRANSACTION_DB_TYPE_INCOME,
+			RelatedId:     0,
+		},
+		{
+			TransactionId: 3,
+			Type:          models.TRANSACTION_DB_TYPE_TRANSFER_OUT,
+			RelatedId:     4,
+		},
+	}
+
+	actualValue := service.GetTransactionIds(transactions)
+	assert.Equal(t, []int64{1, 2, 3}, actualValue)
+}
+
+func TestGetTransactionIds_TransferInTransaction(t *testing.T) {
+	service := &TransactionService{}
+	transactions := []*models.Transaction{
+		{
+			TransactionId: 4,
+			Type:          models.TRANSACTION_DB_TYPE_TRANSFER_IN,
+			RelatedId:     3,
+		},
+	}
+
+	actualValue := service.GetTransactionIds(transactions)
+	assert.Equal(t, []int64{3}, actualValue)
+}
+
+func TestGetTransactionIds_MixedTransactions(t *testing.T) {
+	service := &TransactionService{}
+	transactions := []*models.Transaction{
+		{
+			TransactionId: 1,
+			Type:          models.TRANSACTION_DB_TYPE_EXPENSE,
+		},
+		{
+			TransactionId: 4,
+			Type:          models.TRANSACTION_DB_TYPE_TRANSFER_IN,
+			RelatedId:     3,
+		},
+		{
+			TransactionId: 3,
+			Type:          models.TRANSACTION_DB_TYPE_TRANSFER_OUT,
+			RelatedId:     4,
+		},
+	}
+
+	actualValue := service.GetTransactionIds(transactions)
+	assert.Equal(t, []int64{1, 3, 3}, actualValue)
+}

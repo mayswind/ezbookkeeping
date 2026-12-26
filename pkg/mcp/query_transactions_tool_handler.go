@@ -27,7 +27,7 @@ type MCPQueryTransactionsRequest struct {
 	MatchMode             string `json:"match_mode,omitempty" jsonschema:"enum=default,enum=ignore_case" jsonschema_description:"Match mode for keyword search (optional, leave empty for database default setting, ignore_case for case-insensitive search)"`
 	Count                 int32  `json:"count,omitempty" jsonschema:"default=100" jsonschema_description:"Maximum number of results to return (default: 100)"`
 	Page                  int32  `json:"page,omitempty" jsonschema:"default=1" jsonschema_description:"Page number for pagination (default: 1)"`
-	ResponseFields        string `json:"response_fields,omitempty" jsonschema_description:"Comma-separated list of optional fields to include in the response (optional, leave empty for all fields except id, available fields: id, time, currency, category_name, account_name, comment)"`
+	ResponseFields        string `json:"response_fields,omitempty" jsonschema_description:"Comma-separated list of optional fields to include in the response (optional, leave empty for all fields except id and notes, available fields: id, time, currency, category_name, account_name, comment, notes)"`
 }
 
 // MCPQueryTransactionsResponse represents the response structure for querying transactions
@@ -51,6 +51,7 @@ type MCPTransactionInfo struct {
 	DestinationCurrency    string `json:"destination_currency,omitempty" jsonschema_description:"Currency code of the destination amount for transfer transactions (optional)"`
 	DestinationAccountName string `json:"destination_account_name,omitempty" jsonschema_description:"Destination account name for transfer transactions (optional)"`
 	Comment                string `json:"comment,omitempty" jsonschema_description:"Description of the transaction"`
+	Notes                  string `json:"notes,omitempty" jsonschema_description:"Notes of the transaction"`
 }
 
 type mcpQueryTransactionsToolHandler struct{}
@@ -195,7 +196,7 @@ func (h *mcpQueryTransactionsToolHandler) Handle(c *core.WebContext, callToolReq
 	}
 
 	transactions, err := services.GetTransactionService().GetTransactionsByMaxTimeUpToCount(c, uid, maxTransactionTime, minTransactionTime, transactionType, filterCategoryIds, filterAccountIds, nil, false, "", queryTransactionsRequest.Keyword, matchModeType, false, queryTransactionsRequest.Page, queryTransactionsRequest.Count, pageCountForLoadTransactions, false, true)
-	structuredResponse, response, err := h.createNewMCPQueryTransactionsResponse(c, services, &queryTransactionsRequest, transactions, totalCount, services.GetAccountService().GetAccountMapByList(allAccounts), services.GetTransactionCategoryService().GetCategoryMapByList(allCategories))
+	structuredResponse, response, err := h.createNewMCPQueryTransactionsResponse(c, services, uid, &queryTransactionsRequest, transactions, totalCount, services.GetAccountService().GetAccountMapByList(allAccounts), services.GetTransactionCategoryService().GetCategoryMapByList(allCategories))
 
 	if err != nil {
 		return nil, nil, err
@@ -204,7 +205,7 @@ func (h *mcpQueryTransactionsToolHandler) Handle(c *core.WebContext, callToolReq
 	return structuredResponse, response, nil
 }
 
-func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(c *core.WebContext, services MCPAvailableServices, queryTransactionsRequest *MCPQueryTransactionsRequest, transactions []*models.Transaction, totalCount int64, accountsMap map[int64]*models.Account, categoriesMap map[int64]*models.TransactionCategory) (any, []*MCPTextContent, error) {
+func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(c *core.WebContext, services MCPAvailableServices, uid int64, queryTransactionsRequest *MCPQueryTransactionsRequest, transactions []*models.Transaction, totalCount int64, accountsMap map[int64]*models.Account, categoriesMap map[int64]*models.TransactionCategory) (any, []*MCPTextContent, error) {
 	response := MCPQueryTransactionsResponse{
 		TotalCount:   totalCount,
 		CurrentPage:  queryTransactionsRequest.Page,
@@ -217,6 +218,19 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 	if queryTransactionsRequest.ResponseFields != "" {
 		for _, field := range strings.Split(queryTransactionsRequest.ResponseFields, ",") {
 			filteredFields[field] = true
+		}
+	}
+
+	var err error
+	var notesMap map[int64]*models.TransactionNotes
+
+	if _, exists := filteredFields["notes"]; exists && len(transactions) > 0 {
+		transactionIds := services.GetTransactionService().GetTransactionIds(transactions)
+		notesMap, err = services.GetTransactionNotesService().GetTransactionNotesByTransactionIds(c, uid, transactionIds)
+
+		if err != nil {
+			log.Errorf(c, "[query_transactions_tool_handler.createNewMCPQueryTransactionsResponse] failed to get transaction notes for user \"uid:%d\", because %s", uid, err.Error())
+			return nil, nil, err
 		}
 	}
 
@@ -290,6 +304,10 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 
 		if _, exists := filteredFields["comment"]; exists || len(filteredFields) == 0 {
 			transactionInfo.Comment = transaction.Comment
+		}
+
+		if notes, exists := notesMap[transaction.TransactionId]; exists && notes != nil {
+			transactionInfo.Notes = string(notes.Content)
 		}
 
 		response.Transactions = append(response.Transactions, &transactionInfo)

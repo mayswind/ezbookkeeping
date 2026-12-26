@@ -22,6 +22,7 @@ const (
 // MCPAvailableServices holds the services available for MCP tools
 type MCPAvailableServices interface {
 	GetTransactionService() *services.TransactionService
+	GetTransactionNotesService() *services.TransactionNotesService
 	GetTransactionCategoryService() *services.TransactionCategoryService
 	GetTransactionTagService() *services.TransactionTagService
 	GetAccountService() *services.AccountService

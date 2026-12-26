@@ -108,6 +108,21 @@ describe('formatPlural for specific languages', () => {
         expect(formatter.formatPlural('recentNYears', 3)).toBe('آخر 3 أعوام');
     });
 
+    it('should select the Arabic noun form that matches the count', () => {
+        const { formatter } = createFormatter('ar');
+        expect(formatter.formatPlural('nHours', 1)).toBe('ساعة واحدة');
+        expect(formatter.formatPlural('nDays', 7)).toBe('7 أيام');
+        expect(formatter.formatPlural('nDays', 30)).toBe('30 يومًا');
+        expect(formatter.formatPlural('nMonths', 24)).toBe('24 شهرًا');
+    });
+
+    it('should select the Arabic noun form for an every N days frequency', () => {
+        const { formatter } = createFormatter('ar');
+        expect(formatter.formatPlural('everyNDays', 2)).toBe('كل يومين');
+        expect(formatter.formatPlural('everyNDays', 3)).toBe('كل 3 أيام');
+        expect(formatter.formatPlural('everyNDays', 100)).toBe('كل 100 يوم');
+    });
+
     it('should preserve the Polish many form for twelve months', () => {
         const { formatter } = createFormatter('pl');
         expect(formatter.formatPlural('recentNMonths', 12)).toBe('Ostatnie 12 miesięcy');

@@ -118,36 +118,36 @@
         },
         "plural": {
             "nHours": {
-                "zero": "عدد الساعات: {n}",
-                "one": "عدد الساعات: {n}",
-                "two": "عدد الساعات: {n}",
-                "few": "عدد الساعات: {n}",
-                "many": "عدد الساعات: {n}",
-                "other": "عدد الساعات: {n}"
+                "zero": "{n} ساعة",
+                "one": "ساعة واحدة",
+                "two": "ساعتان",
+                "few": "{n} ساعات",
+                "many": "{n} ساعة",
+                "other": "{n} ساعة"
             },
             "nDays": {
-                "zero": "عدد الأيام: {n}",
-                "one": "عدد الأيام: {n}",
-                "two": "عدد الأيام: {n}",
-                "few": "عدد الأيام: {n}",
-                "many": "عدد الأيام: {n}",
-                "other": "عدد الأيام: {n}"
+                "zero": "{n} يوم",
+                "one": "يوم واحد",
+                "two": "يومان",
+                "few": "{n} أيام",
+                "many": "{n} يومًا",
+                "other": "{n} يوم"
             },
             "nMonths": {
-                "zero": "عدد الأشهر: {n}",
-                "one": "عدد الأشهر: {n}",
-                "two": "عدد الأشهر: {n}",
-                "few": "عدد الأشهر: {n}",
-                "many": "عدد الأشهر: {n}",
-                "other": "عدد الأشهر: {n}"
+                "zero": "{n} شهر",
+                "one": "شهر واحد",
+                "two": "شهران",
+                "few": "{n} أشهر",
+                "many": "{n} شهرًا",
+                "other": "{n} شهر"
             },
             "everyNDays": {
-                "zero": "يتكرر كل {n} (بالأيام)",
-                "one": "يتكرر كل {n} (بالأيام)",
-                "two": "يتكرر كل {n} (بالأيام)",
-                "few": "يتكرر كل {n} (بالأيام)",
-                "many": "يتكرر كل {n} (بالأيام)",
-                "other": "يتكرر كل {n} (بالأيام)"
+                "zero": "كل {n} يوم",
+                "one": "كل يوم",
+                "two": "كل يومين",
+                "few": "كل {n} أيام",
+                "many": "كل {n} يومًا",
+                "other": "كل {n} يوم"
             },
             "recentNDays": {
                 "zero": "آخر {n} يوم",
@@ -2243,7 +2243,7 @@
     "Transactions": "المعاملات",
     "Transaction Pictures": "صور المعاملة",
     "Pictures": "الصور",
-    "Notes": "Notes",
+    "Notes": "ملاحظات",
     "Add Transaction": "إضافة معاملة",
     "Edit Transaction": "تعديل المعاملة",
     "Add Transaction Template": "إضافة قالب معاملة",
@@ -2491,7 +2491,7 @@
     "Replace rule file is invalid": "ملف قواعد الاستبدال غير صالح",
     "Tags": "الوسوم",
     "Your transaction description (optional)": "وصف معاملتك (اختياري)",
-    "Your transaction notes (optional)": "Your transaction notes (optional)",
+    "Your transaction notes (optional)": "ملاحظات معاملتك (اختياري)",
     "Transaction category cannot be blank": "لا يمكن ترك فئة المعاملة فارغة",
     "Transaction account cannot be blank": "لا يمكن ترك حساب المعاملة فارغًا",
     "Source account cannot be blank": "لا يمكن ترك الحساب المصدر فارغًا",
@@ -2506,7 +2506,7 @@
     "You have saved this transaction": "تم حفظ هذه المعاملة",
     "Do you want to save this transaction draft?": "هل تريد حفظ مسودة هذه المعاملة؟",
     "Add Picture": "إضافة صورة",
-    "Add Notes": "Add Notes",
+    "Add Notes": "إضافة ملاحظات",
     "Remove Picture": "إزالة الصورة",
     "Are you sure you want to remove this transaction picture?": "هل تريد إزالة صورة هذه المعاملة؟",
     "Unable to upload transaction picture": "تعذّر رفع صورة المعاملة",
@@ -3119,7 +3119,7 @@
     "An error occurred": "حدث خطأ",
     "Parameter Invalid": "المعلمة غير صالحة",
     "Numeric Overflow": "تجاوز عددي",
-    "Invalid Number": "Invalid Number",
+    "Invalid Number": "رقم غير صالح",
     "Invalid date range": "نطاق التاريخ غير صالح",
     "Click to close": "انقر للإغلاق"
 }

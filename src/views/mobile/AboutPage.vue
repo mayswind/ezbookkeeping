@@ -60,22 +60,13 @@
                     <p class="margin-top">
                         <strong>Code Contributors</strong>
                     </p>
-                    <table class="contributors-table">
-                        <thead>
-                        <tr>
-                            <th>Contributor</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr :key="index" v-for="(contributor, index) in contributors.code">
-                            <td>
-                                <f7-link target="_blank" @click="openExternalUrl(`https://github.com/${contributor}`)">
-                                    @{{ contributor }}
-                                </f7-link>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="code-contributors">
+                        <div :key="index" v-for="(contributor, index) in contributors.code">
+                            <f7-link target="_blank" @click="openExternalUrl(`https://github.com/${contributor}`)">
+                                @{{ contributor }}
+                            </f7-link>
+                        </div>
+                    </div>
                     <p class="margin-top">
                         <strong>Translation Contributors</strong>
                     </p>
@@ -99,7 +90,7 @@
                                         @{{ contributor }}
                                     </f7-link>
                                 </template>
-                                <span v-if="!contributors.translators[lang.languageTag] || !contributors.translators[lang.languageTag]?.length">/</span>
+                                <span v-if="!contributors.translators[lang.languageTag] || !contributors.translators[lang.languageTag]?.length">—</span>
                             </td>
                         </tr>
                         </tbody>
@@ -331,6 +322,19 @@ init();
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+}
+
+.code-contributors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    overflow-wrap: anywhere;
+
+    > div {
+        margin-inline-end: -1px;
+        margin-bottom: -1px;
+        padding: 4px 8px;
+        border: 1px solid var(--f7-list-item-border-color);
+    }
 }
 
 .contributors-table {

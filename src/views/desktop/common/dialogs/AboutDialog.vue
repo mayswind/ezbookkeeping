@@ -129,22 +129,13 @@
                                         <div class="mt-4">
                                             <strong>Code Contributors</strong>
                                         </div>
-                                        <table class="contributors-table mt-2">
-                                            <thead>
-                                            <tr>
-                                                <th>Contributor</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            <tr :key="index" v-for="(contributor, index) in contributors.code">
-                                                <td>
-                                                    <a target="_blank" :href="`https://github.com/${contributor}`">
-                                                        @{{ contributor }}
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            </tbody>
-                                        </table>
+                                        <div class="code-contributors mt-2">
+                                            <div :key="index" v-for="(contributor, index) in contributors.code">
+                                                <a target="_blank" :href="`https://github.com/${contributor}`">
+                                                    @{{ contributor }}
+                                                </a>
+                                            </div>
+                                        </div>
                                         <div class="mt-4">
                                             <strong>Translation Contributors</strong>
                                         </div>
@@ -168,7 +159,7 @@
                                                             @{{ contributor }}
                                                         </a>
                                                     </template>
-                                                    <span v-if="!contributors.translators[lang.languageTag] || !contributors.translators[lang.languageTag]?.length">/</span>
+                                                    <span v-if="!contributors.translators[lang.languageTag] || !contributors.translators[lang.languageTag]?.length">—</span>
                                                 </td>
                                             </tr>
                                             </tbody>
@@ -251,6 +242,19 @@ watch(() => props.show, (newValue) => {
 </script>
 
 <style>
+.code-contributors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    overflow-wrap: anywhere;
+
+    > div {
+        margin-inline-end: -1px;
+        margin-bottom: -1px;
+        padding: 4px 8px;
+        border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    }
+}
+
 .contributors-table {
     border-collapse: collapse;
 

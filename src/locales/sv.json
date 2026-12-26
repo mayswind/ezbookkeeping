@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Spara som ny utforskning",
     "Restore to Last Saved": "Återställ till senast sparade",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Är du säker på att du vill återställa till det senast sparade tillståndet? Alla osparade ändringar kommer att gå förlorade.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Importera frågor",
     "Export Queries": "Exportera frågor",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "Inga giltiga frågor hittades i indatan. Kontrollera att frågorna är giltiga och försök igen.",

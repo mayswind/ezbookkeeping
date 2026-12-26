@@ -944,6 +944,7 @@ export const useExplorersStore = defineStore('explorers', () => {
     });
 
     const transactionExplorerAllData = ref<TransactionInfoResponse[]>([]);
+    const transactionExplorerDateRange = ref<[number, number]>([0, 0]);
     const transactionExplorerStateInvalid = ref<boolean>(true);
 
     const allExplorationBasicInfos = ref<InsightsExplorerBasicInfo[]>([]);
@@ -1587,6 +1588,7 @@ export const useExplorersStore = defineStore('explorers', () => {
         transactionExplorerFilter.value.startTime = 0;
         transactionExplorerFilter.value.endTime = 0;
         transactionExplorerAllData.value = [];
+        transactionExplorerDateRange.value = [0, 0];
         allExplorationBasicInfos.value = [];
         allExplorationBasicInfosMap.value = {};
         currentExploration.value = InsightsExplorer.createNewExplorer(generateRandomUUID());
@@ -1656,7 +1658,7 @@ export const useExplorersStore = defineStore('explorers', () => {
         return changed;
     }
 
-    function getTransactionExplorerPageParams(currentExplorationId: string, activeTab: string): string {
+    function getTransactionExplorerPageParams(currentExplorationId: string, activeTab: string, forceFilterDateRange: boolean): string {
         const querys: string[] = [];
 
         if (currentExplorationId) {
@@ -1667,18 +1669,39 @@ export const useExplorersStore = defineStore('explorers', () => {
             querys.push('activeTab=' + activeTab);
         }
 
-        querys.push('dateRangeType=' + transactionExplorerFilter.value.dateRangeType);
-        querys.push('startTime=' + transactionExplorerFilter.value.startTime);
-        querys.push('endTime=' + transactionExplorerFilter.value.endTime);
+        if (forceFilterDateRange || !currentExploration.value || currentExploration.value.id !== currentExplorationId || !isDefined(currentExploration.value.dateRangeType)) {
+            querys.push('dateRangeType=' + transactionExplorerFilter.value.dateRangeType);
+            querys.push('startTime=' + transactionExplorerFilter.value.startTime);
+            querys.push('endTime=' + transactionExplorerFilter.value.endTime);
+        } else if (currentExploration.value && currentExploration.value.id === currentExplorationId && isDefined(currentExploration.value.dateRangeType)) {
+            querys.push('dateRangeType=' + currentExploration.value.dateRangeType);
+
+            if (isDefined(currentExploration.value.startTime)) {
+                querys.push('startTime=' + currentExploration.value.startTime);
+            }
+
+            if (isDefined(currentExploration.value.endTime)) {
+                querys.push('endTime=' + currentExploration.value.endTime);
+            }
+        }
 
         return querys.join('&');
     }
 
     function loadAllTransactions({ force }: { force: boolean }): Promise<TransactionInfoResponse[]> {
+        if (!force && !transactionExplorerStateInvalid.value && transactionExplorerDateRange.value[0] === transactionExplorerFilter.value.startTime && transactionExplorerDateRange.value[1] === transactionExplorerFilter.value.endTime) {
+            return new Promise((resolve) => {
+                resolve(transactionExplorerAllData.value);
+            });
+        }
+
+        const startTime: number = transactionExplorerFilter.value.startTime;
+        const endTime: number = transactionExplorerFilter.value.endTime;
+
         return new Promise((resolve, reject) => {
             services.getAllTransactions({
-                startTime: transactionExplorerFilter.value.startTime,
-                endTime: transactionExplorerFilter.value.endTime,
+                startTime: startTime,
+                endTime: endTime,
                 withPictures: true
             }).then(response => {
                 const data = response.data;
@@ -1698,6 +1721,7 @@ export const useExplorersStore = defineStore('explorers', () => {
                 }
 
                 transactionExplorerAllData.value = data.result;
+                transactionExplorerDateRange.value = [startTime, endTime];
 
                 resolve(data.result);
             }).catch(error => {

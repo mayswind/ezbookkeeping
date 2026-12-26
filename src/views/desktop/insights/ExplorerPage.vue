@@ -105,6 +105,17 @@
                                 <v-list>
                                     <template v-if="activeTab === 'query'">
                                         <v-list-subheader class="text-body-small"
+                                                          :title="tt('Save Date Range with Exploration')"/>
+                                        <v-list-item :prepend-icon="mdiCalendarCheckOutline"
+                                                     :append-icon="(currentExploration.dateRangeType !== undefined ? mdiCheck : undefined)"
+                                                     :title="tt('Enabled')"
+                                                     @click="setSaveDateRange(true)"></v-list-item>
+                                        <v-list-item :prepend-icon="mdiCalendarRemoveOutline"
+                                                     :append-icon="(currentExploration.dateRangeType === undefined ? mdiCheck : undefined)"
+                                                     :title="tt('Disabled')"
+                                                     @click="setSaveDateRange(false)"></v-list-item>
+                                        <v-divider class="my-2"/>
+                                        <v-list-subheader class="text-body-small"
                                                           :title="tt('Timezone Used for Date Range')"/>
                                         <v-list-item :key="timezoneType.type" :value="timezoneType.type"
                                                      :prepend-icon="timezoneTypeIconMap[timezoneType.type]"
@@ -260,7 +271,7 @@ import {
     getDateRangeByDateType
 } from '@/lib/datetime.ts';
 
-import { isObject, isArray, isEquals, isTextualUUID } from '@/lib/common.ts';
+import { isDefined, isObject, isArray, isEquals, isTextualUUID } from '@/lib/common.ts';
 import { generateRandomUUID } from '@/lib/misc.ts';
 import { isInsightsExplorerCodingAssistantEnabled } from '@/lib/server_settings.ts';
 import logger from '@/lib/logger.ts';
@@ -272,6 +283,8 @@ import {
     mdiRefresh,
     mdiMagicStaff,
     mdiDotsVertical,
+    mdiCalendarCheckOutline,
+    mdiCalendarRemoveOutline,
     mdiPencilOutline,
     mdiEyeOutline,
     mdiEyeOffOutline,
@@ -441,18 +454,34 @@ const allTabs = computed<{ name: string, value: ExplorerPageTabType }[]>(() => {
     ];
 });
 
-function getFilterLinkUrl(): string {
-    return `/insights/explorer?${explorersStore.getTransactionExplorerPageParams(currentExploration.value.id, activeTab.value)}`;
+function getFilterLinkUrl(forceFilterDateRange: boolean): string {
+    return `/insights/explorer?${explorersStore.getTransactionExplorerPageParams(currentExploration.value.id, activeTab.value, forceFilterDateRange)}`;
 }
 
 function init(initProps: InsightsExplorerProps): void {
     clientSessionId.value = generateRandomUUID();
 
-    const filter: TransactionExplorerPartialFilter = {
-        dateRangeType: initProps.initDateRangeType ? parseInt(initProps.initDateRangeType) : undefined,
-        startTime: initProps.initStartTime ? parseInt(initProps.initStartTime) : undefined,
-        endTime: initProps.initEndTime ? parseInt(initProps.initEndTime) : undefined
-    };
+    let filter: TransactionExplorerPartialFilter | null = null;
+
+    if (!initProps.initDateRangeType && initProps.initId === currentExploration.value.id && isDefined(currentExploration.value.dateRangeType)) {
+        filter = {
+            dateRangeType: currentExploration.value.dateRangeType,
+            startTime: currentExploration.value.startTime,
+            endTime: currentExploration.value.endTime
+        };
+    }
+
+    if (!filter || (isDefined(initProps.initDateRangeType) && (
+        parseInt(initProps.initDateRangeType) !== currentExploration.value.dateRangeType) ||
+        (isDefined(initProps.initStartTime) && parseInt(initProps.initStartTime) !== currentExploration.value.startTime) ||
+        (isDefined(initProps.initEndTime) && parseInt(initProps.initEndTime) !== currentExploration.value.endTime))
+    ) {
+        filter = {
+            dateRangeType: isDefined(initProps.initDateRangeType) ? parseInt(initProps.initDateRangeType) : undefined,
+            startTime: isDefined(initProps.initStartTime) ? parseInt(initProps.initStartTime) : undefined,
+            endTime: isDefined(initProps.initEndTime) ? parseInt(initProps.initEndTime) : undefined
+        };
+    }
 
     let needReload = false;
 
@@ -496,19 +525,15 @@ function init(initProps: InsightsExplorerProps): void {
         transactionTagsStore.loadAllTags({ force: false }),
         explorersStore.loadAllExplorationBasicInfos({ force: false })
     ]).then(() => {
-        const promises: Promise<unknown>[] = [
-            explorersStore.loadAllTransactions({ force: false })
-        ];
-
         if (initProps.initId && explorersStore.currentExploration.id !== initProps.initId) {
             const loadExplorerPromise = loadExploration(initProps.initId, false, true);
 
             if (loadExplorerPromise) {
-                promises.push(loadExplorerPromise);
+                return loadExplorerPromise;
             }
         }
 
-        return Promise.all(promises);
+        return explorersStore.loadAllTransactions({ force: false });
     }).then(() => {
         loading.value = false;
         initing.value = false;
@@ -549,7 +574,7 @@ function createNewExploration(): void {
 
     explorersStore.updateCurrentExploration(InsightsExplorer.createNewExplorer(generateRandomUUID()));
     initExploration.value = InsightsExplorer.of(explorersStore.currentExploration);
-    router.push(getFilterLinkUrl());
+    router.push(getFilterLinkUrl(true));
 }
 
 function loadExploration(explorationId: string, force?: boolean, init?: boolean): Promise<unknown> | null {
@@ -561,17 +586,47 @@ function loadExploration(explorationId: string, force?: boolean, init?: boolean)
         loading.value = true;
     }
 
+    const hasInitDateRange = isDefined(props.initDateRangeType) || isDefined(props.initStartTime) || isDefined(props.initEndTime);
+
     return explorersStore.getExploration({
         explorationId: explorationId
     }).then(exploration => {
         explorersStore.updateCurrentExploration(exploration);
         initExploration.value = InsightsExplorer.of(exploration);
 
+        if (isDefined(exploration.dateRangeType) && DateRange.isAvailableForScene(exploration.dateRangeType, DateRangeScene.InsightsExplorer) && (!init || !hasInitDateRange)) {
+            let changed: boolean = false;
+
+            if (exploration.dateRangeType !== DateRange.Custom.type) {
+                const dateRange = getDateRangeByDateType(exploration.dateRangeType, firstDayOfWeek.value, fiscalYearStart.value);
+
+                if (dateRange) {
+                    changed = explorersStore.updateTransactionExplorerFilter({
+                        dateRangeType: dateRange.dateType,
+                        startTime: dateRange.minTime,
+                        endTime: dateRange.maxTime
+                    });
+                }
+            } else {
+                changed = explorersStore.updateTransactionExplorerFilter({
+                    dateRangeType: exploration.dateRangeType,
+                    startTime: exploration.startTime,
+                    endTime: exploration.endTime
+                });
+            }
+
+            if (changed) {
+                explorersStore.updateTransactionExplorerInvalidState(true);
+            }
+        }
+
+        return explorersStore.loadAllTransactions({ force: false });
+    }).then(() => {
         if (!init) {
             loading.value = false;
         }
 
-        router.push(getFilterLinkUrl());
+        router.push(getFilterLinkUrl(hasInitDateRange));
     }).catch(error => {
         if (!init) {
             loading.value = false;
@@ -623,6 +678,7 @@ function saveExploration(saveAs?: boolean): void {
 function doSaveExploration(saveAs?: boolean): Promise<unknown> {
     const oldExplorationId = currentExploration.value.id;
 
+    updateSavedDateRange();
     updating.value = true;
 
     return explorersStore.saveExploration({
@@ -636,7 +692,7 @@ function doSaveExploration(saveAs?: boolean): Promise<unknown> {
         initExploration.value = InsightsExplorer.of(newExploration);
 
         if (oldExplorationId !== newExploration.id) {
-            router.push(getFilterLinkUrl());
+            router.push(getFilterLinkUrl(true));
         }
     }).catch(error => {
         updating.value = false;
@@ -764,9 +820,10 @@ function setDateFilter(dateType: number): void {
     });
 
     if (changed) {
+        updateSavedDateRange();
         loading.value = true;
         explorersStore.updateTransactionExplorerInvalidState(true);
-        router.push(getFilterLinkUrl());
+        router.push(getFilterLinkUrl(true));
     }
 }
 
@@ -786,9 +843,10 @@ function setCustomDateFilter(startTime: number, endTime: number): void {
     showCustomDateRangeDialog.value = false;
 
     if (changed) {
+        updateSavedDateRange();
         loading.value = true;
         explorersStore.updateTransactionExplorerInvalidState(true);
-        router.push(getFilterLinkUrl());
+        router.push(getFilterLinkUrl(true));
     }
 }
 
@@ -806,10 +864,36 @@ function shiftDateRange(scale: number): void {
     });
 
     if (changed) {
+        updateSavedDateRange();
         loading.value = true;
         explorersStore.updateTransactionExplorerInvalidState(true);
-        router.push(getFilterLinkUrl());
+        router.push(getFilterLinkUrl(true));
     }
+}
+
+function setSaveDateRange(enabled: boolean): void {
+    if (enabled === (currentExploration.value.dateRangeType !== undefined)) {
+        return;
+    }
+
+    if (!enabled) {
+        currentExploration.value.dateRangeType = undefined;
+        currentExploration.value.startTime = undefined;
+        currentExploration.value.endTime = undefined;
+    } else {
+        currentExploration.value.dateRangeType = currentFilter.value.dateRangeType;
+        updateSavedDateRange();
+    }
+}
+
+function updateSavedDateRange(): void {
+    if (currentExploration.value.dateRangeType === undefined) {
+        return;
+    }
+
+    currentExploration.value.dateRangeType = currentFilter.value.dateRangeType;
+    currentExploration.value.startTime = currentFilter.value.dateRangeType === DateRange.Custom.type ? currentFilter.value.startTime : undefined;
+    currentExploration.value.endTime = currentFilter.value.dateRangeType === DateRange.Custom.type ? currentFilter.value.endTime : undefined;
 }
 
 function onImportQueries(data: string): boolean {
@@ -926,7 +1010,7 @@ watch(activeTab, () => {
         return;
     }
 
-    router.push(getFilterLinkUrl());
+    router.push(getFilterLinkUrl(true));
 });
 
 init(props);

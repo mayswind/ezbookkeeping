@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "حفظ كاستكشاف جديد",
     "Restore to Last Saved": "استعادة آخر حالة محفوظة",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "هل تريد استعادة آخر حالة محفوظة؟ ستفقد جميع التغييرات غير المحفوظة.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "استيراد الاستعلامات",
     "Export Queries": "تصدير الاستعلامات",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "لم يتم العثور على استعلامات صالحة في المُدخلات. تأكد من صحة الاستعلامات وحاول مرة أخرى.",

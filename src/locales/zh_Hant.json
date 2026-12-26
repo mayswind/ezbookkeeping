@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "另存新探索",
     "Restore to Last Saved": "還原到上次儲存",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "您確定要還原到上次儲存的狀態嗎？所有未儲存的更改將會遺失。",
+    "Save Date Range with Exploration": "隨探索儲存時間範圍",
     "Import Queries": "匯入查詢",
     "Export Queries": "匯出查詢",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "輸入中未找到有效的查詢。請確保查詢有效后再試一次。",

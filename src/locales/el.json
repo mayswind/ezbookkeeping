@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Αποθήκευση ως νέα ανάλυση",
     "Restore to Last Saved": "Επαναφορά στην τελευταία αποθήκευση",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Θέλετε σίγουρα να επαναφέρετε την τελευταία αποθηκευμένη κατάσταση; Όλες οι μη αποθηκευμένες αλλαγές θα χαθούν.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Εισαγωγή ερωτημάτων",
     "Export Queries": "Εξαγωγή ερωτημάτων",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "Δεν βρέθηκαν έγκυρα ερωτήματα στα δεδομένα εισόδου. Βεβαιωθείτε ότι τα ερωτήματα είναι έγκυρα και δοκιμάστε ξανά.",

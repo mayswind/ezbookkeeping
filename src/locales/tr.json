@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Yeni Analiz Olarak Kaydet",
     "Restore to Last Saved": "Son Kaydedilene Geri Yükle",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Son kaydedilen duruma dönmek istediğinizden emin misiniz? Kaydedilmemiş tüm değişiklikler kaybolacak.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Sorguları İçe Aktar",
     "Export Queries": "Sorguları Dışa Aktar",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "Girdide geçerli sorgu bulunamadı. Lütfen sorguları kontrol edip tekrar deneyin.",

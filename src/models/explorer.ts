@@ -1,6 +1,6 @@
 import { type PartialRecord, itemAndIndex, keysIfValueEquals } from '@/core/base.ts';
 import { NormalizedText } from '@/core/text.ts';
-import { type DateTime } from '@/core/datetime.ts';
+import { type DateTime, DateRangeScene, DateRange } from '@/core/datetime.ts';
 import { TimezoneTypeForStatistics } from '@/core/timezone.ts';
 import { AccountType } from '@/core/account.ts';
 import { TransactionType } from '@/core/transaction.ts';
@@ -68,6 +68,9 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
     public displayOrder: number;
     public hidden: boolean;
     public queries: TransactionExplorerQuery[];
+    public dateRangeType?: number;
+    public startTime?: number;
+    public endTime?: number;
     public timezoneUsedForDateRange: number;
     public datatableQuerySource: string;
     public countPerPage: number;
@@ -86,6 +89,9 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
         0,
         false,
         [],
+        undefined,
+        undefined,
+        undefined,
         TimezoneTypeForStatistics.Default.type,
         '',
         15,
@@ -99,12 +105,15 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
         ''
     );
 
-    private constructor(id: string, name: string, displayOrder: number, hidden: boolean, queries: TransactionExplorerQuery[], timezoneUsedForDateRange: number, datatableQuerySource: string, countPerPage: number, chartType: TransactionExplorerChartTypeValue, categoryDimension: TransactionExplorerDataDimensionType, seriesDimension: TransactionExplorerDataDimensionType, amountRangeCount: number, valueMetric: TransactionExplorerValueMetricType, chartSortingType: number, customChartDisplayLayout: number, customChartScript: string) {
+    private constructor(id: string, name: string, displayOrder: number, hidden: boolean, queries: TransactionExplorerQuery[], dateRangeType: number | undefined, startTime: number | undefined, endTime: number | undefined, timezoneUsedForDateRange: number, datatableQuerySource: string, countPerPage: number, chartType: TransactionExplorerChartTypeValue, categoryDimension: TransactionExplorerDataDimensionType, seriesDimension: TransactionExplorerDataDimensionType, amountRangeCount: number, valueMetric: TransactionExplorerValueMetricType, chartSortingType: number, customChartDisplayLayout: number, customChartScript: string) {
         this.id = id;
         this.name = name;
         this.displayOrder = displayOrder;
         this.hidden = hidden;
         this.queries = queries;
+        this.dateRangeType = dateRangeType;
+        this.startTime = startTime;
+        this.endTime = endTime;
         this.timezoneUsedForDateRange = timezoneUsedForDateRange;
         this.datatableQuerySource = datatableQuerySource;
         this.countPerPage = countPerPage;
@@ -119,7 +128,7 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
     }
 
     public get data(): Record<string, string | number | object[]> {
-        return {
+        const data: Record<string, string | number | object[]> = {
             queries: this.queries.map(q => q.toJsonObject()),
             timezoneUsedForDateRange: this.timezoneUsedForDateRange,
             datatableQuerySource: this.datatableQuerySource,
@@ -133,6 +142,17 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
             customChartDisplayLayout: this.customChartDisplayLayout,
             customChartScript: this.customChartScript
         };
+
+        if (this.dateRangeType !== undefined) {
+            data['dateRangeType'] = this.dateRangeType;
+
+            if (this.dateRangeType === DateRange.Custom.type && this.startTime !== undefined && this.endTime !== undefined) {
+                data['startTime'] = this.startTime;
+                data['endTime'] = this.endTime;
+            }
+        }
+
+        return data;
     }
 
     public getQueryiesPrettyJson(): string {
@@ -159,6 +179,9 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
     public static of(explorerResponse: InsightsExplorerInfoResponse): InsightsExplorer {
         const data = explorerResponse.data;
         const queries: TransactionExplorerQuery[] = [];
+        let dateRangeType: number | undefined;
+        let startTime: number | undefined;
+        let endTime: number | undefined;
         let timezoneUsedForDateRange = InsightsExplorer.Default.timezoneUsedForDateRange;
         let datatableQuerySource = InsightsExplorer.Default.datatableQuerySource;
         let countPerPage = InsightsExplorer.Default.countPerPage;
@@ -173,6 +196,17 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
         let hasDatatableQuerySource = false;
 
         if (data) {
+            if (typeof data['dateRangeType'] === 'number' && DateRange.isAvailableForScene(data['dateRangeType'], DateRangeScene.InsightsExplorer)) {
+                if (data['dateRangeType'] !== DateRange.Custom.type) {
+                    dateRangeType = data['dateRangeType'];
+                } else if (typeof data['startTime'] === 'number' && Number.isInteger(data['startTime']) && data['startTime'] > 0
+                    && typeof data['endTime'] === 'number' && Number.isInteger(data['endTime']) && data['endTime'] >= data['startTime']) {
+                    dateRangeType = data['dateRangeType'];
+                    startTime = data['startTime'];
+                    endTime = data['endTime'];
+                }
+            }
+
             if (typeof data['timezoneUsedForDateRange'] === 'number') {
                 timezoneUsedForDateRange = data['timezoneUsedForDateRange'] as number;
             }
@@ -244,6 +278,9 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
             explorerResponse.displayOrder,
             explorerResponse.hidden,
             queries,
+            dateRangeType,
+            startTime,
+            endTime,
             timezoneUsedForDateRange,
             datatableQuerySource,
             countPerPage,
@@ -265,6 +302,9 @@ export class InsightsExplorer implements InsightsExplorerInfoResponse {
             0,
             false,
             [TransactionExplorerQuery.create(newQueryId)],
+            undefined,
+            undefined,
+            undefined,
             InsightsExplorer.Default.timezoneUsedForDateRange,
             InsightsExplorer.Default.datatableQuerySource,
             InsightsExplorer.Default.countPerPage,

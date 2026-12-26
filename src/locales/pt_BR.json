@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Salvar como nova análise",
     "Restore to Last Saved": "Restaurar para o Último Salvo",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Tem certeza de que deseja restaurar para o último estado salvo? Todas as alterações não salvas serão perdidas.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Importar filtros",
     "Export Queries": "Exportar filtros",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "Nenhum filtro válido encontrado. Verifique os dados e tente novamente.",

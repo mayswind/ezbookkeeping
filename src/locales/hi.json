@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "नए एक्सप्लोरेशन के रूप में सहेजें",
     "Restore to Last Saved": "अंतिम सहेजे गए पर पुनर्स्थापित करें",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "क्या आप अंतिम सहेजी गई स्थिति पर पुनर्स्थापित करना चाहते हैं? सभी असहेजे परिवर्तन खो जाएँगे।",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "क्वेरी इंपोर्ट करें",
     "Export Queries": "क्वेरी एक्सपोर्ट करें",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "इनपुट में कोई वैध क्वेरी नहीं मिली। कृपया सुनिश्चित करें कि क्वेरियाँ वैध हैं और दोबारा कोशिश करें।",

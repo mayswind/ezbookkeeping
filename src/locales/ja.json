@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "新しい探索として保存",
     "Restore to Last Saved": "最後に保存した状態に戻す",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "最後に保存した状態に戻しますか？保存されていない変更はすべて失われます。",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "クエリをインポート",
     "Export Queries": "クエリをエクスポート",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "入力に有効なクエリが見つかりませんでした。クエリが正しいか確認して再度お試しください。",

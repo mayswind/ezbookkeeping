@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Uložiť ako novú analýzu",
     "Restore to Last Saved": "Obnoviť posledné uložené",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Naozaj chcete obnoviť posledný uložený stav? Všetky neuložené zmeny sa stratia.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Importovať dopyty",
     "Export Queries": "Exportovať dopyty",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "Vo vstupe sa nenašli platné dopyty. Skontrolujte ich a skúste znova.",

@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Save As New Exploration",
     "Restore to Last Saved": "கடைசி சேமிப்புக்கு மீட்டமை",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "கடைசி சேமிக்கப்பட்ட நிலைக்கு மீட்டமைக்க விரும்புகிறீர்களா? சேமிக்கப்படாத அனைத்து மாற்றங்களும் இழக்கப்படும்.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Import Queries",
     "Export Queries": "Export Queries",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "No valid queries found in the input. Please make sure the queries are valid and try again.",

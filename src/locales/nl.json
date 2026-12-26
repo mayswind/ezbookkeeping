@@ -2020,6 +2020,7 @@
     "Save As New Exploration": "Save As New Exploration",
     "Restore to Last Saved": "Restore to Last Saved",
     "Are you sure you want to restore to last saved state? All unsaved changes will be lost.": "Are you sure you want to restore to last saved state? All unsaved changes will be lost.",
+    "Save Date Range with Exploration": "Save Date Range with Exploration",
     "Import Queries": "Import Queries",
     "Export Queries": "Export Queries",
     "No valid queries found in the input. Please make sure the queries are valid and try again.": "No valid queries found in the input. Please make sure the queries are valid and try again.",

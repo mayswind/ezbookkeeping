@@ -10,6 +10,7 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/log"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
+	"github.com/mayswind/ezbookkeeping/pkg/services"
 	"github.com/mayswind/ezbookkeeping/pkg/settings"
 	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
@@ -222,6 +223,12 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 
 	for i := 0; i < len(transactions); i++ {
 		transaction := transactions[i]
+
+		// an account filter can return the incoming side of a transfer, describe it from the outgoing side like the other transfers
+		if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_IN {
+			transaction = services.Transactions.GetRelatedTransferTransaction(transaction)
+		}
+
 		transactionInfo := MCPTransactionInfo{
 			Amount: utils.FormatAmount(transaction.Amount),
 		}

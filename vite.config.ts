@@ -14,6 +14,7 @@ import git from 'git-rev-sync';
 
 import packageFile from './package.json';
 import contributorsFile from './contributors.json';
+import thirdPartyDependenciesFile from './third-party-dependencies.json';
 
 const SRC_DIR = resolve(__dirname, './src');
 const PUBLIC_DIR = resolve(__dirname, './public');
@@ -23,6 +24,21 @@ interface ThirdPartyDependenciesBuildOptions {
     outDir: string;
     reportFile: string;
     check: boolean;
+}
+
+function getLicenseUrl(dependency: typeof thirdPartyDependenciesFile[number], version: string): string {
+    const pinnedRevision = dependency.type === 'npm' && /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[a-f0-9]{40}\//.test(dependency.licenseUrlTemplate || '');
+
+    if (!dependency.licenseUrlTemplate?.includes('{version}') && !pinnedRevision) {
+        throw new Error(`Missing versioned licenseUrlTemplate for ${dependency.package}`);
+    }
+
+    // Go pseudo-versions refer to commits; +incompatible is not part of a Git tag.
+    const revision = dependency.type === 'go'
+        ? version.replace(/\+incompatible$/, '').replace(/^v\d+\.\d+\.\d+-(?:.*[.-])?\d{14}-([a-f0-9]+)$/, '$1')
+        : version;
+
+    return dependency.licenseUrlTemplate.replaceAll('{version}', revision);
 }
 
 function collectThirdPartyDependencies(options: ThirdPartyDependenciesBuildOptions): { plugin: () => Plugin; verify: Plugin } {
@@ -246,7 +262,13 @@ export default defineConfig(environment => {
     const buildDirectory = dependencyBuildOptions?.outDir || BUILD_DIR;
     const dependencyCollector = dependencyBuildOptions ? collectThirdPartyDependencies(dependencyBuildOptions) : undefined;
     const licenseContent = fs.readFileSync('./LICENSE', { encoding: 'utf-8' });
-    const thirdPartyLicenseContent = execFileSync(process.execPath, [resolve(__dirname, './third-party-dependencies.mjs'), 'licenses'], { encoding: 'utf-8' });
+    const thirdPartyLicenseContent = JSON.stringify(thirdPartyDependenciesFile.map(dependency => ({
+        name: dependency.name,
+        copyright: dependency.copyright,
+        url: dependency.url,
+        license: dependency.license,
+        licenseUrl: getLicenseUrl(dependency, dependency.version)
+    })));
     const buildUnixTime = process.env['buildUnixTime'] || '';
 
     const options: UserConfig = {

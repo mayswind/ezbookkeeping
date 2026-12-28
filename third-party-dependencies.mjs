@@ -141,23 +141,11 @@ function main(args) {
         return;
     }
 
-    if (!['check', 'update', 'licenses'].includes(mode) || (scope && !['--backend', '--frontend'].includes(scope)) || args.length > 3 || (args.length === 3 && (mode !== 'check' || scope !== '--frontend'))) {
-        throw new Error('Usage: node third-party-dependencies.mjs <check|update> [--backend|--frontend], build [--no-dependency-check], or licenses');
+    if (!['check', 'update'].includes(mode) || (scope && !['--backend', '--frontend'].includes(scope)) || args.length > 3 || (args.length === 3 && (mode !== 'check' || scope !== '--frontend'))) {
+        throw new Error('Usage: node third-party-dependencies.mjs <check|update> [--backend|--frontend], or build [--no-dependency-check]');
     }
 
     const dependencies = readJson('third-party-dependencies.json');
-
-    if (mode === 'licenses') {
-        const licenses = dependencies.map(dependency => ({
-            name: dependency.name,
-            copyright: dependency.copyright,
-            url: dependency.url,
-            license: dependency.license,
-            licenseUrl: getLicenseUrl(dependency, dependency.version)
-        }));
-        console.log(JSON.stringify(licenses));
-        return;
-    }
 
     const trees = new Map();
 

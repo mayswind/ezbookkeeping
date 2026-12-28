@@ -40,7 +40,7 @@
                     <div class="swipe-handler"></div>
                     <f7-nav-title class="license-title">{{ tt('License') }}</f7-nav-title>
                 </f7-navbar>
-                <f7-block strong outline class="license-content no-margin-top">
+                <f7-block strong outline class="license-content no-margin-top always-ltr">
                     <p>
                         <span :key="num" v-for="(line, num) in licenseLines"
                               :style="{ 'display': line ? 'initial' : 'block', 'padding' : line ? '0' : '0 0 1em 0' }">

@@ -106,7 +106,7 @@
 
                     <v-col cols="12">
                         <v-card :title="tt('License')">
-                            <v-card-text class="text-body-medium">
+                            <v-card-text class="text-body-medium always-ltr">
                                 <v-row no-gutters>
                                     <v-col cols="12">
                                         <div class="mt-2">

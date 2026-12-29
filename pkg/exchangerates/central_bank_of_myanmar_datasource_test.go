@@ -10,7 +10,7 @@ import (
 )
 
 const centralBankOfMyanmarMinimumRequiredContent = "{\n" +
-	"  \"timestamp\": \"1731571200\",\n" +
+	"  \"timestamp\": 1731571200,\n" +
 	"  \"rates\": {\n" +
 	"    \"USD\": \"2,100.0\",\n" +
 	"    \"JPY\": \"1,347.6\"\n" +
@@ -72,11 +72,11 @@ func TestCentralBankOfMyanmarDataSource_EmptyExchangeRatesData(t *testing.T) {
 	context := core.NewNullContext()
 
 	_, err := dataSource.Parse(context, []byte("{\n"+
-		"  \"timestamp\": \"1731571200\"\n"+
+		"  \"timestamp\": 1731571200\n"+
 		"}"))
 
 	_, err = dataSource.Parse(context, []byte("{\n"+
-		"  \"timestamp\": \"1731571200\",\n"+
+		"  \"timestamp\": 1731571200,\n"+
 		"  \"rates\": {\n"+
 		"  }\n"+
 		"}"))
@@ -88,7 +88,7 @@ func TestCentralBankOfMyanmarDataSource_InvalidCurrency(t *testing.T) {
 	context := core.NewNullContext()
 
 	actualLatestExchangeRateResponse, err := dataSource.Parse(context, []byte("{\n"+
-		"  \"timestamp\": \"1731571200\",\n"+
+		"  \"timestamp\": 1731571200,\n"+
 		"  \"rates\": {\n"+
 		"    \"XXX\": \"1\"\n"+
 		"  }\n"+
@@ -102,7 +102,7 @@ func TestCentralBankOfMyanmarDataSource_InvalidRate(t *testing.T) {
 	context := core.NewNullContext()
 
 	actualLatestExchangeRateResponse, err := dataSource.Parse(context, []byte("{\n"+
-		"  \"timestamp\": \"1731571200\",\n"+
+		"  \"timestamp\": 1731571200,\n"+
 		"  \"rates\": {\n"+
 		"    \"USD\": null\n"+
 		"  }\n"+
@@ -111,7 +111,7 @@ func TestCentralBankOfMyanmarDataSource_InvalidRate(t *testing.T) {
 	assert.Len(t, actualLatestExchangeRateResponse.ExchangeRates, 0)
 
 	actualLatestExchangeRateResponse, err = dataSource.Parse(context, []byte("{\n"+
-		"  \"timestamp\": \"1731571200\",\n"+
+		"  \"timestamp\": 1731571200,\n"+
 		"  \"rates\": {\n"+
 		"    \"USD\": \"0\"\n"+
 		"  }\n"+

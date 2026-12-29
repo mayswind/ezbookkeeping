@@ -38,12 +38,17 @@ type CentralBankOfMyanmarDataSource struct {
 
 // CentralBankOfMyanmarExchangeRate represents the exchange rate data from central bank of Myanmar
 type CentralBankOfMyanmarExchangeRate struct {
-	Timestamp     string            `json:"timestamp"`
+	Timestamp     int64             `json:"timestamp"`
 	ExchangeRates map[string]string `json:"rates"`
 }
 
 // ToLatestExchangeRateResponse returns a view-object according to original data from central bank of Myanmar
 func (e *CentralBankOfMyanmarExchangeRate) ToLatestExchangeRateResponse(c core.Context) *models.LatestExchangeRateResponse {
+	if len(e.ExchangeRates) < 1 {
+		log.Errorf(c, "[central_bank_of_myanmar_datasource.ToLatestExchangeRateResponse] exchange rates is empty")
+		return nil
+	}
+
 	exchangeRates := make(models.LatestExchangeRateSlice, 0, len(e.ExchangeRates))
 
 	for currencyCode, exchangeRate := range e.ExchangeRates {
@@ -60,17 +65,10 @@ func (e *CentralBankOfMyanmarExchangeRate) ToLatestExchangeRateResponse(c core.C
 		exchangeRates = append(exchangeRates, finalExchangeRate)
 	}
 
-	updateTime, err := utils.StringToInt64(e.Timestamp)
-
-	if err != nil {
-		log.Errorf(c, "[central_bank_of_myanmar_datasource.ToLatestExchangeRateResponse] failed to parse timestamp, timestamp is %s", e.Timestamp)
-		return nil
-	}
-
 	latestExchangeRateResp := &models.LatestExchangeRateResponse{
 		DataSource:    centralBankOfMyanmarDataSource,
 		ReferenceUrl:  centralBankOfMyanmarExchangeRateReferenceUrl,
-		UpdateTime:    updateTime,
+		UpdateTime:    e.Timestamp,
 		BaseCurrency:  centralBankOfMyanmarBaseCurrency,
 		ExchangeRates: exchangeRates,
 	}
@@ -127,7 +125,7 @@ func (e *CentralBankOfMyanmarDataSource) Parse(c core.Context, content []byte) (
 	err := json.Unmarshal(content, centralBankOfMyanmarData)
 
 	if err != nil {
-		log.Errorf(c, "[central_bank_of_myanmar_datasource.Parse] failed to parse xml data, content is %s, because %s", string(content), err.Error())
+		log.Errorf(c, "[central_bank_of_myanmar_datasource.Parse] failed to parse json data, content is %s, because %s", string(content), err.Error())
 		return nil, errs.ErrFailedToRequestRemoteApi
 	}
 

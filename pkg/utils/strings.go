@@ -97,8 +97,8 @@ func ContainsOnlyOneRune(s string, r rune) bool {
 		return false
 	}
 
-	for i := 0; i < len(s); i++ {
-		if rune(s[i]) != r {
+	for _, ch := range s {
+		if ch != r {
 			return false
 		}
 	}

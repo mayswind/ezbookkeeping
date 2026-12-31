@@ -102,6 +102,21 @@ func TestContainsOnlyOneRune(t *testing.T) {
 
 	actualValue = ContainsOnlyOneRune(" -------", '-')
 	assert.Equal(t, false, actualValue)
+
+	actualValue = ContainsOnlyOneRune("", '-')
+	assert.Equal(t, false, actualValue)
+
+	actualValue = ContainsOnlyOneRune("———", '—')
+	assert.Equal(t, true, actualValue)
+
+	actualValue = ContainsOnlyOneRune("¥¥¥", '¥')
+	assert.Equal(t, true, actualValue)
+
+	actualValue = ContainsOnlyOneRune("中中中", '中')
+	assert.Equal(t, true, actualValue)
+
+	actualValue = ContainsOnlyOneRune("中中a", '中')
+	assert.Equal(t, false, actualValue)
 }
 
 func TestGetRandomString(t *testing.T) {

@@ -118,6 +118,8 @@ function isFrontendAlwaysTranslatedKey(key) {
         } else {
             return true;
         }
+    } else if (key.startsWith('dataExport.')) {
+        return true;
     } else if (key.startsWith('datetime.')) {
         return true;
     } else if (key.startsWith('timezone.')) {
